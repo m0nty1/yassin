@@ -455,6 +455,28 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 @media (hover:none),(pointer:coarse){.cur,.dot{display:none}}
 .panel,.tc,.capc,.rc,.howto>div,.story{will-change:transform}
 #wm span{display:inline-block;cursor:default}
+.studio{padding-block:clamp(100px,12vw,170px);background:#1F3B38;color:var(--canvas);position:relative;z-index:1;overflow:hidden}
+.studio .kicker{color:var(--sun)}.studio .kicker b{color:#CFE0DB}
+.st-head{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:end}
+.studio h2{font-size:clamp(46px,6.4vw,104px);margin-top:18px;max-width:12ch;color:var(--canvas)}
+.studio .lede{color:#D9E4E0;max-width:44ch;margin:0}
+.st-hero{position:relative;margin-top:64px;height:min(82vh,860px);border-radius:10px;overflow:hidden}
+.st-hero img{position:absolute;left:0;top:-12%;width:100%;height:124%;object-fit:cover;object-position:50% 20%;will-change:transform}
+.studio .tag{position:absolute;left:18px;bottom:18px;background:rgba(28,28,28,.7);color:var(--canvas);font-size:13px;letter-spacing:.08em;padding:8px 14px;border-radius:99px;backdrop-filter:blur(6px)}
+.st-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:22px;align-items:start}
+.st-cols .col{display:grid;gap:22px;will-change:transform}
+.st-cols .col:nth-child(2){margin-top:90px}
+.sp{margin:0;position:relative;border-radius:10px;overflow:hidden;aspect-ratio:3/4;background:#16302D}
+.sp img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s cubic-bezier(.2,.8,.2,1),filter .6s}
+.sp:hover img{transform:scale(1.07)}
+.sp figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 16px;background:linear-gradient(transparent,rgba(16,24,22,.78));font-family:var(--display);font-style:italic;font-size:22px;color:var(--canvas);transform:translateY(8px);opacity:.92;transition:transform .5s,opacity .5s}
+.sp:hover figcaption{transform:none;opacity:1}
+.st-rules{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:80px}
+.st-rules div{border-top:1px solid rgba(250,247,240,.25);padding-top:18px}
+.st-rules b{font-family:var(--display);font-style:italic;font-weight:400;color:var(--sun);font-size:24px}
+.st-rules h3{font-size:19px;font-weight:600;margin-top:6px}
+.st-rules p{font-size:15px;color:#CFE0DB;margin-top:4px}
+@media (max-width:860px){.st-head{grid-template-columns:1fr}.st-cols{grid-template-columns:1fr 1fr}.st-cols .col:nth-child(2){margin-top:0}.st-cols .col:nth-child(3){grid-column:1/-1;grid-template-columns:1fr 1fr}.st-rules{grid-template-columns:1fr 1fr}.st-hero{height:70vh}.sp figcaption{font-size:15px;padding:30px 12px 10px}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -501,7 +523,41 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="character" data-ch="04">
+<section class="studio" id="studio" data-ch="04">
+  <div class="wrap">
+    <div class="st-head">
+      <div>
+        <p class="kicker">The studio <b>where it starts</b></p>
+        <h2>The hand behind the work.</h2>
+      </div>
+      <p class="lede">Green walls covered in my own paintings, paint on the apron, a sunflower in the pocket. When I’m in a photo, this is how I look and this is where I stand.</p>
+    </div>
+    <div class="st-hero" id="stHero"><img src="img/st1.jpg" alt="Yassin in the studio holding a vase of sunflowers, eyes closed, in front of his painting"><span class="tag">Portrait · close and warm</span></div>
+    <div class="st-cols" id="stCols">
+      <div class="col" data-sp="-60">
+        <figure class="sp"><img src="img/st2.jpg" alt="Yassin smelling a bunch of sunflowers in profile"><figcaption>The sunflower, always</figcaption></figure>
+        <figure class="sp"><img src="img/st5.jpg" alt="Yassin from behind, facing a blank white canvas on an easel"><figcaption>Before the first stroke</figcaption></figure>
+      </div>
+      <div class="col" data-sp="40">
+        <figure class="sp"><img src="img/st3.jpg" alt="Yassin sitting on a stool, holding a brush out toward the camera, his paintings on the walls"><figcaption>Wide and low: the whole room</figcaption></figure>
+        <figure class="sp"><img src="img/st4.jpg" alt="Yassin smiling down at a vase of sunflowers in front of a painted sea view"><figcaption>A smile, never a pose</figcaption></figure>
+      </div>
+      <div class="col" data-sp="-30">
+        <figure class="sp"><img src="img/st6.jpg" alt="Yassin pointing a thin brush at the camera in the studio"><figcaption>The brush points at you</figcaption></figure>
+        <figure class="sp"><img src="img/st7.jpg" alt="Yassin standing under his paintings on a green wall, looking up"><figcaption>My walls behind me</figcaption></figure>
+      </div>
+    </div>
+    <div class="st-rules" id="stRules">
+      <div><b>i</b><h3>The apron and a sunflower.</h3><p>The paint-covered apron and one sunflower in every photo of me.</p></div>
+      <div><b>ii</b><h3>My paintings behind me.</h3><p>Never a plain wall. The studio walls are part of the picture.</p></div>
+      <div><b>iii</b><h3>Two ways to shoot.</h3><p>Wide and low for the room. Close and warm for portraits.</p></div>
+      <div><b>iv</b><h3>Real moments.</h3><p>Eyes closed, a smile, a brush in the hand. Never a stiff pose.</p></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="character" data-ch="05">
   <div class="wrap">
     <p class="kicker">Character <b>move over a card</b></p>
     <h2>Four words every post passes through.</h2>
@@ -515,7 +571,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="mark" id="mark" data-ch="05">
+<section class="mark" id="mark" data-ch="06">
   <div class="copy">
     <p class="kicker">The mark</p>
     <h2>Drawn by my own hand.</h2>
@@ -531,7 +587,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="tools" id="tools" data-ch="06">
+<section class="tools" id="tools" data-ch="07">
   <div class="wrap head">
     <p class="kicker">One mark, many tools</p>
     <h2>I paint with everything. So does the mark.</h2>
@@ -549,7 +605,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="family" id="family" data-ch="07">
+<section class="family" id="family" data-ch="08">
   <div class="title">
     <p class="kicker">The family</p>
     <h2>Three drawings, one hand.</h2>
@@ -567,7 +623,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="web" id="web" data-ch="08">
+<section class="web" id="web" data-ch="09">
   <div class="copy">
     <p class="kicker">The website</p>
     <h2>The painting fills the screen.</h2>
@@ -602,7 +658,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="ppage" data-ch="09">
+<section class="ppage" data-ch="10">
   <div class="wrap">
     <p class="kicker">One painting, one page</p>
     <h2>Every painting gets its own room on the site.</h2>
@@ -636,7 +692,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="feed" data-ch="10">
+<section class="feed" data-ch="11">
   <div class="wrap">
     <p class="kicker">Instagram and TikTok</p>
     <h2>A feed that reads like a gallery.</h2>
@@ -675,7 +731,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="social" data-ch="11">
+<section class="social" data-ch="12">
   <div class="wrap">
     <p class="kicker">Posts and stories</p>
     <h2>One painting, four slides.</h2>
@@ -742,7 +798,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="show" data-ch="12">
+<section class="show" data-ch="13">
   <div class="wrap">
     <p class="kicker">Showing the work</p>
     <h2>How every painting is shot and shown.</h2>
@@ -759,7 +815,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="color" id="color" data-ch="13">
+<section class="color" id="color" data-ch="14">
   <div class="wrap">
     <p class="kicker">Colour</p>
     <h2>Pulled from my paintings, not a catalogue.</h2>
@@ -782,7 +838,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="type" data-ch="14">
+<section class="type" data-ch="15">
   <div class="wrap">
     <p class="kicker">Type</p>
     <h2>A gallery voice, in two scripts.</h2>
@@ -794,7 +850,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="name" data-ch="15">
+<section class="name" data-ch="16">
   <div class="wrap"><p class="kicker">One name everywhere</p></div>
   <div class="mq" id="mq" aria-label="yassindraws"><span>yassindraws</span><span class="o">yassindraws</span><span>yassindraws</span><span class="o">yassindraws</span><span>yassindraws</span><span class="o">yassindraws</span><span>yassindraws</span><span class="o">yassindraws</span></div>
   <div class="wrap"><div class="ids">
@@ -806,7 +862,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="close" data-ch="16">
+<section class="close" data-ch="17">
   <div class="close-in">
     <svg class="mk" id="closeMk" data-k="IMG_1002" role="img" aria-label="The YASSIN mark"></svg>
     <h2>The paintings lead. <em>The identity makes room.</em></h2>
@@ -927,7 +983,14 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
   gsap.from('#pL',{xPercent:-30,opacity:0,duration:1.3,ease:'expo.out',scrollTrigger:{trigger:'.split',start:'top 85%'}});
   gsap.from('#pR',{xPercent:30,opacity:0,duration:1.3,ease:'expo.out',delay:.1,scrollTrigger:{trigger:'.split',start:'top 85%'}});
 
-  /* 04 CHARACTER: cards turn over one by one */
+  /* 04 STUDIO: the portrait slides under its frame, the columns drift at their own speeds, the rules rise */
+  gsap.fromTo('#stHero',{clipPath:'inset(12% 8% 12% 8% round 10px)'},{clipPath:'inset(0% 0% 0% 0% round 10px)',ease:'none',scrollTrigger:{trigger:'#stHero',start:'top 95%',end:'top 30%',scrub:1}});
+  gsap.fromTo('#stHero img',{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:'#stHero',start:'top bottom',end:'bottom top',scrub:1}});
+  if(innerWidth>860)gsap.utils.toArray('#stCols .col').forEach(function(c){var sp=+c.getAttribute('data-sp');gsap.fromTo(c,{y:-sp},{y:sp,ease:'none',scrollTrigger:{trigger:'#stCols',start:'top bottom',end:'bottom top',scrub:1}});});
+  gsap.from('#stCols .sp',{y:80,opacity:0,duration:1.2,ease:'expo.out',stagger:.1,scrollTrigger:{trigger:'#stCols',start:'top 85%'}});
+  gsap.from('#stRules>div',{y:40,opacity:0,duration:1,ease:'expo.out',stagger:.1,scrollTrigger:{trigger:'#stRules',start:'top 88%'}});
+
+  /* 05 CHARACTER: cards turn over one by one */
   var flips=gsap.utils.toArray('.flip');
   var canHover=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
   var fin=gsap.timeline({scrollTrigger:{trigger:'#flips',start:'top 70%'}})
@@ -1046,12 +1109,12 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
     var cu=document.getElementById('cur'), cuT=document.getElementById('curT'), dt=document.getElementById('dot');
     var cx=gsap.quickTo(cu,'x',{duration:.45,ease:'power3'}), cy=gsap.quickTo(cu,'y',{duration:.45,ease:'power3'});
     var dx=gsap.quickTo(dt,'x',{duration:.08}), dy=gsap.quickTo(dt,'y',{duration:.08});
-    var labels=[['.work','View'],['.flip','Flip'],['.story','Play'],['#igGrid>div','Open'],['.slides','Swipe'],['#deck .card','Lift'],['.steps4 div','Show'],['.sw','Colour'],['.mq','Slow']];
+    var labels=[['.work','View'],['.flip','Flip'],['.story','Play'],['#igGrid>div','Open'],['.slides','Swipe'],['#deck .card','Lift'],['.steps4 div','Show'],['.sw','Colour'],['.mq','Slow'],['.sp','Studio'],['#stHero','Studio']];
     addEventListener('pointermove',function(e){cx(e.clientX);cy(e.clientY);dx(e.clientX);dy(e.clientY);cu.classList.add('on');dt.classList.add('on');
       var t=e.target, lab='';for(var i=0;i<labels.length;i++){if(t.closest&&t.closest(labels[i][0])){lab=labels[i][1];break;}}
       cu.classList.toggle('big',!!lab);if(lab)cuT.textContent=lab;
       cu.classList.toggle('hide',!!(t.closest&&t.closest('#ppArt')));
-      cu.classList.toggle('dark',!!(t.closest&&t.closest('.name,.flip .front,.dark,#stDark')));},{passive:true});
+      cu.classList.toggle('dark',!!(t.closest&&t.closest('.name,.flip .front,.dark,#stDark,.studio')));},{passive:true});
     document.addEventListener('pointerleave',function(){cu.classList.remove('on');dt.classList.remove('on');});
 
     function tilt(sel,max,lift){gsap.utils.toArray(sel).forEach(function(el){
@@ -1061,7 +1124,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
       el.addEventListener('pointerleave',function(){rx(0);ry(0);if(lift)gsap.to(el,{scale:1,duration:.6,ease:'power3.out'});});
       if(lift)el.addEventListener('pointerenter',function(){gsap.to(el,{scale:lift,duration:.6,ease:'power3.out'});});});}
     tilt('.panel',6,1.02); tilt('.tc .im',12,1.04); tilt('.story',10,1.04); tilt('.capc',8,1.03); tilt('.rc',8,1.03); tilt('.howto>div',8,1.02); tilt('#stage',5); tilt('.pick',4); tilt('#roomPh',5);
-    tilt('#feedPhone',8); tilt('.caro .phone',8);
+    tilt('#feedPhone',8); tilt('.sp',7); tilt('.caro .phone',8);
 
     /* hero: the sun leans toward the cursor, the mark turns to look at it, letters lift under the hand */
     gsap.set('.sunburst',{xPercent:-50,yPercent:-50,x:0,y:0});
