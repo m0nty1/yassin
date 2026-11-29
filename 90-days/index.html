@@ -176,6 +176,39 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .funnel p{font-size:15.5px;color:var(--ink-soft);margin-top:10px}
 .mk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:50px 56px;margin-top:80px}
 .mk>div{min-width:0}
+.onair{margin-top:96px;background:var(--ink);color:var(--canvas);border-radius:10px;padding:clamp(30px,4.5vw,60px);overflow:hidden}
+.onair .kicker{color:var(--sun)}
+.onair .kicker b{color:#CFC7B8}
+.onair h3.big{font-size:clamp(30px,3.6vw,48px);font-weight:500;max-width:20ch}
+.onair h3.big em{color:var(--sun);font-style:italic}
+.onair .sub{color:#CFC7B8;max-width:56ch;margin-top:14px;font-size:16px}
+.tl{position:relative;margin-top:52px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:none;cursor:grab;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.tl::-webkit-scrollbar{display:none}
+.tl.drag{cursor:grabbing;scroll-snap-type:none}
+.tl.end{-webkit-mask-image:none;mask-image:none}
+.tlnav{display:flex;gap:10px;margin-top:18px}
+.tlnav button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(250,247,240,.3);background:none;color:var(--canvas);font-size:18px;cursor:pointer;transition:background .3s,color .3s}
+.tlnav button:hover{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+.tl ol{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:18px;position:relative;padding-top:34px;min-width:max-content}
+.tl .rail{position:absolute;left:0;right:0;top:9px;height:2px;background:rgba(250,247,240,.16)}
+.tl .rail i{display:block;height:100%;background:var(--sun);transform-origin:left;transform:scaleX(0)}
+@media (prefers-reduced-motion:reduce){.tl .rail i{transform:none}}
+.tl li{scroll-snap-align:start;position:relative;min-width:200px;max-width:240px}
+.tl li::before{content:"";position:absolute;top:-31px;left:0;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--sun);transition:background .3s,transform .3s}
+.tl li:hover::before{background:var(--sun);transform:scale(1.3)}
+.tl li.film::before{background:var(--sun)}
+.tl .when{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--sun)}
+.tl .who{font-family:var(--display);font-style:italic;font-size:22px;line-height:1.15;margin-top:6px}
+.tl .what{font-size:14.5px;color:#CFC7B8;margin-top:6px}
+.tl a{color:inherit;text-decoration:none}
+.tl a:hover .who{color:var(--sun)}
+.use{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+.use>div{border:1px solid rgba(250,247,240,.18);border-radius:8px;padding:22px;transition:border-color .3s,transform .3s}
+.use>div:hover{border-color:var(--sun);transform:translateY(-4px)}
+.use .n{font-family:var(--display);font-style:italic;color:var(--sun);font-size:28px;line-height:1}
+.use p{font-size:15px;color:#E2DBCE;margin-top:8px}
+@media (max-width:760px){.use{grid-template-columns:1fr}.onair{margin-top:70px}}
+
 .mk h3{border-bottom:1px solid var(--ink);padding-bottom:10px;margin-bottom:12px}
 .mk li{font-size:16px;color:var(--ink-soft);padding:6px 0 6px 20px;position:relative}
 .mk li::before{content:"";position:absolute;left:0;top:15px;width:8px;height:8px;border-radius:50%;background:var(--sun)}
@@ -493,6 +526,19 @@ footer{padding-block:0 110px;font-size:13px;color:var(--grey);text-align:center}
     <div class="rv"><h3>Press and X</h3><ul><li>English press kit on the website.</li><li>X for news only.</li><li>A list of galleries and festivals abroad, contacted in weeks 5 to 8.</li><li>Interviews talk about the art and the paintings.</li></ul></div>
     <div class="rv"><h3>Sales and clothes</h3><ul><li>Paintings: website, WhatsApp, DMs and galleries. Price on request for now.</li><li>A clothing line under Yassin's name. The hoodies are the most watched content, and people already ask in the comments.</li><li>Waiting list first, then a small numbered run if the numbers are there.</li></ul></div>
   </div>
+
+  <div class="onair">
+    <div class="kicker">Press <b>where we start</b></div>
+    <h3 class="big">Liza doesn't start from zero. <em>Yassin is already on air.</em></h3>
+    <p class="sub">Radio, TV, the shows people watch at home, and three festivals for the film 141. Swipe the line. Each one opens the original.</p>
+    <div class="tl"><ol><span class="rail"><i></i></span><li class=""><a href="https://www.mc-doualiya.com/%D8%A8%D8%B1%D8%A7%D9%85%D8%AC/%D9%87%D9%88%D9%89-%D8%A7%D9%84%D8%A3%D9%8A%D8%A7%D9%85/20240821-%D8%A7%D9%84%D8%B1%D8%B3%D8%A7%D9%85-%D9%8A%D8%A7%D8%B3%D9%8A%D9%86-%D8%A7%D9%84%D9%81%D9%86-%D8%AE%D9%84%D8%B5%D9%86%D9%8A" target="_blank" rel="noopener"><div class="when">Aug 2024</div><div class="who">Monte Carlo Doualiya</div><div class="what">Radio interview, Hawa El Ayam.</div></a></li><li class=""><a href="https://www.youtube.com/watch?v=6eao-joNFys" target="_blank" rel="noopener"><div class="when">Jan 2025</div><div class="who">The Insider</div><div class="what">Long interview on his path as a painter.</div></a></li><li class=""><a href="https://www.youtube.com/watch?v=oi-1o1KDYw4" target="_blank" rel="noopener"><div class="when">2025</div><div class="who">Al Shams TV</div><div class="what">Masaa El Yasmine, how the talent started.</div></a></li><li class=""><a href="https://www.youtube.com/watch?v=DiV3pAYfjeM" target="_blank" rel="noopener"><div class="when">Aug 2025</div><div class="who">HYA TV</div><div class="what">Where “Sabah El Ward” comes from.</div></a></li><li class=""><a href="https://www.youtube.com/watch?v=uWnNHVsinE8" target="_blank" rel="noopener"><div class="when">Aug 2025</div><div class="who">Super Saturday</div><div class="what">About 408K views on YouTube, clipped again on TikTok.</div></a></li><li class="film"><a href="https://cinemaegypt.com/141-%D8%B1%D8%AD%D9%84%D8%A9-%D9%81%D9%86%D9%8A%D8%A9-%D9%88%D8%A5%D9%86%D8%B3%D8%A7%D9%86%D9%8A%D8%A9-%D8%A5%D9%84%D9%89-%D8%B9%D8%A7%D9%84%D9%85-%D8%A7%D9%84%D8%B1%D8%B3%D8%A7%D9%85/" target="_blank" rel="noopener"><div class="when">Oct 2025</div><div class="who">Girona Film Festival</div><div class="what">141 in the official competition. Spain.</div></a></li><li class="film"><a href="https://cmca-med.org/film/141/" target="_blank" rel="noopener"><div class="when">2025</div><div class="who">PriMed</div><div class="what">141 in competition. France.</div></a></li><li class=""><a href="https://www.youtube.com/watch?v=jX4h863gMqA" target="_blank" rel="noopener"><div class="when">Nov 2025</div><div class="who">Youm7</div><div class="what">“The painter who won Egyptian hearts.”</div></a></li><li class=""><a href="https://www.youtube.com/watch?v=mzB5Iy4LXkc" target="_blank" rel="noopener"><div class="when">Nov 2025</div><div class="who">Masr Dayman</div><div class="what">A full episode with Yassin.</div></a></li><li class="film"><a href="https://www.alaraby.co.uk/entertainment_media/%D9%85%D9%87%D8%B1%D8%AC%D8%A7%D9%86-%D9%84%D8%A8%D9%86%D8%A7%D9%86-%D8%A7%D9%84%D8%B3%D9%8A%D9%86%D9%85%D8%A7%D8%A6%D9%8A-%D9%84%D9%84%D8%A3%D9%81%D9%84%D8%A7%D9%85-%D8%A7%D9%84%D9%82%D8%B5%D9%8A%D8%B1%D8%A9-%D8%AA%D8%B7%D9%84%D9%91%D9%8F%D8%B9-%D8%A5%D9%84%D9%89-%D8%A7%D9%84%D8%AD%D8%B1%D9%8A%D8%A9" target="_blank" rel="noopener"><div class="when">Oct 2026</div><div class="who">Lebanon Short Film Festival</div><div class="what">141 screened in Beirut, 13th edition.</div></a></li></ol></div>
+    <div class="tlnav"><button type="button" data-d="-1" aria-label="Earlier">&larr;</button><button type="button" data-d="1" aria-label="Later">&rarr;</button></div>
+    <div class="use">
+      <div><div class="n">01</div><p>Weeks 1 to 4: these go on the press page of the website, one line each, with the date and a link.</p></div>
+      <div><div class="n">02</div><p>Weeks 5 to 8: every pitch to a gallery or festival carries the 141 laurels and two of these links.</p></div>
+      <div><div class="n">03</div><p>Every new piece gets added here. Liza keeps the list, Ayman approves it before it goes public.</p></div>
+    </div>
+  </div>
 </div></section>
 
 <!-- 06 CREATIVE -->
@@ -706,9 +752,27 @@ footer{padding-block:0 110px;font-size:13px;color:var(--grey);text-align:center}
   gsap.from('.grid-wk td:not(.h)',{scale:.85,opacity:0,duration:.4,stagger:.015,ease:'back.out(2)',immediateRender:false,scrollTrigger:Object.assign({trigger:'.grid-wk'},ST)});
   gsap.utils.toArray('.split figure img').forEach(function(i){gsap.fromTo(i,{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:i,scrub:true}})});
   var g=document.querySelector('[data-count]');ScrollTrigger.create({trigger:g,start:'top 90%',once:true,onEnter:function(){var o={v:0};gsap.to(o,{v:528,duration:1.6,ease:'power2.out',onUpdate:function(){g.textContent=Math.round(o.v)}})}});
+
+  gsap.to('.tl .rail i',{scaleX:1,duration:1.8,ease:'power2.inOut',scrollTrigger:Object.assign({trigger:'.tl'},ST)});
+  gsap.from('.tl li',{y:24,opacity:0,duration:.6,stagger:.09,ease:'power3.out',immediateRender:false,scrollTrigger:Object.assign({trigger:'.tl'},ST)});
+  gsap.from('.use>div',{y:30,opacity:0,duration:.7,stagger:.12,ease:'power3.out',immediateRender:false,scrollTrigger:Object.assign({trigger:'.use'},ST)});
   gsap.from('.end h2',{scale:.92,opacity:0,duration:1.2,ease:'expo.out',immediateRender:false,scrollTrigger:Object.assign({trigger:'.end'},ST)});
 })();
 </script>
 
+
+<script>
+(function(){var t=document.querySelector('.tl');if(!t)return;
+function edge(){t.classList.toggle('end',t.scrollLeft+t.clientWidth>=t.scrollWidth-4)}
+t.addEventListener('scroll',edge,{passive:true});edge();
+document.querySelectorAll('.tlnav button').forEach(function(b){b.addEventListener('click',function(){t.scrollBy({left:+b.dataset.d*t.clientWidth*.6,behavior:'smooth'})})});
+var down=false,x0=0,s0=0,moved=false;
+t.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse')return;down=true;moved=false;x0=e.clientX;s0=t.scrollLeft;t.classList.add('drag')});
+addEventListener('pointermove',function(e){if(!down)return;var dx=e.clientX-x0;if(Math.abs(dx)>4)moved=true;t.scrollLeft=s0-dx});
+addEventListener('pointerup',function(){if(!down)return;down=false;t.classList.remove('drag')});
+t.addEventListener('click',function(e){if(moved){e.preventDefault();moved=false}},true);
+t.querySelectorAll('a').forEach(function(a){a.setAttribute('draggable','false')});
+})();
+</script>
 </body>
 </html>

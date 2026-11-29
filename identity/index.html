@@ -85,7 +85,37 @@ main{position:relative;z-index:1}
 .panel.dark{background:var(--ink);color:var(--canvas)}
 .panel.dark p{color:#E2DBCE}.panel.dark .tag{color:var(--sun)}
 
-/* 04 CHARACTER */
+
+/* 04 ON AIR */
+.onair{padding-block:clamp(100px,12vw,160px);background:var(--ink);color:var(--canvas);overflow:hidden;position:relative}
+.onair .kicker{color:var(--sun)}
+.onair h2{font-size:clamp(44px,6.4vw,96px);margin-top:20px;max-width:15ch}
+.onair h2 em{color:var(--sun)}
+.onair .lede{color:#E2DBCE;max-width:52ch;margin-top:22px;font-size:clamp(18px,1.6vw,21px)}
+.ticker{margin-top:70px;border-block:1px solid rgba(250,247,240,.18);padding-block:22px;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ticker .tr{display:inline-flex;gap:56px;animation:tick 38s linear infinite;padding-right:56px}
+.ticker:hover .tr{animation-play-state:paused}
+.ticker span{font-family:var(--display);font-style:italic;font-size:clamp(26px,3vw,40px);color:var(--canvas);opacity:.88}
+.ticker span::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--sun);margin-left:56px;vertical-align:middle}
+@keyframes tick{to{transform:translateX(-50%)}}
+.laurels{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:70px}
+.laurel{position:relative;border:1px solid rgba(250,247,240,.2);border-radius:8px;padding:clamp(26px,3vw,40px) 22px;text-align:center;display:grid;gap:10px;justify-items:center;transition:border-color .4s,transform .4s}
+.laurel:hover{border-color:var(--sun);transform:translateY(-4px)}
+.laurel svg{width:min(250px,92%);height:auto;overflow:visible}
+.laurel svg path{fill:none;stroke:var(--sun);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.laurel .yr{font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--sun)}
+.laurel h3{font-family:var(--display);font-weight:400;font-size:clamp(24px,2.3vw,32px);line-height:1.1}
+.laurel p{color:#CFC7B8;font-size:16px}
+.lw{position:relative;width:100%;display:grid;place-items:center}
+.lw .c{position:absolute;inset:0;display:grid;place-content:center;gap:6px;padding-inline:27%;text-align:center}
+.lw .c b{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(16px,1.35vw,19px);color:var(--canvas);line-height:1.15}
+.lw .c small{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--sun)}
+.airnote{margin-top:64px;display:flex;gap:14px;align-items:baseline;color:#CFC7B8;font-size:16px;max-width:70ch}
+.airnote b{color:var(--sun);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:13px;white-space:nowrap}
+@media (max-width:860px){.laurels{grid-template-columns:1fr}.airnote{flex-direction:column;gap:6px}}
+@media (prefers-reduced-motion:reduce){.ticker .tr{animation:none}}
+
+/* 05 CHARACTER */
 .character{padding-block:clamp(100px,12vw,160px)}
 .character h2{font-size:clamp(44px,6.4vw,92px);margin-top:20px;max-width:14ch}
 .flips{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:60px;perspective:1400px}
@@ -483,7 +513,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 <div class="lines" id="lines" aria-hidden="true"></div>
 <div class="cur" id="cur" aria-hidden="true"><span id="curT"></span></div><div class="dot" id="dot" aria-hidden="true"></div>
 <div class="bar" aria-hidden="true"><i id="bar"></i></div>
-<div class="nav" aria-hidden="true"><span class="brand">YASSIN</span><span class="count" id="count">01 / 16</span></div>
+<div class="nav" aria-hidden="true"><span class="brand">YASSIN</span><span class="count" id="count">01 / 17</span></div>
 
 <main>
 
@@ -519,7 +549,24 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="character" data-ch="04">
+<section class="onair" data-ch="04">
+  <div class="wrap">
+    <p class="kicker">Already on air</p>
+    <h2 id="airH">People heard the story <em>before the brand.</em></h2>
+    <p class="lede">Radio, TV, the film 141 and the shows people watch at home. The identity doesn't start from zero. It gives all of this one name and one calm voice.</p>
+  </div>
+  <div class="ticker" aria-label="Where I have been seen and heard"><div class="tr"><span>Monte Carlo Doualiya</span><span>Youm7</span><span>HYA TV</span><span>Al Shams TV · Masaa El Yasmine</span><span>Super Saturday</span><span>Masr Dayman</span><span>The Insider</span><span>Monte Carlo Doualiya</span><span>Youm7</span><span>HYA TV</span><span>Al Shams TV · Masaa El Yasmine</span><span>Super Saturday</span><span>Masr Dayman</span><span>The Insider</span></div></div>
+  <div class="wrap">
+    <div class="laurels">
+      <div class="laurel"><div class="lw"><svg viewBox="0 0 156 164" class="wreath" aria-hidden="true"><path d="M50.1 22.2 L37.1 30.2 L26.2 41.1 L18.2 54.1 L13.4 68.7 L12.0 83.9 L14.2 99.1 L19.9 113.3 L28.7 125.9 L40.1 136.1"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(37.1 30.2) rotate(283.7) scale(0.96)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(37.1 30.2) rotate(359.7) scale(0.96)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(26.2 41.1) rotate(270.3) scale(0.92)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(26.2 41.1) rotate(346.3) scale(0.92)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(18.2 54.1) rotate(257.0) scale(0.88)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(18.2 54.1) rotate(333.0) scale(0.88)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(13.4 68.7) rotate(243.7) scale(0.84)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(13.4 68.7) rotate(319.7) scale(0.84)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(12.0 83.9) rotate(230.3) scale(0.80)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(12.0 83.9) rotate(306.3) scale(0.80)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(14.2 99.1) rotate(217.0) scale(0.76)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(14.2 99.1) rotate(293.0) scale(0.76)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(19.9 113.3) rotate(203.7) scale(0.72)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(19.9 113.3) rotate(279.7) scale(0.72)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(28.7 125.9) rotate(190.3) scale(0.68)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(28.7 125.9) rotate(266.3) scale(0.68)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(40.1 136.1) rotate(177.0) scale(0.64)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(40.1 136.1) rotate(253.0) scale(0.64)"/><g transform="translate(156 0) scale(-1 1)"><path d="M50.1 22.2 L37.1 30.2 L26.2 41.1 L18.2 54.1 L13.4 68.7 L12.0 83.9 L14.2 99.1 L19.9 113.3 L28.7 125.9 L40.1 136.1"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(37.1 30.2) rotate(283.7) scale(0.96)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(37.1 30.2) rotate(359.7) scale(0.96)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(26.2 41.1) rotate(270.3) scale(0.92)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(26.2 41.1) rotate(346.3) scale(0.92)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(18.2 54.1) rotate(257.0) scale(0.88)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(18.2 54.1) rotate(333.0) scale(0.88)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(13.4 68.7) rotate(243.7) scale(0.84)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(13.4 68.7) rotate(319.7) scale(0.84)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(12.0 83.9) rotate(230.3) scale(0.80)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(12.0 83.9) rotate(306.3) scale(0.80)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(14.2 99.1) rotate(217.0) scale(0.76)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(14.2 99.1) rotate(293.0) scale(0.76)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(19.9 113.3) rotate(203.7) scale(0.72)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(19.9 113.3) rotate(279.7) scale(0.72)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(28.7 125.9) rotate(190.3) scale(0.68)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(28.7 125.9) rotate(266.3) scale(0.68)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(40.1 136.1) rotate(177.0) scale(0.64)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(40.1 136.1) rotate(253.0) scale(0.64)"/></g></svg><div class="c"><small>Official selection</small><b>Girona Film Festival</b></div></div><span class="yr">Spain · 2025</span><h3>141</h3><p>37th edition. The film about my journey as a painter.</p></div>
+      <div class="laurel"><div class="lw"><svg viewBox="0 0 156 164" class="wreath" aria-hidden="true"><path d="M50.1 22.2 L37.1 30.2 L26.2 41.1 L18.2 54.1 L13.4 68.7 L12.0 83.9 L14.2 99.1 L19.9 113.3 L28.7 125.9 L40.1 136.1"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(37.1 30.2) rotate(283.7) scale(0.96)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(37.1 30.2) rotate(359.7) scale(0.96)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(26.2 41.1) rotate(270.3) scale(0.92)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(26.2 41.1) rotate(346.3) scale(0.92)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(18.2 54.1) rotate(257.0) scale(0.88)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(18.2 54.1) rotate(333.0) scale(0.88)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(13.4 68.7) rotate(243.7) scale(0.84)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(13.4 68.7) rotate(319.7) scale(0.84)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(12.0 83.9) rotate(230.3) scale(0.80)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(12.0 83.9) rotate(306.3) scale(0.80)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(14.2 99.1) rotate(217.0) scale(0.76)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(14.2 99.1) rotate(293.0) scale(0.76)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(19.9 113.3) rotate(203.7) scale(0.72)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(19.9 113.3) rotate(279.7) scale(0.72)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(28.7 125.9) rotate(190.3) scale(0.68)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(28.7 125.9) rotate(266.3) scale(0.68)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(40.1 136.1) rotate(177.0) scale(0.64)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(40.1 136.1) rotate(253.0) scale(0.64)"/><g transform="translate(156 0) scale(-1 1)"><path d="M50.1 22.2 L37.1 30.2 L26.2 41.1 L18.2 54.1 L13.4 68.7 L12.0 83.9 L14.2 99.1 L19.9 113.3 L28.7 125.9 L40.1 136.1"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(37.1 30.2) rotate(283.7) scale(0.96)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(37.1 30.2) rotate(359.7) scale(0.96)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(26.2 41.1) rotate(270.3) scale(0.92)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(26.2 41.1) rotate(346.3) scale(0.92)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(18.2 54.1) rotate(257.0) scale(0.88)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(18.2 54.1) rotate(333.0) scale(0.88)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(13.4 68.7) rotate(243.7) scale(0.84)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(13.4 68.7) rotate(319.7) scale(0.84)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(12.0 83.9) rotate(230.3) scale(0.80)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(12.0 83.9) rotate(306.3) scale(0.80)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(14.2 99.1) rotate(217.0) scale(0.76)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(14.2 99.1) rotate(293.0) scale(0.76)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(19.9 113.3) rotate(203.7) scale(0.72)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(19.9 113.3) rotate(279.7) scale(0.72)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(28.7 125.9) rotate(190.3) scale(0.68)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(28.7 125.9) rotate(266.3) scale(0.68)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(40.1 136.1) rotate(177.0) scale(0.64)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(40.1 136.1) rotate(253.0) scale(0.64)"/></g></svg><div class="c"><small>Official selection</small><b>PriMed</b></div></div><span class="yr">France · 2025</span><h3>141</h3><p>The Mediterranean documentary festival, short film competition.</p></div>
+      <div class="laurel"><div class="lw"><svg viewBox="0 0 156 164" class="wreath" aria-hidden="true"><path d="M50.1 22.2 L37.1 30.2 L26.2 41.1 L18.2 54.1 L13.4 68.7 L12.0 83.9 L14.2 99.1 L19.9 113.3 L28.7 125.9 L40.1 136.1"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(37.1 30.2) rotate(283.7) scale(0.96)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(37.1 30.2) rotate(359.7) scale(0.96)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(26.2 41.1) rotate(270.3) scale(0.92)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(26.2 41.1) rotate(346.3) scale(0.92)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(18.2 54.1) rotate(257.0) scale(0.88)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(18.2 54.1) rotate(333.0) scale(0.88)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(13.4 68.7) rotate(243.7) scale(0.84)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(13.4 68.7) rotate(319.7) scale(0.84)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(12.0 83.9) rotate(230.3) scale(0.80)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(12.0 83.9) rotate(306.3) scale(0.80)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(14.2 99.1) rotate(217.0) scale(0.76)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(14.2 99.1) rotate(293.0) scale(0.76)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(19.9 113.3) rotate(203.7) scale(0.72)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(19.9 113.3) rotate(279.7) scale(0.72)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(28.7 125.9) rotate(190.3) scale(0.68)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(28.7 125.9) rotate(266.3) scale(0.68)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(40.1 136.1) rotate(177.0) scale(0.64)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(40.1 136.1) rotate(253.0) scale(0.64)"/><g transform="translate(156 0) scale(-1 1)"><path d="M50.1 22.2 L37.1 30.2 L26.2 41.1 L18.2 54.1 L13.4 68.7 L12.0 83.9 L14.2 99.1 L19.9 113.3 L28.7 125.9 L40.1 136.1"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(37.1 30.2) rotate(283.7) scale(0.96)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(37.1 30.2) rotate(359.7) scale(0.96)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(26.2 41.1) rotate(270.3) scale(0.92)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(26.2 41.1) rotate(346.3) scale(0.92)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(18.2 54.1) rotate(257.0) scale(0.88)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(18.2 54.1) rotate(333.0) scale(0.88)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(13.4 68.7) rotate(243.7) scale(0.84)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(13.4 68.7) rotate(319.7) scale(0.84)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(12.0 83.9) rotate(230.3) scale(0.80)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(12.0 83.9) rotate(306.3) scale(0.80)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(14.2 99.1) rotate(217.0) scale(0.76)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(14.2 99.1) rotate(293.0) scale(0.76)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(19.9 113.3) rotate(203.7) scale(0.72)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(19.9 113.3) rotate(279.7) scale(0.72)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(28.7 125.9) rotate(190.3) scale(0.68)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(28.7 125.9) rotate(266.3) scale(0.68)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(40.1 136.1) rotate(177.0) scale(0.64)"/><path d="M0 0 C 5 -6 15 -7 22 0 C 15 7 5 6 0 0 Z" transform="translate(40.1 136.1) rotate(253.0) scale(0.64)"/></g></svg><div class="c"><small>Screened</small><b>Lebanon Short Film Festival</b></div></div><span class="yr">Beirut · 2026</span><h3>141</h3><p>13th edition of the international short film festival.</p></div>
+    </div>
+    <p class="airnote"><b>On the press page</b> Names in plain type, no borrowed logos. One line each, a date, and a link to the original.</p>
+  </div>
+</section>
+
+<section class="character" data-ch="05">
   <div class="wrap">
     <p class="kicker">Character <b>move over a card</b></p>
     <div class="char-head"><h2>Four words every post passes through.</h2><figure class="ph-in" id="charPh"><img src="img/st4.jpg" alt="Yassin smiling down at a vase of sunflowers"></figure></div>
@@ -533,7 +580,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="mark" id="mark" data-ch="05">
+<section class="mark" id="mark" data-ch="06">
   <div class="copy">
     <p class="kicker">The mark</p>
     <h2>Drawn by my own hand.</h2>
@@ -549,7 +596,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="tools" id="tools" data-ch="06">
+<section class="tools" id="tools" data-ch="07">
   <div class="wrap head">
     <p class="kicker">One mark, many tools</p>
     <h2>I paint with everything. So does the mark.</h2>
@@ -567,7 +614,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="family" id="family" data-ch="07">
+<section class="family" id="family" data-ch="08">
   <div class="title">
     <p class="kicker">The family</p>
     <h2>Three drawings, one hand.</h2>
@@ -585,7 +632,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="web" id="web" data-ch="08">
+<section class="web" id="web" data-ch="09">
   <div class="copy">
     <p class="kicker">The website</p>
     <h2>The painting fills the screen.</h2>
@@ -621,7 +668,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="ppage" data-ch="09">
+<section class="ppage" data-ch="10">
   <div class="wrap">
     <p class="kicker">One painting, one page</p>
     <h2>Every painting gets its own room on the site.</h2>
@@ -655,7 +702,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="feed" data-ch="10">
+<section class="feed" data-ch="11">
   <div class="wrap">
     <p class="kicker">Instagram and TikTok</p>
     <h2>A feed that reads like a gallery.</h2>
@@ -694,7 +741,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="social" data-ch="11">
+<section class="social" data-ch="12">
   <div class="wrap">
     <p class="kicker">Posts and stories</p>
     <h2>One painting, four slides.</h2>
@@ -762,7 +809,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="show" data-ch="12">
+<section class="show" data-ch="13">
   <div class="wrap">
     <p class="kicker">Showing the work</p>
     <h2>How every painting is shot and shown.</h2>
@@ -779,7 +826,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="color" id="color" data-ch="13">
+<section class="color" id="color" data-ch="14">
   <div class="wrap">
     <p class="kicker">Colour</p>
     <h2>Pulled from my paintings, not a catalogue.</h2>
@@ -802,7 +849,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="type" data-ch="14">
+<section class="type" data-ch="15">
   <div class="wrap">
     <p class="kicker">Type</p>
     <h2>A gallery voice, in two scripts.</h2>
@@ -814,7 +861,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="name" data-ch="15">
+<section class="name" data-ch="16">
   <div class="wrap"><p class="kicker">One name everywhere</p></div>
   <div class="mq" id="mq" aria-label="yassindraws"><span>yassindraws</span><span class="o">yassindraws</span><span>yassindraws</span><span class="o">yassindraws</span><span>yassindraws</span><span class="o">yassindraws</span><span>yassindraws</span><span class="o">yassindraws</span></div>
   <div class="wrap"><div class="ids">
@@ -826,7 +873,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 </section>
 
 
-<section class="close" data-ch="16">
+<section class="close" data-ch="17">
   <div class="close-in">
     <svg class="mk" id="closeMk" data-k="IMG_1002" role="img" aria-label="The YASSIN mark"></svg>
     <h2>The paintings lead. <em>The identity makes room.</em></h2>
@@ -947,6 +994,14 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
     gsap.fromTo(id,{clipPath:'inset(100% 0 0 0 round 10px)'},{clipPath:'inset(0% 0 0 0 round 10px)',duration:1.4,ease:'expo.out',scrollTrigger:{trigger:id,start:'top 85%'}});
     gsap.fromTo(id+' img',{yPercent:-6,scale:1.12},{yPercent:6,scale:1.12,ease:'none',scrollTrigger:{trigger:id,start:'top bottom',end:'bottom top',scrub:1}});});
   /* 03 PROMISE: headline lines rise through a mask, panels slide in from both sides */
+
+  /* 04 ON AIR: heading rises, laurels grow leaf by leaf */
+  gsap.from('#airH',{y:60,opacity:0,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:'#airH',start:'top 82%'}});
+  document.querySelectorAll('.laurel').forEach(function(L,i){
+    var ps=L.querySelectorAll('path');ps.forEach(function(p){var l=p.getTotalLength();p.style.strokeDasharray=l;p.style.strokeDashoffset=l;});
+    var tl=gsap.timeline({scrollTrigger:{trigger:'.laurels',start:'top 80%'},delay:i*.18});
+    tl.from(L,{y:50,opacity:0,duration:1,ease:'expo.out'},0).to(ps,{strokeDashoffset:0,duration:1.4,ease:'power2.out',stagger:.025},.15).from(L.querySelectorAll('.c > *'),{opacity:0,y:10,stagger:.1,duration:.6},.9);
+  });
   gsap.from('#promiseH .ln>span',{yPercent:105,duration:1.3,ease:'expo.out',stagger:.14,scrollTrigger:{trigger:'#promiseH',start:'top 80%'}});
   gsap.from('#pL',{xPercent:-30,opacity:0,duration:1.3,ease:'expo.out',scrollTrigger:{trigger:'.split',start:'top 85%'}});
   gsap.from('#pR',{xPercent:30,opacity:0,duration:1.3,ease:'expo.out',delay:.1,scrollTrigger:{trigger:'.split',start:'top 85%'}});
