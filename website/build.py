@@ -61,7 +61,8 @@ def nav(active):
 
 def footer():
     links = ''.join(f'<a href="{f}">{n}</a>' for f, n in PAGES[1:])
-    return f'''<footer><div class="wrap"><span class="logo">{drawn_mark("IMG_1002", "sd")}</span><nav>{links}</nav><span>© YASSIN · Cairo</span></div></footer>
+    marks = drawn_mark("IMG_1004", "sd") + drawn_mark("IMG_1002", "sd main") + drawn_mark("IMG_1003", "sd")
+    return f'''<footer><div class="ft-marks" aria-hidden="true">{marks}</div><div class="ft-word">YASSINDRAWS</div><div class="wrap"><nav>{links}</nav><span>© YASSIN · Cairo</span></div></footer>
 '''
 
 # ---------- data ----------
@@ -116,15 +117,23 @@ PRICES = {'Night Swirl Jacket': 25000, 'Painted Puffer': 25000, 'Gold Panel Deni
 CCAT = {'jackets': 'Jackets', 'hoodies': 'Hoodies', 'tees': 'Tees', 'denim': 'Denim', 'trousers': 'Trousers', 'bags': 'Bags'}
 
 PRESS = [
-    ('girona', 'Film · Spain', 'Girona Film Festival', '141, official selection'),
-    ('primed', 'Film · France', 'PriMed', '141 in competition'),
-    ('lebanon', 'Film · Beirut', 'Lebanon Short Film Festival', '141 screened, 13th edition'),
-    ('youm7', 'Press · Egypt', 'Youm7', '“The painter who won Egyptian hearts.”'),
-    ('mcd', 'Radio', 'Monte Carlo Doualiya', 'An interview on Hawa El Ayam'),
-    ('dayman', 'TV', 'Masr Dayman', 'A full episode'),
-    ('supersat', 'YouTube', 'Super Saturday', 'About 408K views'),
-    ('insider', 'Interview', 'The Insider', 'A long talk about the work'),
+    ('girona', 'Film · Spain', 'Girona Film Festival', '141, official selection', 'https://cinemaegypt.com/141-%D8%B1%D8%AD%D9%84%D8%A9-%D9%81%D9%86%D9%8A%D8%A9-%D9%88%D8%A5%D9%86%D8%B3%D8%A7%D9%86%D9%8A%D8%A9-%D8%A5%D9%84%D9%89-%D8%B9%D8%A7%D9%84%D9%85-%D8%A7%D9%84%D8%B1%D8%B3%D8%A7%D9%85/'),
+    ('primed', 'Film · France', 'PriMed', '141 in competition', 'https://cmca-med.org/film/141/'),
+    ('lebanon', 'Film · Beirut', 'Lebanon Short Film Festival', '141 screened, 13th edition', None),
+    ('youm7', 'Press · Egypt', 'Youm7', '“The painter who won Egyptian hearts.”', 'https://www.youtube.com/watch?v=jX4h863gMqA'),
+    ('mcd', 'Radio', 'Monte Carlo Doualiya', 'An interview on Hawa El Ayam', None),
+    ('dayman', 'TV', 'Masr Dayman', 'A full episode', 'https://www.youtube.com/watch?v=mzB5Iy4LXkc'),
+    ('supersat', 'YouTube', 'Super Saturday', 'About 408K views', 'https://www.youtube.com/watch?v=uWnNHVsinE8'),
+    ('insider', 'Interview', 'The Insider', 'A long talk about the work', 'https://www.youtube.com/watch?v=6eao-joNFys'),
 ]
+PRESS_ALL = json.load(open(HERE / 'press.json'))
+_pu = {r[2]: r[4] for r in PRESS_ALL}
+PRESS = [p[:4] + (p[4] or _pu.get({'lebanon': 'Lebanon Short Film Festival', 'mcd': 'Monte Carlo Doualiya, Hawa El Ayam'}[p[0]]),) for p in PRESS]
+# logo strip: file in img/press/, outlet, link
+LOGOS = [('reuters', 'Reuters'), ('ft', 'Financial Times'), ('ap', 'Associated Press'), ('drawingcenter', 'The Drawing Center, New York'),
+         ('merip', 'MERIP, Middle East Report'), ('mcd', 'Monte Carlo Doualiya, Hawa El Ayam'), ('youm7', 'Youm7'), ('euronews', 'Euronews'),
+         ('voa', 'Voice of America'), ('inkstick', 'Inkstick'), ('raseef22', 'Raseef22'), ('qantara', 'Qantara.de'),
+         ('arabnews', 'Associated Press'), ('manassa', 'Al Manassa'), ('dailysabah', 'Daily Sabah'), ('africanews', 'Africanews')]
 
 # ---------- pages ----------
 def page_index():
@@ -330,13 +339,30 @@ def page_story():
 '''
 
 def page_press():
-    cards = ''.join(f'<div class="item paint"><img src="../press/{p[0]}.jpg" alt="{p[2]}" loading="lazy"><div><small>{p[1]}</small><b>{p[2]}</b><span>{p[3]}</span></div></div>' for p in PRESS)
+    cards = ''.join(f'<a class="item paint" href="{p[4]}" target="_blank" rel="noopener"><img src="../press/{p[0]}.jpg" alt="{p[2]}" loading="lazy"><div><small>{p[1]}</small><b>{p[2]}</b><span>{p[3]}</span></div></a>' for p in PRESS)
+    alt = {'arabnews': 'Arab News'}
+    logo = lambda k, o: f'<a href="{_pu[o]}" target="_blank" rel="noopener" title="{alt.get(k, o.split(",")[0])}"><img src="img/press/{k}.png" alt="{alt.get(k, o.split(",")[0])}" loading="lazy"></a>'
+    half = len(LOGOS) // 2
+    row = lambda L, cls: f'<div class="lg-row {cls}"><div class="lg-track">' + ''.join(logo(*x) for x in L) * 2 + '</div></div>'
+    strip = '<section class="lg" aria-label="As seen in"><div class="kicker">As seen in</div>' + row(LOGOS[:half], 'l') + row(LOGOS[half:], 'r') + '</section>'
+    groups = [('film', 'Film &amp; festivals'), ('show', 'Exhibitions'), ('press', 'Press'), ('tv', 'TV, radio &amp; video')]
+    key = lambda r: r[0] or '0000'
+    def rows(g):
+        items = sorted([r for r in PRESS_ALL if r[1] == g or (g == 'tv' and r[1] == 'radio')], key=key, reverse=True)
+        return ''.join(f'<li><a href="{r[4]}" target="_blank" rel="noopener"><span class="yr">{r[0][:4] or "&nbsp;"}</span><b>{r[2]}</b><em>{r[3]}</em><i aria-hidden="true">↗</i></a></li>' for r in items), len(items)
+    lists = ''
+    for g, name in groups:
+        html, n = rows(g)
+        lists += f'<div class="pl-group"><h3 class="pl-h"><span>{name}</span><sup>{n}</sup></h3><ul class="pl">{html}</ul></div>'
     f = form('collab', 'Collaboration request', [field('name', 'Your name'), field('org', 'Organisation', 'text', False), field('email', 'Email', 'email'),
                                                  field('type', 'Kind of collaboration', 'select', True, ['Festival', 'Gallery or exhibition', 'Press or interview', 'Brand', 'Other']),
                                                  field('message', 'Tell me about it', 'area')], 'Send request')
-    return head('Press · YASSIN', 'Festivals, TV, radio and press about YASSIN, and collaboration requests.') + nav('Press') + phead(
-        'Press kit', 'Already <em>on air.</em>', 'Festivals, TV, radio and the papers.', 'IMG_1004') + f'''
-<main class="wrap"><div class="press-grid">{cards}</div></main>
+    return head('Press · YASSIN', 'Festivals, exhibitions, TV, radio and press about YASSIN, and collaboration requests.') + nav('Press') + phead(
+        'Press kit', 'Already <em>on air.</em>', f'Festivals, exhibitions, TV, radio and the papers. {len(PRESS_ALL)} so far.', 'IMG_1004') + f'''
+{strip}
+<main class="wrap"><div class="press-grid">{cards}</div>
+<section class="pl-all"><div class="kicker rv">Everything</div><h2 class="split">Every place that <em>told the story.</em></h2>{lists}</section>
+</main>
 <section class="formband" id="collab"><div class="wrap fb-grid">
   <div>{drawn_mark('IMG_1003', 'sd big')}<div class="kicker rv">Collaborations</div><h2 class="split">Let’s make something <em>together.</em></h2><p class="lede rv">Festivals, galleries, press and brands. My team answers every request.</p></div>
   {f}
