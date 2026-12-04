@@ -3,6 +3,23 @@
 import json, pathlib
 
 HERE = pathlib.Path(__file__).parent
+MARK = json.load(open(HERE / 'mark.json'))  # the Pharaonic profile, traced from Yassin's own sketch
+MW, MH, MD = MARK['w'], MARK['h'], ' '.join(MARK['paths'])
+SYMBOL = f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mk" viewBox="0 0 {MW} {MH}"><path d="{MD}" fill-rule="evenodd"/></symbol></svg>\n'
+def mark(cls='mk'):
+    return f'<svg class="{cls}" viewBox="0 0 {MW} {MH}" aria-hidden="true"><use href="#mk"/></svg>'
+def drawn_mark():
+    strokes = ''.join(f'<path d="{d}" pathLength="1" style="--d:{i*0.09:.2f}s"/>' for i, d in enumerate(MARK['paths']))
+    return (f'<svg class="mk draw" viewBox="0 0 {MW} {MH}" aria-hidden="true"><defs><mask id="mkm" maskUnits="userSpaceOnUse" x="-30" y="-30" width="{MW+60}" height="{MH+60}">'
+            f'<g fill="none" stroke="#fff" stroke-width="64" stroke-linecap="round" stroke-linejoin="round">{strokes}</g></mask></defs>'
+            f'<path d="{MD}" fill-rule="evenodd" stroke="#fff" stroke-width="16" stroke-linejoin="round" mask="url(#mkm)"/></svg>')
+def stamp():
+    sc = 200 / MH
+    return (f'<svg class="stamp" viewBox="0 0 400 400" aria-hidden="true"><defs><path id="ringP" d="M200,200 m-150,0 a150,150 0 1,1 300,0 a150,150 0 1,1 -300,0"/></defs>'
+            '<g class="ring"><circle cx="200" cy="200" r="186" fill="none" stroke="currentColor" stroke-width="3"/>'
+            '<text font-family="Playfair Display, Georgia, serif" font-size="36" letter-spacing="7" fill="currentColor"><textPath href="#ringP">YASSINDRAWS · ORIGINAL · YASSINDRAWS · ORIGINAL ·</textPath></text></g>'
+            '<circle cx="200" cy="200" r="118" fill="none" stroke="currentColor" stroke-width="1.5"/>'
+            f'<g transform="translate({200-MW*sc/2:.1f},{200-MH*sc/2:.1f}) scale({sc:.4f})"><use href="#mk" width="{MW}" height="{MH}"/></g></svg>')
 PAGES = [('index.html', 'Home'), ('works.html', 'Works'), ('clothing.html', 'Clothing'),
          ('story.html', 'Story'), ('press.html', 'Press'), ('contact.html', 'Contact')]
 
@@ -15,20 +32,21 @@ def head(title, desc):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <meta name="theme-color" content="#FAF7F0">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=Alexandria:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-'''
+''' + SYMBOL
 
 def nav(active):
     items = ''.join(
         f'<li><a href="{f}"{" class=\"here\"" if n == active else ""}>{n}</a></li>'
         for f, n in PAGES[1:])
     return f'''<nav class="nav" id="nav">
-  <a class="logo" href="index.html">YASSIN</a>
+  <a class="logo" href="index.html" aria-label="YASSIN home">{mark()}<span>YASSIN</span></a>
   <button class="burger" aria-label="Menu">Menu</button>
   <ul>{items}</ul>
 </nav>
@@ -36,7 +54,7 @@ def nav(active):
 
 def footer():
     links = ''.join(f'<a href="{f}">{n}</a>' for f, n in PAGES[1:])
-    return f'''<footer><div class="wrap"><span class="logo">YASSIN</span><nav>{links}</nav><span>© YASSIN · Cairo</span></div></footer>
+    return f'''<footer><div class="wrap"><span class="logo">{mark()}<span>YASSIN</span><span class="ar">ياسين</span></span><nav>{links}</nav><span>© YASSIN · Cairo</span></div></footer>
 '''
 
 LIGHTBOX = '''<div class="lb" id="lb" role="dialog" aria-modal="true">
@@ -154,7 +172,7 @@ def page_index():
         m = f'<a class="more" href="{href}">Open</a>' if href else ''
         return f'<article class="pn {side}" data-i="{i}">{k}<h2>{title}</h2>{t}{thumbs(pics) if pics else ""}{m}{extra}</article>\n'
     panels = (
-        '<article class="pn c hero" data-i="0"><div class="k">Original paintings · Cairo</div>'
+        '<article class="pn c hero" data-i="0">' + drawn_mark() + '<div class="wm">YASSIN<span class="ar">ياسين</span></div>'
         '<h1>Every painting holds a <em>true story.</em></h1>'
         '<div class="cue">Scroll to step inside<i></i></div></article>\n'
         + panel(1, 'l', 'YASSIN', 'The Egyptian artist who turned pain into <em>colour.</em>', '',
@@ -177,6 +195,8 @@ def page_index():
     <div class="panels">
 {panels}    </div>
     <nav class="ticks" id="ticks" aria-label="Sections">{ticks}</nav>
+    <div class="prog" id="prog"><i></i></div>
+    {stamp()}
   </div>
 </section>
 ''' + footer() + SCRIPTS + '''<script src="assets/film.js"></script>
