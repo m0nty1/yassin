@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the YASSIN website pages from one shared layout."""
-import json, pathlib
+import json, pathlib, re
 
 HERE = pathlib.Path(__file__).parent
 MARKS = json.load(open(HERE / 'marks.json'))  # traced from Yassin's own three sketches
@@ -16,12 +16,12 @@ def drawn_mark(key='IMG_1002', cls='ld'):
     strokes = ''.join(f'<path d="{d}" pathLength="1" style="--d:{i*min(.09, 1.6/n):.3f}s;--s:{i/n*.55:.3f}"/>' for i, d in enumerate(ps))
     return (f'<svg class="mk draw {cls}" viewBox="0 0 {w} {h}" aria-hidden="true"><defs><mask id="{mid}" maskUnits="userSpaceOnUse" x="-30" y="-30" width="{w+60}" height="{h+60}">'
             f'<g fill="none" stroke="#fff" stroke-width="64" stroke-linecap="round" stroke-linejoin="round">{strokes}</g></mask></defs>'
-            f'<path d="{' '.join(ps)}" fill-rule="evenodd" stroke="#fff" stroke-width="16" stroke-linejoin="round" mask="url(#{mid})"/></svg>')
+            f'<path d="{' '.join(ps)}" fill-rule="evenodd" stroke="currentColor" stroke-width="16" stroke-linejoin="round" mask="url(#{mid})"/></svg>')
 def stamp():
     sc = 200 / MH
     return (f'<svg class="stamp" viewBox="0 0 400 400" aria-hidden="true"><defs><path id="ringP" d="M200,200 m-150,0 a150,150 0 1,1 300,0 a150,150 0 1,1 -300,0"/></defs>'
             '<g class="ring"><circle cx="200" cy="200" r="186" fill="none" stroke="currentColor" stroke-width="3"/>'
-            '<text font-family="Playfair Display, Georgia, serif" font-size="36" letter-spacing="7" fill="currentColor"><textPath href="#ringP">YASSINDRAWS · ORIGINAL · YASSINDRAWS · ORIGINAL ·</textPath></text></g>'
+            '<text font-family="Playfair Display, Georgia, serif" font-size="40" fill="currentColor"><textPath href="#ringP" textLength="900" lengthAdjust="spacing">YASSINDRAWS ✦</textPath></text></g>'
             '<circle cx="200" cy="200" r="118" fill="none" stroke="currentColor" stroke-width="1.5"/>'
             f'<g transform="translate({200-MW*sc/2:.1f},{200-MH*sc/2:.1f}) scale({sc:.4f})"><use href="#mk" width="{MW}" height="{MH}"/></g></svg>')
 PAGES = [('index.html', 'Home'), ('works.html', 'Works'), ('clothing.html', 'Clothing'),
@@ -50,7 +50,7 @@ def nav(active):
         f'<li><a href="{f}"{" class=\"here\"" if n == active else ""}>{n}</a></li>'
         for f, n in PAGES[1:])
     return f'''<nav class="nav" id="nav">
-  <a class="logo" href="index.html" aria-label="YASSIN home">{mark()}</a>
+  <a class="logo" href="index.html" aria-label="YASSIN home">{drawn_mark("IMG_1002", "ld nv")}</a>
   <button class="burger" aria-label="Menu">Menu</button>
   <ul>{items}</ul>
 </nav>
@@ -58,39 +58,7 @@ def nav(active):
 
 def footer():
     links = ''.join(f'<a href="{f}">{n}</a>' for f, n in PAGES[1:])
-    return f'''<footer><div class="wrap"><span class="logo">{mark()}</span><nav>{links}</nav><span>© YASSIN · Cairo</span></div></footer>
-'''
-
-LIGHTBOX = '''<div class="lb" id="lb" role="dialog" aria-modal="true">
-  <button class="close" aria-label="Close">×</button>
-  <div class="img" id="lbImgWrap"><img id="lbImg" alt=""></div>
-  <div class="meta">
-    <small id="lbCat"></small>
-    <h3 id="lbTitle"></h3>
-    <div class="thumbs"></div>
-    <dl></dl>
-    <a class="btn sun" id="lbAsk" href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Ask on Instagram</a>
-  </div>
-</div>
-'''
-
-SCRIPTS = '''<script src="../identity/js/gsap.min.js"></script>
-<script src="../identity/js/ScrollTrigger.min.js"></script>
-<script src="../identity/js/lenis.min.js"></script>
-<script src="assets/site.js"></script>
-'''
-
-def contact_band():
-    return '''<section class="contact">
-  <div class="wrap">
-    <div class="kicker rv">Contact</div>
-    <h2 class="rv">Ask about a painting, or <em>a commission.</em></h2>
-    <div class="btns rv">
-      <a class="btn fill" href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Instagram · @yassindraws</a>
-      <a class="btn" href="contact.html">All the ways to reach me</a>
-    </div>
-  </div>
-</section>
+    return f'''<footer><div class="wrap"><span class="logo">{drawn_mark("IMG_1002", "sd")}</span><nav>{links}</nav><span>© YASSIN · Cairo</span></div></footer>
 '''
 
 # ---------- data ----------
@@ -154,19 +122,6 @@ PRESS = [
     ('insider', 'Interview', 'The Insider', 'A long talk about the work'),
 ]
 
-def filters(cats):
-    b = '<button class="on" data-f="all">All</button>' + ''.join(f'<button data-f="{k}">{v}</button>' for k, v in cats.items())
-    return f'<div class="filters rv" id="filters">{b}</div>'
-
-FILTER_JS = '''document.getElementById('filters').addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b) return;
-  document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===b));
-  const f=b.dataset.f;
-  document.querySelectorAll('[data-c]').forEach(c=>c.classList.toggle('off',f!=='all'&&c.dataset.c!==f));
-  ScrollTrigger.refresh();
-});
-'''
-
 # ---------- pages ----------
 def page_index():
     thumbs = lambda pics: '<div class="th">' + ''.join(f'<img src="{p}" alt="" loading="lazy">' for p in pics) + '</div>'
@@ -184,7 +139,7 @@ def page_index():
                 extra='<p class="ar">ياسين هو الفنان المصري اللي حوّل الوجع لألوان، وكل لوحة عنده حكاية حقيقية.</p>')
         + panel(2, 'r', '01 · Works', 'Every painting on <em>its own wall.</em>', 'Flowers, stone heads, streets and faces. Open any painting and look closer.', 'works.html', [P+'p0118.jpg', P+'p0105.jpg', P+'p0121.jpg'])
         + panel(3, 'l', '02 · Clothing', 'Paintings you can <em>wear.</em>', 'Jackets, hoodies, tees and denim, painted with the same hand.', 'clothing.html', [C+'6287.jpg', C+'6316.jpg', C+'6577.jpg'])
-        + panel(4, 'r', '03 · Story &amp; Studio', 'I paint what <em>I lived.</em>', 'Where the paintings come from, and the room where they start.', 'story.html', [P+'st3.jpg', P+'st1.jpg', P+'st4.jpg'])
+        + panel(4, 'r', '03 · Story &amp; Studio', 'I paint what <em>I lived.</em>', 'Where the paintings come from, and the room where they start.', 'story.html', [P+'st2.jpg', P+'st5.jpg', P+'st6.jpg'])
         + panel(5, 'l', '04 · Press', 'Already <em>on air.</em>', 'Festivals, TV, radio and the papers.', 'press.html', ['../press/girona.jpg', '../press/youm7.jpg', '../press/mcd.jpg'])
         + '<article class="pn c end" data-i="6">' + drawn_mark('IMG_1002', 'sc') + '<div class="k">Contact</div><h2>Ask about a painting, or <em>a commission.</em></h2>'
           '<div class="btns"><a class="btn light" href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Instagram · @yassindraws</a>'
@@ -211,22 +166,85 @@ def page_index():
 </html>
 '''
 
-def page_works():
-    items = [{'src': s, 'title': t, 'cat': WCAT[c], 'rows': [['Artist', 'YASSIN'], ['Medium', 'Original painting'], ['Status', 'Ask about this painting']]} for s, t, c in WORKS]
-    cards = ''.join(f'<figure class="card" data-c="{c}" data-i="{i}"><div class="pic"><img src="{s}" alt="{t}" loading="lazy"></div><figcaption><b>{t}</b><span>{WCAT[c]}</span></figcaption></figure>' for i, (s, t, c) in enumerate(WORKS))
-    return head('Works · YASSIN', 'Original paintings by YASSIN.') + nav('Works') + f'''
-<header class="phead"><div class="wrap">
-  <div class="kicker rv">Works</div>
-  <h1 class="page rv">Every painting on <em>its own wall.</em></h1>
-  <p class="lede rv">Tap a painting to see it close. Every one is an original.</p>
-  {filters(WCAT)}
+SCRIPTS = '''<script src="../identity/js/gsap.min.js"></script>
+<script src="../identity/js/ScrollTrigger.min.js"></script>
+<script src="../identity/js/lenis.min.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/art.js"></script>
+'''
+
+def contact_band():
+    return f'''<section class="contact">
+  <div class="wrap">
+    {drawn_mark('IMG_1004', 'sd big')}
+    <h2 class="split">Ask about a painting, or <em>a commission.</em></h2>
+    <div class="btns rv">
+      <a class="btn fill" href="contact.html">Write to me</a>
+      <a class="btn" href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Instagram · @yassindraws</a>
+    </div>
+  </div>
+</section>
+'''
+
+def phead(kicker, title, lede, icon, extra=''):
+    return f'''<header class="phead"><div class="wrap">
+  {drawn_mark(icon, 'sd big')}
+  <div class="kicker rv">{kicker}</div>
+  <h1 class="page split">{title}</h1>
+  <p class="lede rv">{lede}</p>{extra}
 </div></header>
-<main class="wrap"><div class="grid" id="grid">{cards}</div><p class="note" style="margin-top:-12vh;padding-bottom:12vh">Titles are working titles.</p></main>
-''' + contact_band() + footer() + LIGHTBOX + SCRIPTS + f'''<script>
-const ITEMS={json.dumps(items)};
-const open=lightbox(ITEMS);
-document.getElementById('grid').addEventListener('click',e=>{{const c=e.target.closest('.card');if(c)open(+c.dataset.i);}});
-{FILTER_JS}cardsIn('.card');
+'''
+
+def field(name, label, kind='text', req=True, opts=None, full=False):
+    r = ' required' if req else ''
+    cls = ' class="full"' if full else ''
+    if kind == 'select':
+        o = ''.join(f'<option>{x}</option>' for x in opts)
+        return f'<label{cls}><span>{label}</span><select name="{name}"{r}>{o}</select></label>'
+    if kind == 'area':
+        return f'<label class="full"><span>{label}</span><textarea name="{name}" rows="4"{r}></textarea></label>'
+    return f'<label{cls}><span>{label}</span><input type="{kind}" name="{name}"{r}></label>'
+
+def form(kind, subject, fields, button='Send'):
+    return f'''<form class="inq" data-kind="{kind}" data-subject="{subject}" novalidate>
+  <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off">
+  <div class="fields">{''.join(fields)}</div>
+  <button class="btn fill" type="submit">{button}</button>
+  <p class="msg" role="status"></p>
+</form>'''
+
+BASIC = [field('name', 'Your name'), field('email', 'Email', 'email'), field('phone', 'Phone (optional)', 'tel', False), field('country', 'Country', 'text', False)]
+
+def product_view(kind):
+    if kind == 'painting':
+        f = form('painting', 'Painting inquiry', BASIC + [field('message', 'Anything you want to ask', 'area', False)], 'I want this painting')
+    else:
+        f = form('clothing', 'Clothing order', BASIC + [field('size', 'Size', 'select', True, ['Small', 'Medium', 'Large', 'X Large', 'Not sure yet']),
+                                                       field('message', 'Anything you want to ask', 'area', False)], 'I want this piece')
+    return f'''<div class="pv" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
+  <button class="close" aria-label="Close">Close</button>
+  <div class="pv-img"><div class="tilt" id="pvTilt"><img id="pvImg" alt=""></div><div class="thumbs" id="pvThumbs"></div></div>
+  <div class="pv-info">
+    <small id="pvCat"></small>
+    <h2 id="pvTitle"></h2>
+    <dl id="pvRows"></dl>
+    {f}
+  </div>
+</div>
+'''
+
+def slug(t):
+    return re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
+
+def page_works():
+    items = [{'id': 'w-' + slug(t), 'src': s, 'title': t, 'cat': WCAT[c],
+              'rows': [['Artist', 'YASSIN'], ['Medium', 'Original painting'], ['Edition', 'One of one']]} for s, t, c in WORKS]
+    cards = ''.join(f'<figure class="card paint" data-c="{c}" data-i="{i}"><div class="pic"><img src="{s}" alt="{t}" loading="lazy"></div><figcaption><b>{t}</b><span>{WCAT[c]}</span></figcaption></figure>' for i, (s, t, c) in enumerate(WORKS))
+    return head('Works · YASSIN', 'Original paintings by YASSIN.') + nav('Works') + phead(
+        'Works', 'Every painting on <em>its own wall.</em>', 'Open a painting. If it speaks to you, ask for it.', 'IMG_1003', filters(WCAT)) + f'''
+<main class="wrap"><div class="grid" id="grid">{cards}</div></main>
+''' + contact_band() + footer() + product_view('painting') + SCRIPTS + f'''<script>
+products({json.dumps(items)});
 </script>
 </body>
 </html>
@@ -235,24 +253,26 @@ document.getElementById('grid').addEventListener('click',e=>{{const c=e.target.c
 def page_clothing():
     items, cards = [], []
     for i, (f, b, t, c) in enumerate(CLOTHES):
-        items.append({'src': C+f+'.jpg', 'back': (C+b+'.jpg') if b else None, 'title': t, 'cat': CCAT[c],
-                      'rows': [['Line', 'YASSIN clothing'], ['Type', CCAT[c][:-1] if c not in ('denim',) else 'Denim'], ['Status', 'Ask about this piece']]})
-        back = f'<img class="back" src="{C}{b}.jpg" alt="" loading="lazy"><span class="flip">Front · back</span>' if b else ''
-        cards.append(f'<figure class="card" data-c="{c}" data-i="{i}"><div class="pic"><img class="front{" has-back" if b else ""}" src="{C}{f}.jpg" alt="{t}" loading="lazy">{back}</div><figcaption><b>{t}</b><span>{CCAT[c]}</span></figcaption></figure>')
+        items.append({'id': 'c-' + slug(t), 'src': C+f+'.jpg', 'back': (C+b+'.jpg') if b else None, 'title': t, 'cat': CCAT[c],
+                      'rows': [['Line', 'YASSIN clothing'], ['Made', 'Painted by hand'], ['Price range', '8,000 – 25,000 EGP']]})
+        back = f'<div class="face back"><img src="{C}{b}.jpg" alt="" loading="lazy"></div>' if b else ''
+        cards.append(f'<figure class="card wcard{" flips" if b else ""}" data-c="{c}" data-i="{i}"><div class="pic3d"><div class="face front"><img src="{C}{f}.jpg" alt="{t}" loading="lazy"></div>{back}</div><figcaption><b>{t}</b><span>{"Turn me" if b else CCAT[c]}</span></figcaption></figure>')
+    ring_pics = [CLOTHES[k] for k in (0, 1, 4, 8, 16, 2, 9, 18, 5, 25, 10, 28)]
+    ring = ''.join(f'<div class="r3" style="--k:{k}"><img src="{C}{p[0]}.jpg" alt="" loading="lazy"></div>' for k, p in enumerate(ring_pics))
     return head('Clothing · YASSIN', 'Paintings you can wear. Clothing by YASSIN.') + nav('Clothing') + f'''
-<header class="phead"><div class="wrap">
-  <div class="kicker rv">Clothing</div>
-  <h1 class="page rv">Paintings you can <em>wear.</em></h1>
-  <p class="lede rv">The same brush, on jackets, hoodies, tees and denim. Tap a piece to see it close.</p>
-  {filters(CCAT)}
-</div></header>
-<main class="wrap"><div class="wear" id="grid">{''.join(cards)}</div></main>
-<section class="manifesto"><div class="wrap"><p class="rv">It’s not clothes. <em>It’s just art.</em></p><small class="rv">YASSIN clothing</small></div></section>
-''' + contact_band() + footer() + LIGHTBOX + SCRIPTS + f'''<script>
-const ITEMS={json.dumps(items)};
-const open=lightbox(ITEMS);
-document.getElementById('grid').addEventListener('click',e=>{{const c=e.target.closest('.card');if(c)open(+c.dataset.i);}});
-{FILTER_JS}cardsIn('.card');
+<section class="ring-hero">
+  <div class="ring-stage" id="ringStage"><div class="ring3d" id="ring3d" style="--n:{len(ring_pics)}">{ring}</div></div>
+  <div class="ring-copy">
+    {drawn_mark('IMG_1003', 'sd big')}
+    <div class="kicker rv">Clothing</div>
+    <h1 class="page split">It’s not clothes. <em>It’s just art.</em></h1>
+    <p class="lede rv">Painted by hand, one by one.</p>
+    <p class="price-range rv"><span>From</span> 8,000 <span>to</span> 25,000 <span>EGP</span></p>
+  </div>
+</section>
+<main class="wrap">{filters(CCAT)}<div class="wear" id="grid">{''.join(cards)}</div></main>
+''' + contact_band() + footer() + product_view('clothing') + SCRIPTS + f'''<script>
+products({json.dumps(items)});
 </script>
 </body>
 </html>
@@ -260,38 +280,38 @@ document.getElementById('grid').addEventListener('click',e=>{{const c=e.target.c
 
 def page_story():
     return head('Story · YASSIN', 'The story behind the paintings, and the studio where they start.') + nav('Story') + f'''
-<header class="phead"><div class="wrap">
-  <div class="kicker rv">Story</div>
-  <h1 class="page rv">I paint what <em>I lived.</em></h1>
-  <p class="lede rv">Every painting starts from something real: a street, a face, a feeling I could not say out loud. Colour is how I say it.</p>
-</div></header>
-<section class="story">
-  <div class="wrap cols">
-    <div>
-      <div class="kicker rv">The film</div>
-      <h2 class="rv">My story, <em>on screen.</em></h2>
-      <p class="lede rv">141 is a short film about my story. It travelled further than I ever did.</p>
-      <div class="facts rv">
-        <div><b>141</b><span>The film about my story</span></div>
-        <div><b>Girona</b><span>Official selection, 2025</span></div>
-        <div><b>PriMed</b><span>In competition, 2025</span></div>
-        <div><b>Beirut</b><span>Lebanon Short Film Festival, 2026</span></div>
-      </div>
-    </div>
-    <figure class="rv"><img src="{P}st7.jpg" alt="YASSIN in the studio" loading="lazy"></figure>
+<section class="sx-hero">
+  <figure class="paint"><img src="{P}st5.jpg" alt="YASSIN facing a blank canvas in the studio"></figure>
+  <div class="sx-copy">
+    {drawn_mark('IMG_1002', 'sd big')}
+    <div class="kicker rv">Story</div>
+    <h1 class="page split">I paint what <em>I lived.</em></h1>
+    <p class="lede rv">Every painting starts from something real. Colour is how I say it.</p>
   </div>
 </section>
-<section class="studio">
+<section class="sx-film">
+  <div class="wrap sx-grid">
+    <figure class="paint tall"><img src="{P}st2.jpg" alt="YASSIN with sunflowers" loading="lazy"></figure>
+    <div>
+      <div class="kicker rv">The film</div>
+      <h2 class="split">My story, <em>on screen.</em></h2>
+      <div class="facts">
+        <div class="rv"><b class="count" data-to="141">141</b><span>The film</span></div>
+        <div class="rv"><b>Girona</b><span>Official selection</span></div>
+        <div class="rv"><b>PriMed</b><span>In competition</span></div>
+        <div class="rv"><b>Beirut</b><span>Screened</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sx-studio">
   <div class="wrap">
     <div class="kicker rv">Studio</div>
-    <h2 class="rv">Where every painting <em>starts.</em></h2>
-    <p class="lede rv">Green walls, paintings all around, paint on everything.</p>
-    <div class="strip">
-      <figure class="rv"><img src="{P}st3.jpg" alt="The studio" loading="lazy"></figure>
-      <figure class="rv"><img src="{P}st1.jpg" alt="Painting in the studio" loading="lazy"></figure>
-      <figure class="rv"><img src="{P}st4.jpg" alt="YASSIN with a painting" loading="lazy"></figure>
+    <h2 class="split">Where every painting <em>starts.</em></h2>
+    <div class="sx-strip">
+      <figure class="paint big"><img src="{P}st6.jpg" alt="YASSIN holding a brush toward the camera" loading="lazy"></figure>
+      <figure class="paint sk"><img src="{P}sketch.jpg" alt="My own sketch of the mark" loading="lazy"><figcaption>The mark, from my sketchbook.</figcaption></figure>
     </div>
-    <div class="voice rv"><span class="dot"><i></i></span><p><b>Hear the painting</b>Every painting will carry a short voice note from me about one detail.</p></div>
   </div>
 </section>
 ''' + contact_band() + footer() + SCRIPTS + '''</body>
@@ -299,39 +319,47 @@ def page_story():
 '''
 
 def page_press():
-    cards = ''.join(f'<div class="item rv"><img src="../press/{p[0]}.jpg" alt="{p[2]}" loading="lazy"><div><small>{p[1]}</small><b>{p[2]}</b><span>{p[3]}</span></div></div>' for p in PRESS)
-    return head('Press · YASSIN', 'Festivals, TV, radio and press about YASSIN.') + nav('Press') + f'''
-<header class="phead"><div class="wrap">
-  <div class="kicker rv">Press</div>
-  <h1 class="page rv">Already <em>on air.</em></h1>
-  <p class="lede rv">Festivals, TV, radio and the papers.</p>
-</div></header>
+    cards = ''.join(f'<div class="item paint"><img src="../press/{p[0]}.jpg" alt="{p[2]}" loading="lazy"><div><small>{p[1]}</small><b>{p[2]}</b><span>{p[3]}</span></div></div>' for p in PRESS)
+    f = form('collab', 'Collaboration request', [field('name', 'Your name'), field('org', 'Organisation', 'text', False), field('email', 'Email', 'email'),
+                                                 field('type', 'Kind of collaboration', 'select', True, ['Festival', 'Gallery or exhibition', 'Press or interview', 'Brand', 'Other']),
+                                                 field('message', 'Tell me about it', 'area')], 'Send request')
+    return head('Press · YASSIN', 'Festivals, TV, radio and press about YASSIN, and collaboration requests.') + nav('Press') + phead(
+        'Press kit', 'Already <em>on air.</em>', 'Festivals, TV, radio and the papers.', 'IMG_1004') + f'''
 <main class="wrap"><div class="press-grid">{cards}</div></main>
-''' + contact_band() + footer() + SCRIPTS + '''</body>
+<section class="formband" id="collab"><div class="wrap fb-grid">
+  <div>{drawn_mark('IMG_1003', 'sd big')}<div class="kicker rv">Collaborations</div><h2 class="split">Let’s make something <em>together.</em></h2><p class="lede rv">Festivals, galleries, press and brands. My team answers every request.</p></div>
+  {f}
+</div></section>
+''' + footer() + SCRIPTS + '''</body>
 </html>
 '''
 
 def page_contact():
-    return head('Contact · YASSIN', 'Ask about a painting, a piece of clothing or a commission.') + nav('Contact') + '''
-<section class="contact" style="padding-top:clamp(150px,24vh,240px);min-height:100vh">
-  <div class="wrap">
+    f = form('contact', 'Message from the website', [field('name', 'Your name'), field('email', 'Email', 'email'), field('phone', 'Phone (optional)', 'tel', False),
+                                                     field('about', 'About', 'select', True, ['A painting', 'Clothing', 'A commission', 'Press or collaboration', 'Something else']),
+                                                     field('message', 'Your message', 'area')])
+    return head('Contact · YASSIN', 'Ask about a painting, a piece of clothing or a commission.') + nav('Contact') + f'''
+<section class="formband first"><div class="wrap fb-grid">
+  <div>
+    {drawn_mark('IMG_1002', 'sd big')}
     <div class="kicker rv">Contact</div>
-    <h1 class="page rv" style="max-width:14ch;margin-left:auto;margin-right:auto">Ask about a painting, or <em>a commission.</em></h1>
-    <div class="btns rv">
-      <a class="btn fill" href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Instagram · @yassindraws</a>
-      <a class="btn" href="https://www.tiktok.com/@yassindraw" target="_blank" rel="noopener">TikTok</a>
-      <a class="btn" href="https://facebook.com/yassin1911" target="_blank" rel="noopener">Facebook</a>
-    </div>
-    <div class="ways">
-      <div class="rv"><b>A painting</b><p>Send me the name of the painting from the Works page.</p></div>
-      <div class="rv"><b>Clothing</b><p>Send me the name of the piece from the Clothing page.</p></div>
-      <div class="rv"><b>Press &amp; festivals</b><p>Message me and my team will get back to you.</p></div>
+    <h1 class="page split">Write <em>to me.</em></h1>
+    <p class="lede rv">About a painting, a piece, or a commission.</p>
+    <div class="socials rv">
+      <a href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.tiktok.com/@yassindraw" target="_blank" rel="noopener">TikTok</a>
+      <a href="https://facebook.com/yassin1911" target="_blank" rel="noopener">Facebook</a>
     </div>
   </div>
-</section>
+  {f}
+</div></section>
 ''' + footer() + SCRIPTS + '''</body>
 </html>
 '''
+
+def filters(cats):
+    b = '<button class="on" data-f="all">All</button>' + ''.join(f'<button data-f="{k}">{v}</button>' for k, v in cats.items())
+    return f'<div class="filters rv" id="filters">{b}</div>'
 
 for name, fn in [('index.html', page_index), ('works.html', page_works), ('clothing.html', page_clothing),
                  ('story.html', page_story), ('press.html', page_press), ('contact.html', page_contact)]:

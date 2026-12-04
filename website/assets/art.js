@@ -1,0 +1,177 @@
+/* the art layer, shared by every page: words that settle, paint that reveals, marks that draw themselves, a brush for the mouse, forms */
+const FORM_TO = ''; // the inbox that receives painting, clothing and collaboration requests
+(function () {
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const fine = matchMedia('(pointer:fine)').matches && !reduce;
+  const isHome = !!document.querySelector('.film');
+
+  // words settle in one by one
+  document.querySelectorAll('.split').forEach(h => {
+    let n = 0;
+    const walk = node => [...node.childNodes].forEach(c => {
+      if (c.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach(w => {
+          if (!w) return;
+          if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+          const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', n++); s.textContent = w; frag.appendChild(s);
+        });
+        c.replaceWith(frag);
+      } else walk(c);
+    });
+    walk(h); h.style.setProperty('--n', n);
+  });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+  document.querySelectorAll('.split,.paint').forEach(el => io.observe(el));
+  if (reduce) document.querySelectorAll('.split,.paint').forEach(el => el.classList.add('in'));
+
+  // marks draw themselves as they scroll into view
+  const sds = [...document.querySelectorAll('.mk.draw.sd')];
+  function drawMarks() {
+    sds.forEach(s => {
+      const r = s.getBoundingClientRect();
+      const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 8;
+      const p = reduce || end ? 1 : clamp((innerHeight - r.top) / (innerHeight * .4 + r.height), 0, 1);
+      s.style.setProperty('--q', p.toFixed(3));
+    });
+  }
+  addEventListener('scroll', drawMarks, { passive: true }); drawMarks();
+  if (lenis) lenis.on('scroll', drawMarks);
+
+  // numbers count up
+  document.querySelectorAll('.count').forEach(el => {
+    const to = +el.dataset.to; el.textContent = '0';
+    new IntersectionObserver((es, o) => es.forEach(e => {
+      if (!e.isIntersecting) return; o.disconnect();
+      const t0 = performance.now();
+      (function step(t) { const k = clamp((t - t0) / 1600, 0, 1); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0);
+    })).observe(el);
+  });
+
+  // filters
+  const fl = document.getElementById('filters');
+  if (fl) fl.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    fl.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    const f = b.dataset.f;
+    document.querySelectorAll('[data-c]').forEach(c => c.classList.toggle('off', f !== 'all' && c.dataset.c !== f));
+    ScrollTrigger.refresh();
+  });
+
+  // 3D: cards lean toward the mouse
+  if (fine) document.querySelectorAll('.wcard .pic3d, .tilt').forEach(el => {
+    el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--tx', ((e.clientX - r.left) / r.width - .5).toFixed(3)); el.style.setProperty('--ty', ((e.clientY - r.top) / r.height - .5).toFixed(3)); });
+    el.addEventListener('pointerleave', () => { el.style.setProperty('--tx', 0); el.style.setProperty('--ty', 0); });
+  });
+
+  // clothing: a slow ring of pieces that turns with the scroll and the mouse
+  const ring = document.getElementById('ring3d');
+  if (ring) {
+    let a = 0, drag = 0, mx = 0, tmx = 0, last = performance.now();
+    if (fine) document.getElementById('ringStage').addEventListener('pointermove', e => { tmx = e.clientX / innerWidth - .5; });
+    (function spin(t) {
+      requestAnimationFrame(spin);
+      const dt = Math.min(64, t - last); last = t;
+      if (!reduce) a += dt * .006;
+      mx += (tmx - mx) * .05;
+      ring.style.transform = `rotateX(${-6 + mx * -6}deg) rotateY(${(a + scrollY * .12 + mx * 40).toFixed(2)}deg)`;
+    })(last);
+  }
+
+  // the brush: soft strokes of paint follow the mouse on every page (the home page has its own)
+  if (fine && !isHome) {
+    const bc = document.createElement('canvas'); bc.className = 'brush-all'; document.body.appendChild(bc);
+    const bx = bc.getContext('2d');
+    const size = () => { const d = Math.min(devicePixelRatio || 1, 2); bc.width = innerWidth * d; bc.height = innerHeight * d; bx.setTransform(d, 0, 0, d, 0, 0); };
+    size(); addEventListener('resize', size);
+    const COLS = ['242,183,5', '47,93,158', '31,92,92', '200,55,45', '194,104,58'];
+    const BR = [...Array(10)].map(() => ({ o: Math.random() * 2 - 1, w: .7 + Math.random() * 2.2, a: .3 + Math.random() * .5 }));
+    let px = -1, py = -1, ci = 0, travelled = 0;
+    const cur = document.createElement('div'); cur.className = 'cur'; cur.innerHTML = '<span>Open</span>'; document.body.appendChild(cur); document.documentElement.classList.add('art-cur');
+    let cx = -100, cy = -100, kx = -100, ky = -100;
+    addEventListener('pointermove', e => {
+      kx = e.clientX; ky = e.clientY; cur.classList.add('show');
+      const x = e.clientX, y = e.clientY;
+      if (px >= 0) {
+        const dx = x - px, dy = y - py, dist = Math.hypot(dx, dy);
+        if (dist > 1.5 && dist < 200) {
+          travelled += dist; if (travelled > 900) { travelled = 0; ci = (ci + 1) % COLS.length; }
+          const nx = -dy / dist, ny = dx / dist, spread = clamp(dist * .6, 5, 18);
+          bx.lineCap = 'round';
+          BR.forEach(b => {
+            bx.strokeStyle = `rgba(${COLS[ci]},${(b.a * .55).toFixed(2)})`; bx.lineWidth = b.w * clamp(dist / 9, .6, 2);
+            bx.beginPath(); bx.moveTo(px + nx * b.o * spread, py + ny * b.o * spread); bx.lineTo(x + nx * b.o * spread, y + ny * b.o * spread); bx.stroke();
+          });
+        }
+      }
+      px = x; py = y;
+    });
+    document.addEventListener('pointerleave', () => { px = py = -1; cur.classList.remove('show'); });
+    addEventListener('scroll', () => { px = py = -1; }, { passive: true });
+    document.addEventListener('pointerover', e => {
+      const a = e.target.closest('a,button,.card,select,input,textarea,label');
+      const typing = e.target.closest('input,textarea,select,label');
+      cur.classList.toggle('big', !!a && !typing);
+      cur.classList.toggle('hide', !!typing);
+      cur.querySelector('span').textContent = e.target.closest('.card') ? 'Open' : 'Go';
+    });
+    (function loop() {
+      requestAnimationFrame(loop);
+      cx += (kx - cx) * .22; cy += (ky - cy) * .22;
+      cur.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px)`;
+      bx.save(); bx.setTransform(1, 0, 0, 1, 0, 0); bx.globalCompositeOperation = 'destination-out'; bx.fillStyle = 'rgba(0,0,0,.03)'; bx.fillRect(0, 0, bc.width, bc.height); bx.restore();
+    })();
+  }
+
+  // forms: everything goes to one inbox, with the painting or piece named in the subject
+  document.querySelectorAll('form.inq').forEach(f => f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = f.querySelector('.msg'), btn = f.querySelector('button[type=submit]');
+    if (!f.checkValidity()) { f.classList.add('tried'); msg.textContent = 'Please fill in your name and email.'; return; }
+    if (f._honey && f._honey.value) return;
+    const data = Object.fromEntries(new FormData(f));
+    delete data._honey;
+    const item = f.dataset.item;
+    if (item) { data.item = item; data.link = location.href; }
+    data._subject = f.dataset.subject + (item ? ': ' + item : '');
+    data._template = 'table';
+    if (!FORM_TO) { msg.textContent = 'Sending will open very soon. For now, message me on Instagram @yassindraws.'; return; }
+    btn.disabled = true; msg.textContent = 'Sending…';
+    try {
+      const r = await fetch('https://formsubmit.co/ajax/' + FORM_TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+      if (!r.ok) throw 0;
+      f.reset(); f.classList.add('sent'); msg.textContent = 'Thank you. We will get back to you soon.';
+    } catch (err) { msg.textContent = 'That did not go through. Please try again, or message me on Instagram @yassindraws.'; }
+    btn.disabled = false;
+  }));
+})();
+
+/* product pages: a painting or a piece opens on its own page, with its own link and its own request form */
+function products(items) {
+  const pv = document.getElementById('pv'), img = document.getElementById('pvImg'), thumbs = document.getElementById('pvThumbs');
+  const form = pv.querySelector('form'), grid = document.getElementById('grid');
+  let open = -1;
+  function show(i, push) {
+    const it = items[i]; open = i;
+    img.src = it.src; img.alt = it.title;
+    document.getElementById('pvTitle').textContent = it.title;
+    document.getElementById('pvCat').textContent = it.cat;
+    document.getElementById('pvRows').innerHTML = it.rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+    thumbs.innerHTML = it.back ? [it.src, it.back].map((s, k) => `<button aria-label="${k ? 'Back' : 'Front'}"><img src="${s}" alt=""></button>`).join('') : '';
+    thumbs.querySelectorAll('button').forEach((b, k) => b.onclick = () => { img.src = k ? it.back : it.src; });
+    form.dataset.item = it.title; form.classList.remove('sent', 'tried'); form.querySelector('.msg').textContent = '';
+    pv.classList.add('open'); document.documentElement.classList.add('pv-open'); lenis && lenis.stop();
+    if (push) history.pushState({ p: it.id }, '', '#' + it.id);
+    pv.scrollTop = 0;
+  }
+  function hide(back) {
+    if (open < 0) return; open = -1;
+    pv.classList.remove('open'); document.documentElement.classList.remove('pv-open'); lenis && lenis.start();
+    if (back) history.pushState({}, '', location.pathname);
+  }
+  grid.addEventListener('click', e => { const c = e.target.closest('.card'); if (c) show(+c.dataset.i, true); });
+  pv.querySelector('.close').onclick = () => hide(true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(true); });
+  const fromHash = () => { const k = items.findIndex(x => '#' + x.id === location.hash); k >= 0 ? show(k, false) : hide(false); };
+  addEventListener('popstate', fromHash); fromHash();
+}
