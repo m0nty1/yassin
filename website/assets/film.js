@@ -30,12 +30,20 @@
   }));
 
   const frames = new Array(N).fill(null);
-  const src = i => DIR + String(i).padStart(3, '0') + '.jpg';
+  const src = i => DIR + String(i).padStart(3, '0') + '.webp';
   function get(i) {
     return new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = () => { frames[i] = im; res(); }; im.onerror = res; im.src = src(i); });
   }
-  get(0).then(() => { load.style.opacity = 0; need = true; });
-  (async () => { const idx = [...Array(N).keys()].slice(1); for (let k = 0; k < idx.length; k += 6) await Promise.all(idx.slice(k, k + 6).map(get)); })();
+  load.style.opacity = 0;
+  get(0).then(() => { need = true; });
+  // chapter frames first (so every painting shows at once), then the frames between, nearest first
+  (async () => {
+    const first = [...new Set(CH)].filter(i => i > 0), seen = new Set([0, ...first]), rest = [];
+    for (let k = 0; k < K; k++) for (let i = CH[k] + 1; i < CH[k + 1]; i++) if (!seen.has(i)) { rest.push(i); seen.add(i); }
+    rest.sort((a, b) => Math.min(...CH.map(c => Math.abs(a - c))) - Math.min(...CH.map(c => Math.abs(b - c))));
+    await Promise.all(first.map(get));
+    for (let k = 0; k < rest.length; k += 8) await Promise.all(rest.slice(k, k + 8).map(get));
+  })();
 
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   let P = 0, cur = 0, need = true;
