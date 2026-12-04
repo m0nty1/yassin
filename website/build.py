@@ -27,7 +27,7 @@ def stamp():
             '<circle cx="200" cy="200" r="118" fill="none" stroke="currentColor" stroke-width="1.5"/>'
             f'<g transform="translate({200-MW*sc/2:.1f},{200-MH*sc/2:.1f}) scale({sc:.4f})"><use href="#mk" width="{MW}" height="{MH}"/></g></svg>')
 PAGES = [('index.html', 'Home'), ('works.html', 'Works'), ('clothing.html', 'Clothing'),
-         ('story.html', 'Story'), ('press.html', 'Press'), ('contact.html', 'Contact')]
+         ('story.html', 'Story'), ('press.html', 'Press'), ('game.html', 'Play'), ('contact.html', 'Contact')]
 
 def head(title, desc, extra=''):
     return f'''<!doctype html>
@@ -184,6 +184,7 @@ SCRIPTS = '''<script src="../identity/js/gsap.min.js"></script>
 <script src="../identity/js/ScrollTrigger.min.js"></script>
 <script src="../identity/js/lenis.min.js"></script>
 <script src="assets/site.js"></script>
+<script src="assets/brush.js"></script>
 <script src="assets/art.js"></script>
 '''
 
@@ -371,6 +372,25 @@ def page_press():
 </html>
 '''
 
+def page_game():
+    return head('Play · YASSIN', 'Bring the colour back: a small painting game by YASSIN.') + nav('Play') + f'''
+<main class="game">
+  <div class="g-top wrap">
+    <div><div class="kicker rv">Play</div><h1 class="page split">Bring the colour <em>back.</em></h1></div>
+    <div class="g-hud" aria-live="polite"><span id="gLvl">1 / 3</span><span class="g-pct"><b id="gPct">0%</b><span id="gBar"><i></i></span></span><b id="gTime">40s</b></div>
+  </div>
+  <div class="g-stage wrap"><div class="g-box" id="gBox"><canvas id="gCv"></canvas>
+    <div class="g-screen" id="gScreen">{drawn_mark('IMG_1004', 'ld')}<h2>The grey took <em>the colour.</em></h2>
+      <p>Paint over the painting to bring it back. Wipe away the grey blots before they wash it out again. Catch a sunflower for a bigger brush.</p>
+      <button class="btn fill" type="button">Start painting</button></div>
+  </div></div>
+  <p class="g-note wrap">Three paintings. Bring back 80% of each before the time runs out. Mouse or finger.</p>
+</main>
+''' + footer() + SCRIPTS + '''<script src="assets/game.js"></script>
+</body>
+</html>
+'''
+
 def page_contact():
     f = form('contact', 'Message from the website', [field('name', 'Your name'), field('email', 'Email', 'email'), field('phone', 'Phone (optional)', 'tel', False),
                                                      field('about', 'About', 'select', True, ['A painting', 'Clothing', 'A commission', 'Press or collaboration', 'Something else']),
@@ -442,6 +462,6 @@ def filters(cats):
     return f'<div class="filters rv" id="filters">{b}</div>'
 
 for name, fn in [('index.html', page_index), ('works.html', page_works), ('clothing.html', page_clothing),
-                 ('story.html', page_story), ('press.html', page_press), ('contact.html', page_contact), ('checkout.html', page_checkout)]:
+                 ('story.html', page_story), ('press.html', page_press), ('contact.html', page_contact), ('checkout.html', page_checkout), ('game.html', page_game)]:
     (HERE / name).write_text(fn(), encoding='utf-8')
     print('wrote', name)

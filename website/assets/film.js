@@ -116,9 +116,9 @@
   const stage = document.getElementById('stage'), wrap = document.getElementById('cvWrap');
   const curEl = document.getElementById('cur'), bc = document.getElementById('brush'), bx = bc.getContext('2d');
   let mx = 0, my = 0, tx = 0, ty = 0, px = -1, py = -1, cx = -100, cy = -100, kx = -100, ky = -100, inside = false;
-  const BR = [...Array(11)].map(() => ({ o: Math.random() * 2 - 1, w: .8 + Math.random() * 2.4, a: .45 + Math.random() * .5 }));
   function sizeBrush() { const d = Math.min(devicePixelRatio || 1, 2); bc.width = bc.clientWidth * d; bc.height = bc.clientHeight * d; bx.setTransform(d, 0, 0, d, 0, 0); }
   sizeBrush(); addEventListener('resize', sizeBrush);
+  const brush = ArtBrush(bx, { bristles: 13 });
   let tc = '255,246,220', tt = 0;
   function tint(x, y) {
     const now = performance.now(); if (now - tt < 70) return tc; tt = now;
@@ -133,20 +133,10 @@
     tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1;
     kx = e.clientX; ky = e.clientY; inside = true; curEl.classList.add('show');
     const x = e.clientX - r.left, y = e.clientY - r.top;
-    if (px >= 0) {
-      const dx = x - px, dy = y - py, dist = Math.hypot(dx, dy);
-      if (dist > 1.5) {
-        const nx = -dy / dist, ny = dx / dist, spread = clamp(dist * .7, 6, 22), col = tint(x, y);
-        bx.lineCap = 'round';
-        BR.forEach(b => {
-          bx.strokeStyle = `rgba(${col},${(b.a * .85).toFixed(2)})`; bx.lineWidth = b.w * clamp(dist / 8, .6, 2.2);
-          bx.beginPath(); bx.moveTo(px + nx * b.o * spread, py + ny * b.o * spread); bx.lineTo(x + nx * b.o * spread, y + ny * b.o * spread); bx.stroke();
-        });
-      }
-    }
+    brush.stroke(x, y, tint(x, y), .85);
     px = x; py = y;
   });
-  stage.addEventListener('pointerleave', () => { inside = false; px = py = -1; tx = ty = 0; curEl.classList.remove('show'); });
+  stage.addEventListener('pointerleave', () => { inside = false; px = py = -1; brush.lift(); tx = ty = 0; curEl.classList.remove('show'); });
   stage.addEventListener('pointerover', e => {
     const a = e.target.closest('a,button,.th img');
     curEl.classList.toggle('big', !!a && !e.target.closest('.ticks'));
@@ -165,6 +155,7 @@
     cx += (kx - cx) * .2; cy += (ky - cy) * .2;
     curEl.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px)`;
     // strokes dry and fade slowly
+    brush.tick();
     bx.save(); bx.setTransform(1, 0, 0, 1, 0, 0); bx.globalCompositeOperation = 'destination-out'; bx.fillStyle = 'rgba(0,0,0,.022)'; bx.fillRect(0, 0, bc.width, bc.height); bx.restore();
   })();
 })();
