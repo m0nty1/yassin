@@ -148,7 +148,9 @@ function cartBadge() {
     if (f.dataset.kind === 'order') {
       const c = cart.get(); if (!c.length) { msg.textContent = 'Your cart is empty.'; return; }
       data.order = 'Y' + Date.now().toString(36).toUpperCase().slice(-6);
-      data.items = c.map(x => `${x.q} × ${x.title} (size ${x.size})`).join(' | ');
+      data.items = c.map(x => `${x.q} × ${x.title} (size ${x.size}) ${x.price ? (x.q * x.price).toLocaleString('en-US') + ' EGP' : ''}`).join(' | ');
+      data.total = c.reduce((s, x) => s + x.q * (x.price || 0), 0).toLocaleString('en-US') + ' EGP';
+      if (data.country !== 'Egypt') { delete data.governorate; data.payment = 'To be agreed (outside Egypt)'; } else delete data.region;
       data._subject = 'New clothing order ' + data.order;
     }
     btn.disabled = true; msg.textContent = 'Sending…';
@@ -175,7 +177,7 @@ function products(items) {
     buy.querySelector('.qty').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; qty = Math.max(1, Math.min(9, qty + +b.dataset.d)); document.getElementById('qty').textContent = qty; });
     document.getElementById('addCart').addEventListener('click', () => {
       const it = items[open], c = cart.get(), same = c.find(x => x.id === it.id && x.size === size);
-      same ? same.q += qty : c.push({ id: it.id, title: it.title, src: it.src, size, q: qty });
+      same ? same.q += qty : c.push({ id: it.id, title: it.title, src: it.src, size, q: qty, price: it.price || 0 });
       cart.set(c);
       document.getElementById('addMsg').innerHTML = `Added to your cart. <a href="checkout.html">Go to cart</a>`;
     });
@@ -207,15 +209,17 @@ function products(items) {
 }
 
 /* cart and checkout */
+const fmt = v => v ? v.toLocaleString('en-US') + ' EGP' : 'Price on call';
 function checkout() {
   const list = document.getElementById('cartList'), sum = document.getElementById('cartSum'), empty = document.getElementById('cartEmpty');
   const f = document.querySelector('#coForm form');
   function render() {
     const c = cart.get(), n = c.reduce((s, x) => s + x.q, 0);
     list.innerHTML = c.map((x, k) => `<div class="ci"><img src="${x.src}" alt=""><div><b>${x.title}</b><span>Size ${x.size}</span></div>
-      <div class="qty sm"><button data-k="${k}" data-d="-1" aria-label="Less">−</button><b>${x.q}</b><button data-k="${k}" data-d="1" aria-label="More">+</button></div>
+      <em class="pr">${fmt(x.price * x.q)}</em><div class="qty sm"><button data-k="${k}" data-d="-1" aria-label="Less">−</button><b>${x.q}</b><button data-k="${k}" data-d="1" aria-label="More">+</button></div>
       <button class="rm" data-k="${k}" aria-label="Remove">Remove</button></div>`).join('');
-    sum.innerHTML = n ? `<div><span>Pieces</span><b>${n}</b></div><div><span>Price</span><b>Confirmed by phone</b></div><div><span>Payment</span><b>Cash on delivery</b></div>` : '';
+    const total = c.reduce((s, x) => s + x.q * (x.price || 0), 0), eg = !f || f.country.value === 'Egypt';
+    sum.innerHTML = n ? `<div><span>Pieces</span><b>${n}</b></div><div><span>Subtotal</span><b>${fmt(total)}</b></div><div><span>Delivery</span><b>Confirmed by phone</b></div><div><span>Payment</span><b>${eg ? 'Cash on delivery' : 'We contact you'}</b></div>` : '';
     empty.hidden = !!n; sum.hidden = !n;
   }
   list.addEventListener('click', e => {
@@ -224,8 +228,16 @@ function checkout() {
     if (b.classList.contains('rm')) c.splice(k, 1); else { c[k].q = Math.max(1, Math.min(9, c[k].q + +b.dataset.d)); }
     cart.set(c); render();
   });
+  const gov = document.getElementById('govWrap'), reg = document.getElementById('regWrap');
+  f.country.addEventListener('change', () => {
+    const eg = f.country.value === 'Egypt';
+    gov.hidden = !eg; reg.hidden = eg; f.governorate.required = eg; f.region.required = !eg;
+    document.getElementById('codOpt').hidden = !eg; document.getElementById('abroadNote').hidden = eg;
+    f.payment.value = eg ? 'Cash on delivery' : ''; render();
+  });
   f.addEventListener('sent', e => {
     document.getElementById('orderNo').textContent = e.detail.order;
+    document.getElementById('orderTotal').textContent = e.detail.total;
     cart.set([]); render();
     document.getElementById('coForm').hidden = true; document.getElementById('coDone').hidden = false;
     document.querySelector('.co-cart').hidden = true; scrollTo(0, 0);

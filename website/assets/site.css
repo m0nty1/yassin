@@ -224,7 +224,7 @@ footer .logo{font-family:var(--display);letter-spacing:.32em;color:var(--ink)}
 
 .rv{opacity:0;transform:translateY(30px)}
 @media (prefers-reduced-motion: reduce){.rv{opacity:1;transform:none}}
-@media(max-width:700px){.wear .card figcaption span{display:none}}
+@media(max-width:700px){.wear .card figcaption{flex-direction:column;gap:2px}.wear .card figcaption span{font-size:12px}}
 
 /* identity: mark, wordmark, stamp, progress */
 .mk{display:block;fill:currentColor;overflow:visible}
@@ -409,7 +409,7 @@ html.shop .nav .cartlink,.nav .cartlink.has{display:inline-flex}
 .buy .cod{font-size:13px;color:var(--grey);margin-top:6px;line-height:1.5}
 .co-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:6vw;align-items:start}
 .cart-list{margin-top:30px;border-top:1px solid var(--rule)}
-.ci{display:grid;grid-template-columns:70px 1fr auto auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule)}
+.ci{display:grid;grid-template-columns:70px 1fr auto auto auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule)}
 .ci img{width:70px;height:90px;object-fit:contain;background:#fff}
 .ci b{display:block;font-family:var(--display);font-weight:500;font-size:19px}
 .ci span{font-size:13px;color:var(--grey)}
@@ -433,3 +433,9 @@ html.shop .nav .cartlink,.nav .cartlink.has{display:inline-flex}
 .co-done h2{max-width:14ch;margin:0 auto}
 .co-done .lede{margin:22px auto 30px}
 @media(max-width:860px){.co-grid{grid-template-columns:1fr}.ci{grid-template-columns:56px 1fr auto;}.ci .rm{grid-column:2}.ci img{width:56px;height:72px}}
+
+.ci .pr{font-style:normal;font-size:15px;white-space:nowrap}
+.abroad{font-size:14px;color:var(--ink-soft);border:1px solid var(--rule);padding:14px 16px;background:var(--white);margin:0}
+.pv-info dl dd:first-of-type{font-family:var(--display);font-size:22px}
+@media(max-width:860px){.ci{grid-template-columns:56px 1fr auto}.ci .pr{grid-column:2}}
+[hidden]{display:none!important}
