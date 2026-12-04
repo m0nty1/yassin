@@ -95,29 +95,19 @@ function cartBadge() {
     const size = () => { const d = Math.min(devicePixelRatio || 1, 2); bc.width = innerWidth * d; bc.height = innerHeight * d; bx.setTransform(d, 0, 0, d, 0, 0); };
     size(); addEventListener('resize', size);
     const COLS = ['242,183,5', '47,93,158', '31,92,92', '200,55,45', '194,104,58'];
-    const BR = [...Array(10)].map(() => ({ o: Math.random() * 2 - 1, w: .7 + Math.random() * 2.2, a: .3 + Math.random() * .5 }));
+    const brush = ArtBrush(bx, { bristles: 12 });
     let px = -1, py = -1, ci = 0, travelled = 0;
     const cur = document.createElement('div'); cur.className = 'cur'; cur.innerHTML = '<span>Open</span>'; document.body.appendChild(cur); document.documentElement.classList.add('art-cur');
     let cx = -100, cy = -100, kx = -100, ky = -100;
     addEventListener('pointermove', e => {
       kx = e.clientX; ky = e.clientY; cur.classList.add('show');
       const x = e.clientX, y = e.clientY;
-      if (px >= 0) {
-        const dx = x - px, dy = y - py, dist = Math.hypot(dx, dy);
-        if (dist > 1.5 && dist < 200) {
-          travelled += dist; if (travelled > 900) { travelled = 0; ci = (ci + 1) % COLS.length; }
-          const nx = -dy / dist, ny = dx / dist, spread = clamp(dist * .6, 5, 18);
-          bx.lineCap = 'round';
-          BR.forEach(b => {
-            bx.strokeStyle = `rgba(${COLS[ci]},${(b.a * .55).toFixed(2)})`; bx.lineWidth = b.w * clamp(dist / 9, .6, 2);
-            bx.beginPath(); bx.moveTo(px + nx * b.o * spread, py + ny * b.o * spread); bx.lineTo(x + nx * b.o * spread, y + ny * b.o * spread); bx.stroke();
-          });
-        }
-      }
+      if (px >= 0) { travelled += Math.hypot(x - px, y - py); if (travelled > 700) { travelled = 0; ci = (ci + 1) % COLS.length; } }
+      brush.stroke(x, y, COLS[ci], .8);
       px = x; py = y;
     });
-    document.addEventListener('pointerleave', () => { px = py = -1; cur.classList.remove('show'); });
-    addEventListener('scroll', () => { px = py = -1; }, { passive: true });
+    document.addEventListener('pointerleave', () => { px = py = -1; brush.lift(); cur.classList.remove('show'); });
+    addEventListener('scroll', () => { px = py = -1; brush.lift(); }, { passive: true });
     document.addEventListener('pointerover', e => {
       const a = e.target.closest('a,button,.card,select,input,textarea,label');
       const typing = e.target.closest('input,textarea,select,label');
@@ -129,6 +119,7 @@ function cartBadge() {
       requestAnimationFrame(loop);
       cx += (kx - cx) * .22; cy += (ky - cy) * .22;
       cur.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px)`;
+      brush.tick();
       bx.save(); bx.setTransform(1, 0, 0, 1, 0, 0); bx.globalCompositeOperation = 'destination-out'; bx.fillStyle = 'rgba(0,0,0,.03)'; bx.fillRect(0, 0, bc.width, bc.height); bx.restore();
     })();
   }
