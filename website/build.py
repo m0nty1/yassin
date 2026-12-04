@@ -110,6 +110,7 @@ CLOTHES = [  # (front, back or None, working name, category)
     ('6573', None, 'Half Face Trousers', 'trousers'),
     ('6571', None, 'Mona Lisa Tote', 'bags'),
 ]
+PRICES = {'Night Swirl Jacket': 25000, 'Painted Puffer': 25000, 'Gold Panel Denim Jacket': 18000, 'Stone Head Work Jacket': 18000, 'Golden Hair Hoodie': 16000, 'One Tear Hoodie': 15000, 'Hidden Face Hoodie': 15000, 'Hidden Face Hoodie, Gold': 16000, 'Portrait Tee': 10000, 'Blue Flowers Tee': 10000, 'Water Jar Tee': 10000, 'Big Mouth Tee': 10000, 'Colour Riot Tee': 11000, 'Falcon Tee': 10000, 'Pharaoh Tees': 12000, 'Painted Eye Vest': 8000, 'Venus Jeans': 15000, 'Moon Girl Jeans': 15000, 'Mona Lisa Jeans, Yellow': 15000, 'Mona Lisa Jeans, Smoke': 15000, 'Two Faces Jeans': 15000, 'Gold Bust Jeans': 16000, 'Eye of Horus Jeans': 15000, 'The Figure Jeans': 15000, 'Statue Carpenter Jeans': 18000, 'Sunflower Trousers': 13000, 'Pearl Earring Trousers': 13000, 'Half Face Trousers': 13000, 'Mona Lisa Tote': 8000}  # approximate, inside the 8K-25K range of the clothing deck (Ayman asked for estimates)
 CCAT = {'jackets': 'Jackets', 'hoodies': 'Hoodies', 'tees': 'Tees', 'denim': 'Denim', 'trousers': 'Trousers', 'bags': 'Bags'}
 
 PRESS = [
@@ -260,10 +261,10 @@ products({json.dumps(items)});
 def page_clothing():
     items, cards = [], []
     for i, (f, b, t, c) in enumerate(CLOTHES):
-        items.append({'id': 'c-' + slug(t), 'src': C+f+'.jpg', 'back': (C+b+'.jpg') if b else None, 'title': t, 'cat': CCAT[c],
-                      'rows': [['Line', 'YASSIN clothing'], ['Made', 'Painted by hand'], ['Price range', '8,000 – 25,000 EGP']]})
+        items.append({'id': 'c-' + slug(t), 'src': C+f+'.jpg', 'back': (C+b+'.jpg') if b else None, 'title': t, 'cat': CCAT[c], 'price': PRICES[t],
+                      'rows': [['Price', f'{PRICES[t]:,} EGP'], ['Line', 'YASSIN clothing'], ['Made', 'Painted by hand']]})
         back = f'<div class="face back"><img src="{C}{b}.jpg" alt="" loading="lazy"></div>' if b else ''
-        cards.append(f'<figure class="card wcard{" flips" if b else ""}" data-c="{c}" data-i="{i}"><div class="pic3d"><div class="face front"><img src="{C}{f}.jpg" alt="{t}" loading="lazy"></div>{back}</div><figcaption><b>{t}</b><span>{"Turn me" if b else CCAT[c]}</span></figcaption></figure>')
+        cards.append(f'<figure class="card wcard{" flips" if b else ""}" data-c="{c}" data-i="{i}"><div class="pic3d"><div class="face front"><img src="{C}{f}.jpg" alt="{t}" loading="lazy"></div>{back}</div><figcaption><b>{t}</b><span>{PRICES[t]:,} EGP</span></figcaption></figure>')
     ring_pics = [CLOTHES[k] for k in (0, 1, 4, 8, 16, 2, 9, 18, 5, 25, 10, 28)]
     ring = ''.join(f'<div class="r3" style="--k:{k}"><img src="{C}{p[0]}.jpg" alt="" loading="lazy"></div>' for k, p in enumerate(ring_pics))
     return head('Clothing · YASSIN', 'Paintings you can wear. Clothing by YASSIN.') + nav('Clothing') + f'''
@@ -364,16 +365,20 @@ def page_contact():
 </html>
 '''
 
+COUNTRIES = ['Egypt', 'Saudi Arabia', 'United Arab Emirates', 'Kuwait', 'Qatar', 'Bahrain', 'Oman', 'Jordan', 'Lebanon', 'Morocco', 'Tunisia', 'United Kingdom', 'France', 'Germany', 'Italy', 'Spain', 'Netherlands', 'United States', 'Canada', 'Other']
 GOVS = ['Cairo', 'Giza', 'Alexandria', 'Qalyubia', 'Sharqia', 'Dakahlia', 'Gharbia', 'Monufia', 'Beheira', 'Kafr El Sheikh', 'Damietta', 'Port Said', 'Ismailia', 'Suez', 'North Sinai', 'South Sinai', 'Red Sea', 'Fayoum', 'Beni Suef', 'Minya', 'Asyut', 'Sohag', 'Qena', 'Luxor', 'Aswan', 'New Valley', 'Matrouh']
 
 def page_checkout():
     ship = [field('name', 'Full name', full=True), field('phone', 'Mobile number', 'tel'), field('phone2', 'Another number (optional)', 'tel', False),
-            field('email', 'Email (optional)', 'email', False), field('governorate', 'Governorate', 'select', True, GOVS),
+            field('email', 'Email (optional)', 'email', False), field('country', 'Country', 'select', True, COUNTRIES),
+            field('governorate', 'Governorate', 'select', True, GOVS).replace('<label>', '<label id="govWrap">', 1),
+            field('region', 'State or region', 'text', False).replace('<label>', '<label id="regWrap" hidden>', 1),
             field('city', 'City or area'), field('address', 'Street and building', full=True),
             field('apartment', 'Floor and apartment', 'text', False), field('landmark', 'Nearby landmark (optional)', 'text', False),
             field('notes', 'Delivery notes (optional)', 'area', False)]
     pay = '''<fieldset class="pay"><legend>Payment</legend>
-      <label class="po on"><input type="radio" name="payment" value="Cash on delivery" checked><span><b>Cash on delivery</b>Pay when your piece arrives.</span></label>
+      <label class="po on" id="codOpt"><input type="radio" name="payment" value="Cash on delivery" checked><span><b>Cash on delivery</b>Pay when your piece arrives. Inside Egypt.</span></label>
+      <p class="abroad" id="abroadNote" hidden>Outside Egypt, we will contact you about shipping and payment before anything ships.</p>
       <label class="po off"><input type="radio" name="payment" value="Online" disabled><span><b>Card or bank transfer</b>Coming soon.</span></label>
     </fieldset>'''
     f = form('order', 'New clothing order', ship, 'Place order').replace('<button class="btn fill" type="submit">', pay + '<button class="btn fill" type="submit">')
@@ -394,7 +399,7 @@ def page_checkout():
   <div class="co-done" id="coDone" hidden>
     {drawn_mark('IMG_1004', 'sd big')}
     <h2>Thank you. <em>Your order is in.</em></h2>
-    <p class="lede">Order <b id="orderNo"></b>. We will call you to confirm the price and the delivery day. You pay cash when it arrives.</p>
+    <p class="lede">Order <b id="orderNo"></b>, total <b id="orderTotal"></b>. We will call you to confirm the delivery day.</p>
     <a class="btn" href="clothing.html">Back to clothing</a>
   </div>
 </div></section>
