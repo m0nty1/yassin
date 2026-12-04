@@ -374,18 +374,20 @@ def page_press():
 def page_game():
     return head('Play · YASSIN', 'Bring the colour back: a small painting game by YASSIN.') + nav('Play') + f'''
 <main class="game">
-  <div class="g-top wrap">
-    <div><div class="kicker rv">Play</div><h1 class="page split">Bring the colour <em>back.</em></h1></div>
+  <div class="g-bar wrap">
+    <div class="g-title"><span class="kicker">Play</span><b>Bring the colour <em>back</em></b></div>
     <div class="g-hud" aria-live="polite"><span id="gLvl">1 / 3</span><span class="g-pct"><b id="gPct">0%</b><span id="gBar"><i></i></span></span><b id="gTime">40s</b></div>
   </div>
   <div class="g-stage wrap"><div class="g-box" id="gBox"><canvas id="gCv"></canvas>
-    <div class="g-screen" id="gScreen">{drawn_mark('IMG_1004', 'ld')}<h2>The grey took <em>the colour.</em></h2>
-      <p>Paint over the painting to bring it back. Wipe away the grey blots before they wash it out again. Catch a sunflower for a bigger brush.</p>
-      <button class="btn fill" type="button">Start painting</button></div>
+    <div class="g-screen" id="gScreen"><div class="g-card">
+      <h2>The grey took <em>the colour.</em></h2>
+      <p>Paint it back. Wipe the grey blots. Catch a sunflower for a bigger brush.</p>
+      <button class="btn fill" type="button">Start painting</button>
+      <small>3 paintings · bring back 80% before the time runs out</small>
+    </div></div>
   </div></div>
-  <p class="g-note wrap">Three paintings. Bring back 80% of each before the time runs out. Mouse or finger.</p>
 </main>
-''' + footer() + SCRIPTS + '''<script src="assets/game.js"></script>
+''' + SCRIPTS + '''<script src="assets/game.js"></script>
 </body>
 </html>
 '''
