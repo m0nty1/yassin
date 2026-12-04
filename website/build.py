@@ -288,7 +288,6 @@ def page_clothing():
     <div class="kicker rv">Clothing</div>
     <h1 class="page split">It’s not clothes. <em>It’s just art.</em></h1>
     <p class="lede rv">Painted by hand, one by one.</p>
-    <p class="price-range rv"><span>From</span> 8,000 <span>to</span> 25,000 <span>EGP</span></p>
   </div>
 </section>
 <main class="wrap">{filters(CCAT)}<div class="wear" id="grid">{''.join(cards)}</div></main>
