@@ -3,16 +3,20 @@
 import json, pathlib
 
 HERE = pathlib.Path(__file__).parent
-MARK = json.load(open(HERE / 'mark.json'))  # the Pharaonic profile, traced from Yassin's own sketch
+MARKS = json.load(open(HERE / 'marks.json'))  # traced from Yassin's own three sketches
+MARK = MARKS['IMG_1002']  # the Pharaonic profile = the logo
 MW, MH, MD = MARK['w'], MARK['h'], ' '.join(MARK['paths'])
 SYMBOL = f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mk" viewBox="0 0 {MW} {MH}"><path d="{MD}" fill-rule="evenodd"/></symbol></svg>\n'
 def mark(cls='mk'):
     return f'<svg class="{cls}" viewBox="0 0 {MW} {MH}" aria-hidden="true"><use href="#mk"/></svg>'
-def drawn_mark():
-    strokes = ''.join(f'<path d="{d}" pathLength="1" style="--d:{i*0.09:.2f}s"/>' for i, d in enumerate(MARK['paths']))
-    return (f'<svg class="mk draw" viewBox="0 0 {MW} {MH}" aria-hidden="true"><defs><mask id="mkm" maskUnits="userSpaceOnUse" x="-30" y="-30" width="{MW+60}" height="{MH+60}">'
+UID = [0]
+def drawn_mark(key='IMG_1002', cls='ld'):
+    m = MARKS[key]; w, h, ps = m['w'], m['h'], m['paths']; UID[0] += 1; mid = f'mm{UID[0]}'
+    n = len(ps)
+    strokes = ''.join(f'<path d="{d}" pathLength="1" style="--d:{i*min(.09, 1.6/n):.3f}s;--s:{i/n*.55:.3f}"/>' for i, d in enumerate(ps))
+    return (f'<svg class="mk draw {cls}" viewBox="0 0 {w} {h}" aria-hidden="true"><defs><mask id="{mid}" maskUnits="userSpaceOnUse" x="-30" y="-30" width="{w+60}" height="{h+60}">'
             f'<g fill="none" stroke="#fff" stroke-width="64" stroke-linecap="round" stroke-linejoin="round">{strokes}</g></mask></defs>'
-            f'<path d="{MD}" fill-rule="evenodd" stroke="#fff" stroke-width="16" stroke-linejoin="round" mask="url(#mkm)"/></svg>')
+            f'<path d="{' '.join(ps)}" fill-rule="evenodd" stroke="#fff" stroke-width="16" stroke-linejoin="round" mask="url(#{mid})"/></svg>')
 def stamp():
     sc = 200 / MH
     return (f'<svg class="stamp" viewBox="0 0 400 400" aria-hidden="true"><defs><path id="ringP" d="M200,200 m-150,0 a150,150 0 1,1 300,0 a150,150 0 1,1 -300,0"/></defs>'
@@ -46,7 +50,7 @@ def nav(active):
         f'<li><a href="{f}"{" class=\"here\"" if n == active else ""}>{n}</a></li>'
         for f, n in PAGES[1:])
     return f'''<nav class="nav" id="nav">
-  <a class="logo" href="index.html" aria-label="YASSIN home">{mark()}<span>YASSIN</span></a>
+  <a class="logo" href="index.html" aria-label="YASSIN home">{mark()}</a>
   <button class="burger" aria-label="Menu">Menu</button>
   <ul>{items}</ul>
 </nav>
@@ -54,7 +58,7 @@ def nav(active):
 
 def footer():
     links = ''.join(f'<a href="{f}">{n}</a>' for f, n in PAGES[1:])
-    return f'''<footer><div class="wrap"><span class="logo">{mark()}<span>YASSIN</span><span class="ar">ياسين</span></span><nav>{links}</nav><span>© YASSIN · Cairo</span></div></footer>
+    return f'''<footer><div class="wrap"><span class="logo">{mark()}</span><nav>{links}</nav><span>© YASSIN · Cairo</span></div></footer>
 '''
 
 LIGHTBOX = '''<div class="lb" id="lb" role="dialog" aria-modal="true">
@@ -167,21 +171,22 @@ FILTER_JS = '''document.getElementById('filters').addEventListener('click',e=>{
 def page_index():
     thumbs = lambda pics: '<div class="th">' + ''.join(f'<img src="{p}" alt="" loading="lazy">' for p in pics) + '</div>'
     def panel(i, side, kicker, title, text, href=None, pics=None, extra=''):
-        k = f'<div class="k">{kicker}</div>' if kicker else ''
+        k = drawn_mark(ICONS[i], 'sc') + (f'<div class="k">{kicker}</div>' if kicker else '')
         t = f'<p class="t">{text}</p>' if text else ''
         m = f'<a class="more" href="{href}">Open</a>' if href else ''
         return f'<article class="pn {side}" data-i="{i}">{k}<h2>{title}</h2>{t}{thumbs(pics) if pics else ""}{m}{extra}</article>\n'
+    ICONS = {1: 'IMG_1004', 2: 'IMG_1003', 3: 'IMG_1002', 4: 'IMG_1004', 5: 'IMG_1003', 6: 'IMG_1002'}
     panels = (
-        '<article class="pn c hero" data-i="0">' + drawn_mark() + '<div class="wm">YASSIN<span class="ar">ياسين</span></div>'
+        '<article class="pn c hero" data-i="0">' + drawn_mark() +
         '<h1>Every painting holds a <em>true story.</em></h1>'
         '<div class="cue">Scroll to step inside<i></i></div></article>\n'
-        + panel(1, 'l', 'YASSIN', 'The Egyptian artist who turned pain into <em>colour.</em>', '',
+        + panel(1, 'l', 'Who I am', 'The Egyptian artist who turned pain into <em>colour.</em>', '',
                 extra='<p class="ar">ياسين هو الفنان المصري اللي حوّل الوجع لألوان، وكل لوحة عنده حكاية حقيقية.</p>')
         + panel(2, 'r', '01 · Works', 'Every painting on <em>its own wall.</em>', 'Flowers, stone heads, streets and faces. Open any painting and look closer.', 'works.html', [P+'p0118.jpg', P+'p0105.jpg', P+'p0121.jpg'])
         + panel(3, 'l', '02 · Clothing', 'Paintings you can <em>wear.</em>', 'Jackets, hoodies, tees and denim, painted with the same hand.', 'clothing.html', [C+'6287.jpg', C+'6316.jpg', C+'6577.jpg'])
         + panel(4, 'r', '03 · Story &amp; Studio', 'I paint what <em>I lived.</em>', 'Where the paintings come from, and the room where they start.', 'story.html', [P+'st3.jpg', P+'st1.jpg', P+'st4.jpg'])
         + panel(5, 'l', '04 · Press', 'Already <em>on air.</em>', 'Festivals, TV, radio and the papers.', 'press.html', ['../press/girona.jpg', '../press/youm7.jpg', '../press/mcd.jpg'])
-        + '<article class="pn c end" data-i="6"><div class="k">Contact</div><h2>Ask about a painting, or <em>a commission.</em></h2>'
+        + '<article class="pn c end" data-i="6">' + drawn_mark('IMG_1002', 'sc') + '<div class="k">Contact</div><h2>Ask about a painting, or <em>a commission.</em></h2>'
           '<div class="btns"><a class="btn light" href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Instagram · @yassindraws</a>'
           '<a class="btn ghost" href="contact.html">All the ways to reach me</a></div></article>\n'
     )
