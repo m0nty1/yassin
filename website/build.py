@@ -154,15 +154,14 @@ def page_index():
     return head('YASSIN · Paintings from Cairo', 'Original paintings by YASSIN, Cairo. Every painting holds a true story.') + nav('Home') + '''
 <section class="film" id="top">
   <div class="stage" id="stage">
-    <canvas id="cv" aria-label="Scroll to step inside the painting"></canvas>
+    <canvas id="cv" aria-label="Scroll to walk through seven paintings"></canvas>
     <div class="shade" id="shade"></div>
     <div class="load" id="load">Loading the painting</div>
     <div class="side l" id="sideL">Original paintings</div>
     <div class="side r" id="sideR">Cairo</div>
     <div class="intro" id="intro"><div class="cue">Scroll to step inside<i></i></div></div>
-    <div class="label" id="label"><b id="lblTitle"></b><span>Original painting</span></div>
+    <div class="label" id="label"><b><span id="lblNum">01</span> / 07</b><span>Seven original paintings</span></div>
     <div class="line" id="line"><div><h1>Every painting holds a <em>true story.</em></h1><p>YASSIN · Cairo</p></div></div>
-    <div class="switch" id="switch"><a href="?hero=whale" data-m="whale">Whale</a><a href="?hero=boat" data-m="boat">Paper boat</a></div>
   </div>
 </section>
 

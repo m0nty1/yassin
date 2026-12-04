@@ -45,15 +45,18 @@ h1.page em,h2 em{font-style:italic}
 .phead .lede{font-size:20px}
 
 /* film hero */
-.film{position:relative;height:460vh}
-.film .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#EAE7DE}
+.film{position:relative;height:900vh}
+.film .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#5d7fae}
 .film canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.film .stage::after{content:"";position:absolute;left:0;right:0;top:0;height:140px;background:linear-gradient(rgba(10,14,24,.38),transparent);pointer-events:none;z-index:1}
+.film .stage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:200px;background:linear-gradient(transparent,rgba(10,14,24,.32));pointer-events:none;z-index:1}
+.film .label,.film .intro,.film .line,.film .side{z-index:2}
 .film .shade{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(10,14,24,.55));opacity:0;pointer-events:none}
-.film .intro{position:absolute;left:0;right:0;bottom:3vh;text-align:center;pointer-events:none;color:var(--ink-soft)}
+.film .intro{position:absolute;left:0;right:0;bottom:3vh;text-align:center;pointer-events:none;color:#fff;text-shadow:0 1px 14px rgba(0,0,0,.45)}
 .film .intro .cue{font-size:12px;letter-spacing:.3em;text-transform:uppercase}
 .film .intro .cue i{display:block;width:1px;height:42px;margin:14px auto 0;background:linear-gradient(currentColor,transparent);animation:cue 2.2s ease-in-out infinite}
 @keyframes cue{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-.film .side{position:absolute;top:50%;transform:translateY(-50%);font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink-soft);pointer-events:none}
+.film .side{position:absolute;top:50%;transform:translateY(-50%);font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#fff;text-shadow:0 1px 14px rgba(0,0,0,.45);pointer-events:none}
 .film .side.l{left:max(22px,4vw)} .film .side.r{right:max(22px,4vw);text-align:right}
 @media(max-width:760px){.film .side{display:none}}
 .film .line{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;pointer-events:none;opacity:0;padding:0 24px}
@@ -61,11 +64,8 @@ h1.page em,h2 em{font-style:italic}
 .film .line h1 em{font-style:italic}
 .film .line p{margin-top:18px;font-size:15px;letter-spacing:.24em;text-transform:uppercase;opacity:.9}
 .film .label{position:absolute;left:max(22px,4vw);bottom:5vh;color:#fff;font-size:13px;letter-spacing:.08em;opacity:0;pointer-events:none;text-shadow:0 1px 14px rgba(0,0,0,.4)}
-.film .label b{font-family:var(--display);font-style:italic;font-weight:400;font-size:18px;letter-spacing:0;display:block}
-.film .load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--grey);transition:opacity .5s}
-.film .switch{position:absolute;right:max(22px,4vw);bottom:4vh;display:flex;gap:6px;z-index:3}
-.film .switch a{font-size:12px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;padding:7px 12px;border-radius:999px;border:1px solid rgba(28,28,28,.25);background:rgba(250,247,240,.7);backdrop-filter:blur(6px)}
-.film .switch a.on{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.film .label b{font-family:var(--display);font-style:italic;font-weight:400;font-size:22px;letter-spacing:.02em;display:block;margin-bottom:2px}
+.film .load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#fff;transition:opacity .5s}
 
 /* home sections */
 .idea{padding:22vh 0 18vh;text-align:center}
