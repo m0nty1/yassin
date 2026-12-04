@@ -244,10 +244,9 @@ footer .logo .ar{font-family:var(--arabic);letter-spacing:0;font-size:14px;color
 .prog i{display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0)}
 .stamp{position:absolute;left:max(22px,3vw);bottom:4.5vh;width:96px;height:96px;color:#fff;fill:#fff;opacity:.9;z-index:3;filter:drop-shadow(0 2px 10px rgba(0,0,0,.35))}
 @media(max-width:760px){.stamp{display:none}.nav .logo .mk{height:26px}.pn.hero .mk.draw{height:13vh;margin-bottom:12px}.pn .wm{font-size:18px}}
-.nav .logo .mk{height:34px;stroke:currentColor;stroke-width:34;stroke-linejoin:round}
-footer .logo .mk{stroke:currentColor;stroke-width:30;stroke-linejoin:round}
+.nav .logo .mk{height:34px}
 .stamp{stroke:#fff;stroke-width:0}
-.stamp use{stroke:#fff;stroke-width:34;stroke-linejoin:round}
+.stamp use{stroke-width:0}
 @media(max-width:760px){.nav .logo .mk{height:28px}}
 
 /* calm, painterly motion */
@@ -439,3 +438,6 @@ html.shop .nav .cartlink,.nav .cartlink.has{display:inline-flex}
 .pv-info dl dd:first-of-type{font-family:var(--display);font-size:22px}
 @media(max-width:860px){.ci{grid-template-columns:56px 1fr auto}.ci .pr{grid-column:2}}
 [hidden]{display:none!important}
+.film .stage{background:#5d7fae url(../film/seven/d/000.webp) center/cover no-repeat}
+@media(max-width:899px){.film .stage{background-image:url(../film/seven/m/000.webp)}}
+.film .load{display:none}

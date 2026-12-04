@@ -4,6 +4,8 @@ import json, pathlib, re
 
 HERE = pathlib.Path(__file__).parent
 MARKS = json.load(open(HERE / 'marks.json'))  # traced from Yassin's own three sketches
+_rn = lambda d: re.sub(r'-?\d+\.\d+', lambda m: str(round(float(m.group()))), d)
+for _m in MARKS.values(): _m['paths'] = [_rn(p) for p in _m['paths']]
 MARK = MARKS['IMG_1002']  # the Pharaonic profile = the logo
 MW, MH, MD = MARK['w'], MARK['h'], ' '.join(MARK['paths'])
 SYMBOL = f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mk" viewBox="0 0 {MW} {MH}"><path d="{MD}" fill-rule="evenodd"/></symbol></svg>\n'
@@ -16,7 +18,7 @@ def drawn_mark(key='IMG_1002', cls='ld'):
     strokes = ''.join(f'<path d="{d}" pathLength="1" style="--d:{i*min(.09, 1.6/n):.3f}s;--s:{i/n*.55:.3f}"/>' for i, d in enumerate(ps))
     return (f'<svg class="mk draw {cls}" viewBox="0 0 {w} {h}" aria-hidden="true"><defs><mask id="{mid}" maskUnits="userSpaceOnUse" x="-30" y="-30" width="{w+60}" height="{h+60}">'
             f'<g fill="none" stroke="#fff" stroke-width="64" stroke-linecap="round" stroke-linejoin="round">{strokes}</g></mask></defs>'
-            f'<path d="{' '.join(ps)}" fill-rule="evenodd" stroke="currentColor" stroke-width="16" stroke-linejoin="round" mask="url(#{mid})"/></svg>')
+            f'<path d="{' '.join(ps)}" fill-rule="evenodd" mask="url(#{mid})"/></svg>')
 def stamp():
     sc = 200 / MH
     return (f'<svg class="stamp" viewBox="0 0 400 400" aria-hidden="true"><defs><path id="ringP" d="M200,200 m-150,0 a150,150 0 1,1 300,0 a150,150 0 1,1 -300,0"/></defs>'
@@ -27,7 +29,7 @@ def stamp():
 PAGES = [('index.html', 'Home'), ('works.html', 'Works'), ('clothing.html', 'Clothing'),
          ('story.html', 'Story'), ('press.html', 'Press'), ('contact.html', 'Contact')]
 
-def head(title, desc):
+def head(title, desc, extra=''):
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -41,7 +43,7 @@ def head(title, desc):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=Alexandria:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
-</head>
+{extra}</head>
 <body>
 ''' + SYMBOL
 
@@ -126,7 +128,8 @@ PRESS = [
 
 # ---------- pages ----------
 def page_index():
-    thumbs = lambda pics: '<div class="th">' + ''.join(f'<img src="{p}" alt="" loading="lazy">' for p in pics) + '</div>'
+    thumbs = lambda pics: '<div class="th">' + ''.join(f'<img src="{H(p)}" alt="" loading="lazy" decoding="async">' for p in pics) + '</div>'
+    H = lambda p: ('img/home/' + p.rsplit('/', 1)[1][:-4] + '.webp') if ('identity/img/' in p or 'img/clothes/' in p) else p
     def panel(i, side, kicker, title, text, href=None, pics=None, extra=''):
         k = drawn_mark(ICONS[i], 'sc') + (f'<div class="k">{kicker}</div>' if kicker else '')
         t = f'<p class="t">{text}</p>' if text else ''
@@ -149,7 +152,7 @@ def page_index():
     )
     names = ['Start', 'YASSIN', 'Works', 'Clothing', 'Story', 'Press', 'Contact']
     ticks = ''.join(f'<button data-i="{i}" aria-label="{n}"><span>{n}</span></button>' for i, n in enumerate(names))
-    return head('YASSIN · Paintings from Cairo', 'Original paintings by YASSIN, Cairo. Every painting holds a true story.') + nav('Home') + f'''
+    return head('YASSIN · Paintings from Cairo', 'Original paintings by YASSIN, Cairo. Every painting holds a true story.', '<link rel="preload" as="image" href="film/seven/d/000.webp" media="(min-width:900px)" fetchpriority="high">\n<link rel="preload" as="image" href="film/seven/m/000.webp" media="(max-width:899px)" fetchpriority="high">\n') + nav('Home') + f'''
 <section class="film" id="top">
   <div class="stage" id="stage">
     <div id="cvWrap"><canvas id="cv" aria-hidden="true"></canvas></div>
