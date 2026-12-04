@@ -1,9 +1,19 @@
 /* the art layer, shared by every page: words that settle, paint that reveals, marks that draw themselves, a brush for the mouse, forms */
-const FORM_TO = ''; // the inbox that receives painting, clothing and collaboration requests
+const FORM_TO = ''; // empty = demo: forms behave normally but nothing is sent
+const cart = {
+  get() { try { return JSON.parse(localStorage.getItem('yassin-cart')) || []; } catch (e) { return []; } },
+  set(c) { localStorage.setItem('yassin-cart', JSON.stringify(c)); cartBadge(); }
+};
+function cartBadge() {
+  const n = cart.get().reduce((s, x) => s + x.q, 0), a = document.querySelector('.cartlink');
+  if (a) { a.querySelector('b').textContent = n; a.classList.toggle('has', n > 0); }
+} // the inbox that receives painting, clothing and collaboration requests
 (function () {
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const fine = matchMedia('(pointer:fine)').matches && !reduce;
   const isHome = !!document.querySelector('.film');
+  if (document.getElementById('ring3d') || document.getElementById('cartList')) document.documentElement.classList.add('shop');
+  cartBadge();
 
   // words settle in one by one
   document.querySelectorAll('.split').forEach(h => {
@@ -127,7 +137,7 @@ const FORM_TO = ''; // the inbox that receives painting, clothing and collaborat
   document.querySelectorAll('form.inq').forEach(f => f.addEventListener('submit', async e => {
     e.preventDefault();
     const msg = f.querySelector('.msg'), btn = f.querySelector('button[type=submit]');
-    if (!f.checkValidity()) { f.classList.add('tried'); msg.textContent = 'Please fill in your name and email.'; return; }
+    if (!f.checkValidity()) { f.classList.add('tried'); msg.textContent = 'Please fill in the fields marked in red.'; return; }
     if (f._honey && f._honey.value) return;
     const data = Object.fromEntries(new FormData(f));
     delete data._honey;
@@ -135,12 +145,20 @@ const FORM_TO = ''; // the inbox that receives painting, clothing and collaborat
     if (item) { data.item = item; data.link = location.href; }
     data._subject = f.dataset.subject + (item ? ': ' + item : '');
     data._template = 'table';
-    if (!FORM_TO) { msg.textContent = 'Sending will open very soon. For now, message me on Instagram @yassindraws.'; return; }
+    if (f.dataset.kind === 'order') {
+      const c = cart.get(); if (!c.length) { msg.textContent = 'Your cart is empty.'; return; }
+      data.order = 'Y' + Date.now().toString(36).toUpperCase().slice(-6);
+      data.items = c.map(x => `${x.q} × ${x.title} (size ${x.size})`).join(' | ');
+      data._subject = 'New clothing order ' + data.order;
+    }
     btn.disabled = true; msg.textContent = 'Sending…';
     try {
-      const r = await fetch('https://formsubmit.co/ajax/' + FORM_TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
-      if (!r.ok) throw 0;
+      if (FORM_TO) {
+        const r = await fetch('https://formsubmit.co/ajax/' + FORM_TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+        if (!r.ok) throw 0;
+      } else { console.info('Demo form, nothing was sent:', data); await new Promise(r => setTimeout(r, 600)); }
       f.reset(); f.classList.add('sent'); msg.textContent = 'Thank you. We will get back to you soon.';
+      f.dispatchEvent(new CustomEvent('sent', { detail: data }));
     } catch (err) { msg.textContent = 'That did not go through. Please try again, or message me on Instagram @yassindraws.'; }
     btn.disabled = false;
   }));
@@ -150,7 +168,18 @@ const FORM_TO = ''; // the inbox that receives painting, clothing and collaborat
 function products(items) {
   const pv = document.getElementById('pv'), img = document.getElementById('pvImg'), thumbs = document.getElementById('pvThumbs');
   const form = pv.querySelector('form'), grid = document.getElementById('grid');
-  let open = -1;
+  let open = -1, qty = 1, size = 'M';
+  const buy = document.getElementById('buy');
+  if (buy) {
+    buy.querySelector('#sizes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; size = b.dataset.s; buy.querySelectorAll('#sizes button').forEach(x => x.classList.toggle('on', x === b)); });
+    buy.querySelector('.qty').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; qty = Math.max(1, Math.min(9, qty + +b.dataset.d)); document.getElementById('qty').textContent = qty; });
+    document.getElementById('addCart').addEventListener('click', () => {
+      const it = items[open], c = cart.get(), same = c.find(x => x.id === it.id && x.size === size);
+      same ? same.q += qty : c.push({ id: it.id, title: it.title, src: it.src, size, q: qty });
+      cart.set(c);
+      document.getElementById('addMsg').innerHTML = `Added to your cart. <a href="checkout.html">Go to cart</a>`;
+    });
+  }
   function show(i, push) {
     const it = items[i]; open = i;
     img.src = it.src; img.alt = it.title;
@@ -159,7 +188,8 @@ function products(items) {
     document.getElementById('pvRows').innerHTML = it.rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
     thumbs.innerHTML = it.back ? [it.src, it.back].map((s, k) => `<button aria-label="${k ? 'Back' : 'Front'}"><img src="${s}" alt=""></button>`).join('') : '';
     thumbs.querySelectorAll('button').forEach((b, k) => b.onclick = () => { img.src = k ? it.back : it.src; });
-    form.dataset.item = it.title; form.classList.remove('sent', 'tried'); form.querySelector('.msg').textContent = '';
+    if (form) { form.dataset.item = it.title; form.classList.remove('sent', 'tried'); form.querySelector('.msg').textContent = ''; }
+    if (buy) { qty = 1; document.getElementById('qty').textContent = 1; document.getElementById('addMsg').innerHTML = ''; }
     pv.classList.add('open'); document.documentElement.classList.add('pv-open'); lenis && lenis.stop();
     if (push) history.pushState({ p: it.id }, '', '#' + it.id);
     pv.scrollTop = 0;
@@ -174,4 +204,31 @@ function products(items) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(true); });
   const fromHash = () => { const k = items.findIndex(x => '#' + x.id === location.hash); k >= 0 ? show(k, false) : hide(false); };
   addEventListener('popstate', fromHash); fromHash();
+}
+
+/* cart and checkout */
+function checkout() {
+  const list = document.getElementById('cartList'), sum = document.getElementById('cartSum'), empty = document.getElementById('cartEmpty');
+  const f = document.querySelector('#coForm form');
+  function render() {
+    const c = cart.get(), n = c.reduce((s, x) => s + x.q, 0);
+    list.innerHTML = c.map((x, k) => `<div class="ci"><img src="${x.src}" alt=""><div><b>${x.title}</b><span>Size ${x.size}</span></div>
+      <div class="qty sm"><button data-k="${k}" data-d="-1" aria-label="Less">−</button><b>${x.q}</b><button data-k="${k}" data-d="1" aria-label="More">+</button></div>
+      <button class="rm" data-k="${k}" aria-label="Remove">Remove</button></div>`).join('');
+    sum.innerHTML = n ? `<div><span>Pieces</span><b>${n}</b></div><div><span>Price</span><b>Confirmed by phone</b></div><div><span>Payment</span><b>Cash on delivery</b></div>` : '';
+    empty.hidden = !!n; sum.hidden = !n;
+  }
+  list.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const c = cart.get(), k = +b.dataset.k;
+    if (b.classList.contains('rm')) c.splice(k, 1); else { c[k].q = Math.max(1, Math.min(9, c[k].q + +b.dataset.d)); }
+    cart.set(c); render();
+  });
+  f.addEventListener('sent', e => {
+    document.getElementById('orderNo').textContent = e.detail.order;
+    cart.set([]); render();
+    document.getElementById('coForm').hidden = true; document.getElementById('coDone').hidden = false;
+    document.querySelector('.co-cart').hidden = true; scrollTo(0, 0);
+  });
+  render();
 }

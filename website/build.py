@@ -51,6 +51,7 @@ def nav(active):
         for f, n in PAGES[1:])
     return f'''<nav class="nav" id="nav">
   <a class="logo" href="index.html" aria-label="YASSIN home">{drawn_mark("IMG_1002", "ld nv")}</a>
+  <a class="cartlink" href="checkout.html" aria-label="Cart">Cart <b id="cartN">0</b></a>
   <button class="burger" aria-label="Menu">Menu</button>
   <ul>{items}</ul>
 </nav>
@@ -219,8 +220,14 @@ def product_view(kind):
     if kind == 'painting':
         f = form('painting', 'Painting inquiry', BASIC + [field('message', 'Anything you want to ask', 'area', False)], 'I want this painting')
     else:
-        f = form('clothing', 'Clothing order', BASIC + [field('size', 'Size', 'select', True, ['Small', 'Medium', 'Large', 'X Large', 'Not sure yet']),
-                                                       field('message', 'Anything you want to ask', 'area', False)], 'I want this piece')
+        sizes = ''.join(f'<button type="button" data-s="{s}"{" class=\"on\"" if s == "M" else ""}>{s}</button>' for s in ['S', 'M', 'L', 'XL'])
+        f = f'''<div class="buy" id="buy">
+      <div class="opt"><span>Size</span><div class="sizes" id="sizes">{sizes}</div></div>
+      <div class="opt"><span>Quantity</span><div class="qty"><button type="button" data-d="-1" aria-label="Less">−</button><b id="qty">1</b><button type="button" data-d="1" aria-label="More">+</button></div></div>
+      <button class="btn fill add" id="addCart" type="button">Add to cart</button>
+      <p class="msg" id="addMsg" role="status"></p>
+      <p class="cod">Cash on delivery across Egypt. We call you to confirm the price and delivery before anything ships.</p>
+    </div>'''
     return f'''<div class="pv" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
   <button class="close" aria-label="Close">Close</button>
   <div class="pv-img"><div class="tilt" id="pvTilt"><img id="pvImg" alt=""></div><div class="thumbs" id="pvThumbs"></div></div>
@@ -357,11 +364,50 @@ def page_contact():
 </html>
 '''
 
+GOVS = ['Cairo', 'Giza', 'Alexandria', 'Qalyubia', 'Sharqia', 'Dakahlia', 'Gharbia', 'Monufia', 'Beheira', 'Kafr El Sheikh', 'Damietta', 'Port Said', 'Ismailia', 'Suez', 'North Sinai', 'South Sinai', 'Red Sea', 'Fayoum', 'Beni Suef', 'Minya', 'Asyut', 'Sohag', 'Qena', 'Luxor', 'Aswan', 'New Valley', 'Matrouh']
+
+def page_checkout():
+    ship = [field('name', 'Full name', full=True), field('phone', 'Mobile number', 'tel'), field('phone2', 'Another number (optional)', 'tel', False),
+            field('email', 'Email (optional)', 'email', False), field('governorate', 'Governorate', 'select', True, GOVS),
+            field('city', 'City or area'), field('address', 'Street and building', full=True),
+            field('apartment', 'Floor and apartment', 'text', False), field('landmark', 'Nearby landmark (optional)', 'text', False),
+            field('notes', 'Delivery notes (optional)', 'area', False)]
+    pay = '''<fieldset class="pay"><legend>Payment</legend>
+      <label class="po on"><input type="radio" name="payment" value="Cash on delivery" checked><span><b>Cash on delivery</b>Pay when your piece arrives.</span></label>
+      <label class="po off"><input type="radio" name="payment" value="Online" disabled><span><b>Card or bank transfer</b>Coming soon.</span></label>
+    </fieldset>'''
+    f = form('order', 'New clothing order', ship, 'Place order').replace('<button class="btn fill" type="submit">', pay + '<button class="btn fill" type="submit">')
+    return head('Cart · YASSIN', 'Your YASSIN clothing order.') + nav('Clothing') + f'''
+<section class="formband first checkout"><div class="wrap co-grid">
+  <div class="co-cart">
+    {drawn_mark('IMG_1003', 'sd big')}
+    <div class="kicker rv">Your cart</div>
+    <h1 class="page split">Almost <em>yours.</em></h1>
+    <div id="cartList" class="cart-list"></div>
+    <div class="cart-sum" id="cartSum"></div>
+    <p class="cart-empty" id="cartEmpty">Your cart is empty. <a href="clothing.html">See the clothing</a></p>
+  </div>
+  <div class="co-form" id="coForm">
+    <div class="kicker">Delivery details</div>
+    {f}
+  </div>
+  <div class="co-done" id="coDone" hidden>
+    {drawn_mark('IMG_1004', 'sd big')}
+    <h2>Thank you. <em>Your order is in.</em></h2>
+    <p class="lede">Order <b id="orderNo"></b>. We will call you to confirm the price and the delivery day. You pay cash when it arrives.</p>
+    <a class="btn" href="clothing.html">Back to clothing</a>
+  </div>
+</div></section>
+''' + footer() + SCRIPTS + '''<script>checkout();</script>
+</body>
+</html>
+'''
+
 def filters(cats):
     b = '<button class="on" data-f="all">All</button>' + ''.join(f'<button data-f="{k}">{v}</button>' for k, v in cats.items())
     return f'<div class="filters rv" id="filters">{b}</div>'
 
 for name, fn in [('index.html', page_index), ('works.html', page_works), ('clothing.html', page_clothing),
-                 ('story.html', page_story), ('press.html', page_press), ('contact.html', page_contact)]:
+                 ('story.html', page_story), ('press.html', page_press), ('contact.html', page_contact), ('checkout.html', page_checkout)]:
     (HERE / name).write_text(fn(), encoding='utf-8')
     print('wrote', name)
