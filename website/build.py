@@ -190,7 +190,8 @@ def page_index():
     return head('YASSIN · Paintings from Cairo', 'Original paintings by YASSIN, Cairo. Every painting holds a true story.') + nav('Home') + f'''
 <section class="film" id="top">
   <div class="stage" id="stage">
-    <canvas id="cv" aria-hidden="true"></canvas>
+    <div id="cvWrap"><canvas id="cv" aria-hidden="true"></canvas></div>
+    <canvas id="brush" aria-hidden="true"></canvas>
     <div class="load" id="load">Loading the painting</div>
     <div class="panels">
 {panels}    </div>
@@ -199,6 +200,7 @@ def page_index():
     {stamp()}
   </div>
 </section>
+<div class="cur" id="cur"><span>Open</span></div>
 ''' + footer() + SCRIPTS + '''<script src="assets/film.js"></script>
 </body>
 </html>
