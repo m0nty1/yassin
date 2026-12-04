@@ -76,6 +76,7 @@
       }
       el.style.opacity = o.toFixed(3);
       el.style.setProperty('--r', r.toFixed(3));
+      el.style.setProperty('--q', (i === ch ? clamp((local - .02) / .66, 0, 1) : 0).toFixed(3));
       el.style.setProperty('--y', y.toFixed(1) + 'px');
       el.classList.toggle('on', o > .5);
     });
