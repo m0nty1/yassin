@@ -494,27 +494,29 @@ a.item{color:inherit;text-decoration:none;display:block}
 .cur.big{background:#fff!important}
 .cur span{color:#000;font-weight:600}
 /* game */
-.game{padding-top:120px}
-.g-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:24px}
-.g-top h1.page{margin:8px 0 0}
-.g-hud{display:flex;align-items:center;gap:22px;font-size:14px;color:var(--grey)}
-.g-hud #gTime{font-family:var(--display);font-size:34px;color:var(--ink);font-weight:500;min-width:2.4em;text-align:right;transition:color .3s}
-.g-hud #gTime.low{color:#C8372D}
+.game{padding-top:104px;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+.g-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--rule);margin-bottom:18px}
+.g-title{display:flex;align-items:baseline;gap:14px}
+.g-title .kicker{margin:0}
+.g-title b{font-family:var(--display);font-weight:400;font-size:22px}
+.g-hud{display:flex;align-items:center;gap:18px;font-size:13px;color:var(--grey)}
 .g-pct{display:flex;align-items:center;gap:10px}
-.g-pct b{font-family:var(--display);font-size:22px;color:var(--ink);font-weight:500;min-width:2.6em}
-#gBar{display:block;width:140px;height:3px;background:var(--rule);position:relative}
+.g-pct b{font-family:var(--display);font-size:20px;color:var(--ink);font-weight:500;min-width:2.6em;text-align:right}
+#gBar{display:block;width:120px;height:3px;background:var(--rule);position:relative}
 #gBar i{position:absolute;inset:0 auto 0 0;width:0;background:#F2B705;transition:width .2s}
-.g-stage{height:min(72vh,760px)}
+.g-hud #gTime{font-family:var(--display);font-size:22px;color:var(--ink);font-weight:500;min-width:2.2em;text-align:right;transition:color .3s}
+.g-hud #gTime.low{color:#C8372D}
+.g-stage{flex:1;min-height:300px;height:calc(100svh - 200px);padding-bottom:24px}
 .g-box{position:relative;width:100%;height:100%;display:grid;place-items:center}
-#gCv{display:block;touch-action:none;box-shadow:0 30px 60px -30px rgba(0,0,0,.35);background:#eee}
-.g-screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(250,247,240,.9);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.g-screen .mk.draw{height:110px;width:auto;color:var(--ink);margin-bottom:18px}
-.g-screen h2{font-family:var(--display);font-weight:400;font-size:clamp(30px,4vw,52px);margin:0 0 12px}
-.g-screen p{max-width:44ch;color:var(--grey);margin:0 0 24px;line-height:1.6}
-.g-note{color:var(--grey);font-size:13px;margin:18px auto 80px}
-.game ~ .brush-all,body:has(.game) .brush-all{display:none}
-@media(max-width:760px){.game{padding-top:96px}.g-stage{height:62vh}.g-hud{gap:14px;width:100%;justify-content:space-between}#gBar{width:80px}.g-hud #gTime{font-size:28px}}
-.game .g-top h1.page{font-size:clamp(30px,3.6vw,52px)}
-.game{padding-top:96px}
-.g-stage{height:calc(100vh - 250px);height:calc(100svh - 250px);min-height:340px}
-@media(max-width:760px){.game{padding-top:84px}.game .g-top h1.page{font-size:30px}.g-top{margin-bottom:14px}.g-stage{height:calc(100svh - 230px)}}
+#gCv{display:block;touch-action:none;box-shadow:0 24px 50px -28px rgba(0,0,0,.35)}
+.g-screen{position:absolute;inset:0;display:grid;place-items:center;padding:16px}
+.g-card{background:rgba(250,247,240,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:28px 32px;max-width:400px;text-align:center;box-shadow:0 20px 50px -25px rgba(0,0,0,.3)}
+.g-card h2{font-family:var(--display);font-weight:400;font-size:28px;line-height:1.15;margin:0 0 10px}
+.g-card p{font-size:15px;color:var(--grey);line-height:1.55;margin:0 0 20px}
+.g-card small{display:block;margin-top:16px;font-size:12px;color:var(--grey);letter-spacing:.04em}
+body:has(.game) .brush-all{display:none}
+@media(max-width:760px){.game{padding-top:86px}.g-bar{flex-direction:column;align-items:stretch;gap:8px}.g-title b{font-size:19px}.g-hud{justify-content:space-between}#gBar{width:70px}.g-stage{height:calc(100svh - 190px)}.g-card{padding:22px 20px}.g-card h2{font-size:24px}}
+.game .g-bar,.game .g-stage{width:100%;box-sizing:border-box}
+.g-box{min-height:0}
+.game .g-stage{display:flex}
+.game .g-box{flex:1;height:auto}

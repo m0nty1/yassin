@@ -40,7 +40,7 @@
   }
   // paint: erase the grey with a bristly brush
   function paint(x0, y0, x1, y1) {
-    const r = (big > 0 ? 46 : 26) * Math.min(1, W / 700 + .35), d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d / 6));
+    const r = Math.min(W, H) * (big > 0 ? .065 : .036), d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d / 6));
     cg.save(); cg.globalCompositeOperation = 'destination-out'; cg.scale(dpr, dpr);
     for (let i = 0; i <= n; i++) {
       const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n;
@@ -143,5 +143,7 @@
   }
   requestAnimationFrame(frame);
   scrBtn.onclick = () => start(0);
-  addEventListener('resize', () => { if (state === 'play' && img) { const keep = cover, kg = grid, kl = left; const ow = cv.width, oh = cv.height; layout(); grid = kg; left = kl; cg.drawImage(keep, 0, 0, ow, oh, 0, 0, cv.width, cv.height); } });
+  // show the first painting, grey, behind the start card
+  load(0).then(im => { if (state !== 'menu') return; img = im; layout(); g.drawImage(img, 0, 0, cv.width, cv.height); g.drawImage(cover, 0, 0); hudLvl.textContent = `1 / ${LEVELS.length} · ${LEVELS[0].name}`; });
+  addEventListener('resize', () => { if (state === 'menu' && img) { layout(); g.drawImage(img, 0, 0, cv.width, cv.height); g.drawImage(cover, 0, 0); return; } if (state === 'play' && img) { const keep = cover, kg = grid, kl = left; const ow = cv.width, oh = cv.height; layout(); grid = kg; left = kl; cg.drawImage(keep, 0, 0, ow, oh, 0, 0, cv.width, cv.height); } });
 })();
