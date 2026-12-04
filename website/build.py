@@ -339,17 +339,37 @@ def page_story():
 '''
 
 def page_press():
-    cards = ''.join(f'<a class="item paint" href="{p[4]}" target="_blank" rel="noopener"><img src="../press/{p[0]}.jpg" alt="{p[2]}" loading="lazy"><div><small>{p[1]}</small><b>{p[2]}</b><span>{p[3]}</span></div></a>' for p in PRESS)
+    yid = lambda u: u.split('v=')[1] if 'youtube.com/watch' in u else None
+    vids = [r for r in PRESS_ALL if yid(r[4]) and (HERE / 'img/press/v' / (yid(r[4]) + '.webp')).exists()]
+    films = [('girona', 'Film · Spain'), ('primed', 'Film · France'), ('lebanon', 'Film · Beirut'), ('mcd', 'Radio')]
+    fx = {p[0]: p for p in PRESS}
+    tiles = []
+    for k, kick in films:
+        p = fx[k]
+        tiles.append(f'<a class="tile rv" href="{p[4]}" target="_blank" rel="noopener"><img src="../press/{k}.jpg" alt="{p[2]}" loading="lazy" decoding="async"><span class="tl"><small>{kick}</small><b>{p[2]}</b><em>{p[3]}</em></span></a>')
+    for r in sorted(vids, key=lambda r: r[0] or '0000', reverse=True):
+        v = yid(r[4]); kick = (r[0][:4] + ' · ' if r[0] else '') + ('Radio' if r[1] == 'radio' else 'On screen')
+        tiles.append(f'<a class="tile vid rv" href="{r[4]}" data-yt="{v}" target="_blank" rel="noopener"><img src="img/press/v/{v}.webp" alt="{r[2]}" loading="lazy" decoding="async"><i class="play" aria-hidden="true"></i><span class="tl"><small>{kick}</small><b>{r[2]}</b><em>{r[3]}</em></span></a>')
+    # interleave: one film/radio tile after every few videos
+    f_t, v_t = tiles[:4], tiles[4:]
+    order = []
+    for i, t in enumerate(v_t):
+        order.append(t)
+        if i % 3 == 1 and f_t: order.append(f_t.pop(0))
+    order += f_t
+    cards = ''.join(order)
+    img_of = {r[4]: f'img/press/v/{yid(r[4])}.webp' for r in vids}
+    img_of.update({fx[k][4]: f'../press/{k}.jpg' for k, _ in films})
     alt = {'arabnews': 'Arab News'}
     logo = lambda k, o: f'<a href="{_pu[o]}" target="_blank" rel="noopener" title="{alt.get(k, o.split(",")[0])}"><img src="img/press/{k}.png" alt="{alt.get(k, o.split(",")[0])}" loading="lazy"></a>'
     half = len(LOGOS) // 2
     row = lambda L, cls: f'<div class="lg-row {cls}"><div class="lg-track">' + ''.join(logo(*x) for x in L) * 2 + '</div></div>'
-    strip = '<section class="lg" aria-label="As seen in"><div class="kicker">As seen in</div>' + row(LOGOS[:half], 'l') + row(LOGOS[half:], 'r') + '</section>'
+    strip = '<section class="lg" aria-label="As seen in"><div class="kicker">As seen in</div>' + row(LOGOS[:half], 'l') + row(LOGOS[half:], 'r') + '<div class="lg-nav"><button type="button" data-d="-1" aria-label="Scroll logos left">←</button><span>Drag</span><button type="button" data-d="1" aria-label="Scroll logos right">→</button></div></section>'
     groups = [('film', 'Film &amp; festivals'), ('show', 'Exhibitions'), ('press', 'Press'), ('tv', 'TV, radio &amp; video')]
     key = lambda r: r[0] or '0000'
     def rows(g):
         items = sorted([r for r in PRESS_ALL if r[1] == g or (g == 'tv' and r[1] == 'radio')], key=key, reverse=True)
-        return ''.join(f'<li><a href="{r[4]}" target="_blank" rel="noopener"><span class="yr">{r[0][:4] or "&nbsp;"}</span><b>{r[2]}</b><em>{r[3]}</em><i aria-hidden="true">↗</i></a></li>' for r in items), len(items)
+        return ''.join(f'<li><a href="{r[4]}" target="_blank" rel="noopener"' + (f' data-img="{img_of[r[4]]}"' if r[4] in img_of else '') + f'><span class="yr">{r[0][:4] or "&nbsp;"}</span><b>{r[2]}</b><em>{r[3]}</em><i aria-hidden="true">↗</i></a></li>' for r in items), len(items)
     lists = ''
     for g, name in groups:
         html, n = rows(g)
@@ -360,14 +380,18 @@ def page_press():
     return head('Press · YASSIN', 'Festivals, exhibitions, TV, radio and press about YASSIN, and collaboration requests.') + nav('Press') + phead(
         'Press kit', 'Already <em>on air.</em>', f'Festivals, exhibitions, TV, radio and the papers. {len(PRESS_ALL)} so far.', 'IMG_1004') + f'''
 {strip}
-<main class="wrap"><div class="press-grid">{cards}</div>
+<main class="wrap"><section class="wall-h"><div class="kicker rv">On screen and on air</div><h2 class="split">Watch, listen, <em>read.</em></h2></section>
+<div class="wall">{cards}</div>
 <section class="pl-all"><div class="kicker rv">Everything</div><h2 class="split">Every place that <em>told the story.</em></h2>{lists}</section>
 </main>
 <section class="formband" id="collab"><div class="wrap fb-grid">
   <div>{drawn_mark('IMG_1003', 'sd big')}<div class="kicker rv">Collaborations</div><h2 class="split">Let’s make something <em>together.</em></h2><p class="lede rv">Festivals, galleries, press and brands. My team answers every request.</p></div>
   {f}
 </div></section>
-''' + footer() + SCRIPTS + '''</body>
+<dialog class="yt" id="ytBox"><button class="yt-x" type="button" aria-label="Close">×</button><div class="yt-f"></div><a class="yt-out" target="_blank" rel="noopener">Open on YouTube ↗</a></dialog>
+<img class="pl-peek" id="plPeek" alt="" aria-hidden="true">
+''' + footer() + SCRIPTS + '''<script src="assets/press.js"></script>
+</body>
 </html>
 '''
 
