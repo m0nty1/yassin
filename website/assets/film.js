@@ -10,6 +10,7 @@
   const load = document.getElementById('load');
   const panels = [...document.querySelectorAll('.pn')];
   const ticks = [...document.querySelectorAll('#ticks button')];
+  const bar = document.querySelector('#prog i'), ring = document.querySelector('.stamp .ring');
 
   const frames = new Array(N).fill(null);
   const src = i => DIR + String(i).padStart(3, '0') + '.jpg';
@@ -46,18 +47,23 @@
   let lastCh = -1;
   function ui(p) {
     const s = clamp(p, 0, .9999) * K, ch = Math.floor(s), local = s - ch;
+    const travel = innerHeight * (innerWidth < 761 ? .45 : .6);
     panels.forEach((el, i) => {
-      let o = 0;
+      let o = 0, y = travel;
       if (i === ch) {
-        const inn = i === 0 ? 1 : clamp((local - .1) / .2, 0, 1);
-        const out = i === K - 1 ? 1 : 1 - clamp((local - .78) / .17, 0, 1);
+        // the text rides the scroll: it comes up from below, passes, and leaves at the top
+        const inn = i === 0 ? 1 : clamp((local - .02) / .2, 0, 1);
+        const out = i === K - 1 ? 1 : 1 - clamp((local - .78) / .2, 0, 1);
         o = Math.min(inn, out);
+        y = i === 0 ? -local * travel : i === K - 1 ? Math.max(0, .5 - local) * travel : (.5 - local) * travel;
       }
-      const y = i === ch ? (local < .5 ? (1 - o) * 36 : -(1 - o) * 36) : 36;
       el.style.opacity = o.toFixed(3);
       el.style.setProperty('--y', y.toFixed(1) + 'px');
+      el.style.setProperty('--p', (i === ch ? local : 0).toFixed(3));
       el.classList.toggle('on', o > .5);
     });
+    bar.style.transform = `scaleX(${p.toFixed(4)})`;
+    if (ring) ring.setAttribute('transform', `rotate(${(p * 540).toFixed(1)} 200 200)`);
     if (ch !== lastCh) { ticks.forEach((t, i) => t.classList.toggle('on', i === ch)); lastCh = ch; }
     nav.classList.toggle('dark', p < 1);
     nav.classList.toggle('solid', p >= 1);
@@ -65,7 +71,7 @@
   function tick() {
     requestAnimationFrame(tick);
     const target = frameAt(P);
-    const next = reduce ? target : cur + (target - cur) * .16;
+    const next = reduce ? target : cur + (target - cur) * .24;
     if (Math.abs(next - cur) > .001 || need) { cur = next; render(); need = false; }
   }
   addEventListener('resize', () => need = true);
