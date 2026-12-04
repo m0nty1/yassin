@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>YASSIN · Paintings from Cairo</title>
+<meta name="description" content="Original paintings by YASSIN, Cairo. Every painting holds a true story.">
+<meta name="theme-color" content="#FAF7F0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=Alexandria:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --canvas:#FAF7F0; --linen:#F2ECDF; --white:#FFFDF8; --ink:#1C1C1C; --ink-soft:#3B3731; --grey:#6B645A; --rule:#DCD4C4;
+  --sun:#F2B705; --sun-deep:#946B00; --cobalt:#2F5D9E; --teal:#1F5C5C;
+  --display:'Playfair Display', Georgia, serif; --text:'Inter', 'Helvetica Neue', Arial, sans-serif; --arabic:'Alexandria', Tahoma, sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--canvas);overflow-x:clip}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--text);font-size:18px;line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3,p,figure{margin:0}
+h2{font-family:var(--display);font-weight:500;letter-spacing:-.015em;line-height:1.08;text-wrap:balance;font-size:clamp(38px,5.4vw,76px)}
+h2 em{font-style:italic}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(22px,env(safe-area-inset-left,0px))}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--sun-deep)}
+.lede{color:var(--ink-soft);max-width:52ch;margin-top:22px;font-size:19px}
+.ar{font-family:var(--arabic);direction:rtl;unicode-bidi:isolate}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:18px max(22px,env(safe-area-inset-left,0px));transition:background .4s,color .4s,backdrop-filter .4s}
+.nav .logo{font-family:var(--display);font-size:22px;letter-spacing:.32em;text-decoration:none;font-weight:500}
+.nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0;font-size:14px;letter-spacing:.06em}
+.nav ul a{text-decoration:none;opacity:.8}
+.nav ul a:hover{opacity:1}
+.nav.solid{background:rgba(250,247,240,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink)}
+.nav.dark{color:#fff}
+@media(max-width:760px){.nav ul{gap:16px;font-size:13px}.nav ul li.hide-s{display:none}}
+
+/* hero */
+.hero{position:relative;height:420vh}
+.hero .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--canvas)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .fallback{position:absolute;inset:0;display:none;place-items:center}
+.hero .fallback img{max-height:72vh;width:auto;box-shadow:0 24px 50px -20px rgba(40,30,20,.45)}
+.hero.nogl .fallback{display:grid}
+.hero .intro{position:absolute;left:0;right:0;bottom:2.5vh;text-align:center;pointer-events:none}
+.hero .intro .cue{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--grey)}
+.hero .intro .cue i{display:block;width:1px;height:42px;margin:14px auto 0;background:linear-gradient(var(--grey),transparent);animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.hero .side{position:absolute;top:50%;transform:translateY(-50%);font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--grey);pointer-events:none}
+.hero .side.l{left:max(22px,4vw)} .hero .side.r{right:max(22px,4vw);text-align:right}
+@media(max-width:760px){.hero .side{display:none}}
+.hero .line{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;pointer-events:none;opacity:0;padding:0 24px}
+.hero .line h1{font-family:var(--display);font-weight:400;font-size:clamp(34px,5.6vw,84px);line-height:1.08;letter-spacing:-.01em;text-shadow:0 2px 30px rgba(0,0,0,.35);max-width:16ch;margin:0 auto}
+.hero .line h1 em{font-style:italic}
+.hero .line p{margin-top:18px;font-size:15px;letter-spacing:.24em;text-transform:uppercase;opacity:.85}
+.hero .label{position:absolute;left:max(22px,4vw);bottom:5vh;color:#fff;font-size:13px;letter-spacing:.08em;opacity:0;pointer-events:none}
+.hero .label b{font-family:var(--display);font-style:italic;font-weight:400;font-size:18px;letter-spacing:0;display:block}
+
+/* idea */
+.idea{padding:22vh 0 18vh;text-align:center}
+.idea .big{font-family:var(--display);font-size:clamp(34px,4.6vw,64px);line-height:1.15;font-weight:400;max-width:20ch;margin:26px auto 0;text-wrap:balance}
+.idea .big em{font-style:italic}
+.idea .ar{font-size:clamp(20px,2vw,26px);color:var(--grey);margin-top:28px}
+
+/* works */
+.works{padding:6vh 0 16vh}
+.works .head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:34px}
+.filters button{font:inherit;font-size:14px;border:1px solid var(--rule);background:transparent;padding:8px 16px;border-radius:999px;cursor:pointer;color:var(--ink-soft);transition:all .25s}
+.filters button.on,.filters button:hover{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.grid{columns:3 300px;column-gap:28px;margin-top:44px}
+.card{break-inside:avoid;margin:0 0 34px;cursor:pointer;transition:opacity .4s}
+.card.off{display:none}
+.card .pic{overflow:hidden;background:var(--linen)}
+.card img{width:100%;height:auto;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.card:hover img{transform:scale(1.04)}
+.card figcaption{display:flex;justify-content:space-between;margin-top:12px;font-size:15px}
+.card figcaption b{font-family:var(--display);font-weight:500;font-size:19px}
+.card figcaption span{color:var(--grey);font-size:13px;letter-spacing:.06em}
+.works .note{font-size:13px;color:var(--grey);margin-top:10px}
+
+/* story */
+.story{background:var(--ink);color:var(--white);padding:18vh 0}
+.story .kicker{color:var(--sun)}
+.story .cols{display:grid;grid-template-columns:1.1fr 1fr;gap:6vw;align-items:center}
+.story .lede{color:#d8d1c3}
+.story figure img{width:100%;height:auto;filter:saturate(.95)}
+.story figure figcaption{font-size:13px;color:#a69f93;margin-top:10px}
+.story .film{display:flex;gap:26px;margin-top:40px;flex-wrap:wrap}
+.story .film div{border-top:1px solid #4a453e;padding-top:12px;min-width:150px}
+.story .film b{font-family:var(--display);font-weight:500;font-size:22px;display:block}
+.story .film span{font-size:13px;color:#a69f93}
+@media(max-width:860px){.story .cols{grid-template-columns:1fr}}
+
+/* studio */
+.studio{padding:18vh 0 10vh}
+.studio .strip{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:18px;margin-top:50px}
+.studio .strip figure{overflow:hidden}
+.studio .strip img{width:100%;height:100%;object-fit:cover;aspect-ratio:3/4}
+.studio .strip figure:first-child img{aspect-ratio:auto;height:100%}
+.studio .voice{margin-top:44px;display:flex;gap:22px;align-items:center;border:1px solid var(--rule);padding:22px 26px;max-width:640px;background:var(--white)}
+.studio .voice .dot{flex:none;width:52px;height:52px;border-radius:50%;background:var(--sun);display:grid;place-items:center}
+.studio .voice .dot i{display:block;width:0;height:0;border-left:14px solid var(--ink);border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
+.studio .voice p{font-size:16px;color:var(--ink-soft)}
+.studio .voice b{display:block;font-family:var(--display);font-weight:500;font-size:20px;color:var(--ink)}
+@media(max-width:760px){.studio .strip{grid-template-columns:1fr 1fr}.studio .strip figure:first-child{grid-column:1/-1}}
+
+/* press */
+.press{padding:14vh 0}
+.press .row{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:46px}
+.press .item{background:var(--white);border:1px solid var(--rule)}
+.press .item img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.press .item div{padding:14px 16px 18px}
+.press .item small{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--sun-deep)}
+.press .item b{display:block;font-family:var(--display);font-weight:500;font-size:19px;line-height:1.25;margin-top:4px}
+.press .item span{font-size:14px;color:var(--grey)}
+@media(max-width:960px){.press .row{grid-template-columns:repeat(2,1fr)}}
+
+/* contact */
+.contact{padding:20vh 0 12vh;text-align:center;background:var(--linen)}
+.contact h2{max-width:14ch;margin:20px auto 0}
+.contact .btns{display:flex;justify-content:center;gap:14px;margin-top:40px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;text-decoration:none;font-size:15px;font-weight:500;border:1px solid var(--ink)}
+.btn.fill{background:var(--ink);color:var(--white)}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+footer{padding:40px 0 50px;background:var(--linen);font-size:13px;color:var(--grey)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:24px}
+footer .logo{font-family:var(--display);letter-spacing:.32em;color:var(--ink)}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:80;background:rgba(250,247,240,.97);display:none;grid-template-columns:1.6fr 1fr;gap:4vw;padding:6vh 5vw;align-items:center}
+.lb.open{display:grid}
+.lb .img{height:86vh;display:grid;place-items:center;overflow:hidden;cursor:zoom-in}
+.lb .img img{max-height:86vh;max-width:100%;width:auto;box-shadow:0 30px 60px -30px rgba(40,30,20,.5);transition:transform .2s}
+.lb .meta small{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--sun-deep)}
+.lb .meta h3{font-family:var(--display);font-weight:500;font-size:clamp(30px,3vw,46px);line-height:1.1;margin:10px 0 18px}
+.lb .meta dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:15px;margin:0 0 26px}
+.lb .meta dt{color:var(--grey)}
+.lb .meta dd{margin:0}
+.lb .close{position:absolute;top:20px;right:24px;font-size:30px;background:none;border:0;cursor:pointer;line-height:1}
+@media(max-width:860px){.lb{grid-template-columns:1fr;overflow:auto;align-items:start}.lb .img{height:auto}.lb .img img{max-height:60vh}}
+
+.rv{opacity:0;transform:translateY(30px)}
+@media (prefers-reduced-motion: reduce){.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <a class="logo" href="#top">YASSIN</a>
+  <ul>
+    <li><a href="#works">Works</a></li>
+    <li class="hide-s"><a href="#story">Story</a></li>
+    <li class="hide-s"><a href="#studio">Studio</a></li>
+    <li class="hide-s"><a href="#press">Press</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO: scroll into the painting -->
+<section class="hero" id="top">
+  <div class="stage">
+    <canvas id="gl" aria-label="Scroll to step inside the painting"></canvas>
+    <div class="fallback"><img id="fbimg" alt=""></div>
+    <div class="side l" id="sideL">Original paintings</div>
+    <div class="side r" id="sideR">Cairo</div>
+    <div class="intro" id="intro"><div class="cue">Scroll to step inside<i></i></div></div>
+    <div class="label" id="label"><b id="lblTitle"></b><span id="lblSub"></span></div>
+    <div class="line" id="line"><div><h1>Every painting holds a <em>true story.</em></h1><p>YASSIN · Cairo</p></div></div>
+  </div>
+</section>
+
+<section class="idea">
+  <div class="wrap">
+    <div class="kicker rv">YASSIN</div>
+    <p class="big rv">The Egyptian artist who turned pain into <em>colour.</em></p>
+    <p class="ar rv">ياسين هو الفنان المصري اللي حوّل الوجع لألوان، وكل لوحة عنده حكاية حقيقية.</p>
+  </div>
+</section>
+
+<section class="works" id="works">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <div class="kicker rv">Works</div>
+        <h2 class="rv">Every painting on <em>its own wall.</em></h2>
+      </div>
+    </div>
+    <div class="filters rv" id="filters">
+      <button class="on" data-f="all">All</button>
+      <button data-f="flowers">Flowers</button>
+      <button data-f="stone">Stone heads</button>
+      <button data-f="places">Places</button>
+      <button data-f="animals">Animals</button>
+      <button data-f="people">People</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="note">Titles are working titles.</p>
+  </div>
+</section>
+
+<section class="story" id="story">
+  <div class="wrap cols">
+    <div>
+      <div class="kicker rv">Story</div>
+      <h2 class="rv">I paint what <em>I lived.</em></h2>
+      <p class="lede rv">Every painting starts from something real: a street, a face, a feeling I could not say out loud. Colour is how I say it.</p>
+      <div class="film rv">
+        <div><b>141</b><span>The film about my story</span></div>
+        <div><b>Girona</b><span>Official selection, 2025</span></div>
+        <div><b>PriMed</b><span>In competition, 2025</span></div>
+        <div><b>Beirut</b><span>Lebanon Short Film Festival, 2026</span></div>
+      </div>
+    </div>
+    <figure class="rv"><img src="../identity/img/st7.jpg" alt="YASSIN in the studio" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="studio" id="studio">
+  <div class="wrap">
+    <div class="kicker rv">Studio</div>
+    <h2 class="rv">Where every painting <em>starts.</em></h2>
+    <p class="lede rv">Green walls, paintings all around, paint on everything.</p>
+    <div class="strip">
+      <figure class="rv"><img src="../identity/img/st3.jpg" alt="The studio" loading="lazy"></figure>
+      <figure class="rv"><img src="../identity/img/st1.jpg" alt="Painting in the studio" loading="lazy"></figure>
+      <figure class="rv"><img src="../identity/img/st4.jpg" alt="YASSIN with a painting" loading="lazy"></figure>
+    </div>
+    <div class="voice rv"><span class="dot"><i></i></span><p><b>Hear the painting</b>Every painting page will carry a short voice note from me about one detail.</p></div>
+  </div>
+</section>
+
+<section class="press" id="press">
+  <div class="wrap">
+    <div class="kicker rv">Press</div>
+    <h2 class="rv">Already <em>on air.</em></h2>
+    <div class="row" id="pressRow"></div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="kicker rv">Contact</div>
+    <h2 class="rv">Ask about a painting, or <em>a commission.</em></h2>
+    <div class="btns rv">
+      <a class="btn fill" href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Instagram · @yassindraws</a>
+      <a class="btn" href="https://www.tiktok.com/@yassindraw" target="_blank" rel="noopener">TikTok</a>
+      <a class="btn" href="https://facebook.com/yassin1911" target="_blank" rel="noopener">Facebook</a>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap"><span class="logo">YASSIN</span><span>Original paintings · Cairo</span><span>© YASSIN</span></div></footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true">
+  <button class="close" id="lbClose" aria-label="Close">×</button>
+  <div class="img" id="lbImgWrap"><img id="lbImg" alt=""></div>
+  <div class="meta">
+    <small id="lbCat"></small>
+    <h3 id="lbTitle"></h3>
+    <dl><dt>Artist</dt><dd>YASSIN</dd><dt>Medium</dt><dd>Original painting</dd><dt>Status</dt><dd>Ask about this painting</dd></dl>
+    <a class="btn sun" id="lbAsk" href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Enquire on Instagram</a>
+  </div>
+</div>
+
+<script src="../identity/js/gsap.min.js"></script>
+<script src="../identity/js/ScrollTrigger.min.js"></script>
+<script src="../identity/js/lenis.min.js"></script>
+<script>
+/* ---------- data ---------- */
+const WORKS=[
+ ['p0118','Yellow Flowers','flowers'],['i2370','Hands and Yellow Flowers','flowers'],['p0104','The Field','places'],
+ ['a107','Street Cat','animals'],['p0105','Stone Head','stone'],['i1839','The Eye','places'],
+ ['i2268','Flowers in a Glass','flowers'],['b50','Dunes','places'],['p0121','Cat and Roses','animals'],
+ ['alex','Stone Head on Red','stone'],['i1869','Two Women','people'],['b85','The Reeds','places'],
+ ['p0120','Orange Flower','flowers'],['a106','The Bearded Head','stone'],['i1867','Woman with Flowers','people'],
+ ['b65','The Rose','people'],['j83','Blue','places']
+];
+const PRESS=[
+ ['girona','Film · Spain','Girona Film Festival','141, official selection'],
+ ['primed','Film · France','PriMed','141 in competition'],
+ ['lebanon','Film · Beirut','Lebanon Short Film Festival','141 screened, 13th edition'],
+ ['youm7','Press · Egypt','Youm7','“The painter who won Egyptian hearts.”'],
+ ['mcd','Radio','Monte Carlo Doualiya','An interview on Hawa El Ayam'],
+ ['dayman','TV','Masr Dayman','A full episode'],
+ ['supersat','YouTube','Super Saturday','About 408K views'],
+ ['insider','Interview','The Insider','A long talk about the work']
+];
+const CAT={flowers:'Flowers',stone:'Stone heads',places:'Places',animals:'Animals',people:'People'};
+const grid=document.getElementById('grid');
+grid.innerHTML=WORKS.map((w,i)=>`<figure class="card" data-c="${w[2]}" data-i="${i}"><div class="pic"><img src="../identity/img/${w[0]}.jpg" alt="${w[1]}" loading="lazy"></div><figcaption><b>${w[1]}</b><span>${CAT[w[2]]}</span></figcaption></figure>`).join('');
+document.getElementById('pressRow').innerHTML=PRESS.map(p=>`<div class="item rv"><img src="../press/${p[0]}.jpg" alt="${p[2]}" loading="lazy"><div><small>${p[1]}</small><b>${p[2]}</b><span>${p[3]}</span></div></div>`).join('');
+
+/* filters */
+document.getElementById('filters').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===b));
+  const f=b.dataset.f;
+  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('off',f!=='all'&&c.dataset.c!==f));
+  ScrollTrigger.refresh();
+});
+/* lightbox */
+const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg');
+grid.addEventListener('click',e=>{
+  const c=e.target.closest('.card'); if(!c) return; const w=WORKS[c.dataset.i];
+  lbImg.src=`../identity/img/${w[0]}.jpg`; lbImg.alt=w[1];
+  document.getElementById('lbTitle').textContent=w[1]; document.getElementById('lbCat').textContent=CAT[w[2]];
+  lb.classList.add('open'); lenis&&lenis.stop();
+});
+const closeLb=()=>{lb.classList.remove('open');lbImg.style.transform='';lenis&&lenis.start();};
+document.getElementById('lbClose').onclick=closeLb;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLb();});
+const wrapI=document.getElementById('lbImgWrap');
+wrapI.addEventListener('mousemove',e=>{const r=wrapI.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;lbImg.style.transformOrigin=`${x}% ${y}%`;lbImg.style.transform='scale(2.2)';});
+wrapI.addEventListener('mouseleave',()=>lbImg.style.transform='');
+
+/* ---------- smooth scroll ---------- */
+gsap.registerPlugin(ScrollTrigger);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lenis=null;
+if(!reduce&&window.Lenis){lenis=new Lenis({lerp:.09});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();lenis.scrollTo(t,{offset:0});}}));}
+if(!reduce){document.querySelectorAll('.rv').forEach(el=>gsap.to(el,{opacity:1,y:0,duration:1.1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}}));
+  document.querySelectorAll('.card').forEach((el,i)=>gsap.from(el,{opacity:0,y:50,duration:1,ease:'power3.out',delay:(i%3)*.08,scrollTrigger:{trigger:el,start:'top 92%'}}));}
+
+/* ---------- hero: step inside the painting ---------- */
+const MODES={
+  whale:{src:'img/whale.jpg',focus:[.5,.07],title:'The Whale',sub:'Original painting',dark:[.03,.07,.16]},
+  boat:{src:'img/paperboat.jpg',focus:[.5,.44],title:'Paper Boat',sub:'Original painting',dark:[.08,.17,.33]}
+};
+const q=new URLSearchParams(location.search).get('hero');
+const M=MODES[q==='boat'?'boat':'whale'];
+document.getElementById('lblTitle').textContent=M.title;document.getElementById('lblSub').textContent=M.sub;
+document.getElementById('fbimg').src=M.src;
+const hero=document.querySelector('.hero'),cv=document.getElementById('gl');
+const gl=cv.getContext('webgl',{antialias:false,premultipliedAlpha:false});
+const nav=document.getElementById('nav');
+
+const VS=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+const FS=`precision highp float;
+uniform vec2 uRes;uniform vec4 uRect;uniform float uT,uP,uMode,uE;uniform vec2 uF;uniform vec2 uImg;uniform vec3 uDark;uniform sampler2D uTex;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(float x){float i=floor(x),f=fract(x);return mix(h(vec2(i,0.)),h(vec2(i+1.,0.)),smoothstep(0.,1.,f));}
+void main(){
+  vec2 fc=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);
+  vec2 uv=(fc-uRect.xy)/uRect.zw;
+  vec3 wall=vec3(.98,.969,.941);
+  // wall with soft shadow
+  vec2 d2=max(max(uRect.xy-fc,fc-(uRect.xy+uRect.zw)),0.);
+  vec2 sh=max(max(uRect.xy+vec2(8.,22.)-fc,fc-(uRect.xy+uRect.zw+vec2(8.,22.))),0.);
+  float shadow=exp(-length(sh)/38.)*.32;
+  vec3 col=wall*(1.-shadow);
+  if(uv.x>=0.&&uv.x<=1.&&uv.y>=0.&&uv.y<=1.){
+    float e=uE; float asp=uImg.x/uImg.y;
+    vec2 q=uv;
+    if(uMode<.5){ // whale: underwater sway + rays + motes
+      q.x+=sin(q.y*16.+uT*1.1)*.0022*e+sin(q.y*41.-uT*1.7)*.0009*e;
+      q.y+=cos(q.x*12.+uT*.9)*.0016*e;
+      col=texture2D(uTex,q).rgb;
+      vec2 s=uF; vec2 v=(uv-s)*vec2(asp,1.);
+      float a=atan(v.x,v.y); float r=length(v);
+      float ray=n(a*9.+uT*.25)*.6+n(a*23.-uT*.4)*.4;
+      ray=pow(ray,2.)*smoothstep(1.1,.0,r)*smoothstep(-.2,.2,v.y)*smoothstep(.0,.12,r);
+      col+=vec3(1.,.84,.5)*ray*.32*e;
+      // drifting motes
+      float m=0.;
+      for(int i=0;i<36;i++){float fi=float(i);
+        vec2 pp=vec2(h(vec2(fi,1.)), fract(h(vec2(fi,2.))-uT*(.012+.02*h(vec2(fi,3.)))));
+        pp.x+=sin(uT*.6+fi)*.01;
+        float dd=length((uv-pp)*vec2(asp,1.)*uRect.w/600.);
+        m+=smoothstep(.006+.004*h(vec2(fi,4.)),0.,dd)*(.4+.6*h(vec2(fi,5.)));}
+      col+=vec3(.85,.93,1.)*m*.7*e;
+    } else { // boat: the whirlpool turns, the boat stays
+      vec2 v=(uv-uF)*vec2(asp,1.); float r=length(v);
+      float re=length((uv-uF)/vec2(.27,.16));
+      float edge=smoothstep(0.,.25,min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y)));
+      float k=smoothstep(1.05,1.9,re)*(1./(1.+r*1.4))*edge;
+      float ang=(uT*.13+uP*1.7)*k*e;
+      float c=cos(ang),s=sin(ang); v=mat2(c,-s,s,c)*v;
+      q=uF+v/vec2(asp,1.);
+      q+=vec2(sin(uv.y*30.+uT*1.5),cos(uv.x*26.+uT*1.3))*.0012*e*smoothstep(1.05,1.6,re)*edge;
+      col=texture2D(uTex,clamp(q,0.,1.)).rgb;
+      col+=vec3(1.,.97,.9)*pow(max(0.,sin(atan(v.y,v.x)*5.-r*30.+uT*1.2)),24.)*.08*e*smoothstep(1.2,2.,re);
+    }
+    // grade toward dark at end so text reads
+    col=mix(col,col*.55+uDark*.45,smoothstep(.72,.95,uP));
+    // vignette when inside
+    vec2 sv=fc/uRes-.5; col*=1.-dot(sv,sv)*.9*e;
+  }
+  gl_FragColor=vec4(col,1.);
+}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o;}
+let ok=!!gl,prog,U={},img=new Image(),ready=false,P=0;
+if(ok){try{
+  prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const l=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+  ['uRes','uRect','uT','uP','uMode','uE','uF','uImg','uDark','uTex'].forEach(k=>U[k]=gl.getUniformLocation(prog,k));
+}catch(err){console.warn(err);ok=false;}}
+if(!ok) hero.classList.add('nogl');
+img.onload=()=>{if(!ok)return;const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
+  [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(w=>gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE));
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  ready=true;};
+img.src=M.src;
+
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function rect(W,H,p){
+  const iw=img.naturalWidth||1000,ih=img.naturalHeight||1000;
+  const fit=Math.min(W*.8/iw,H*.66/ih);          // painting on the wall
+  const cover=Math.max(W/iw,H/ih);              // painting fills the screen
+  const deep=cover*(M===MODES.whale?1.8:1.9);   // inside the world
+  const a=ease(clamp(p/.42,0,1)), b=ease(clamp((p-.42)/.5,0,1));
+  const s=a<1?fit*Math.pow(cover/fit,a):cover*Math.pow(deep/cover,b);
+  const w=iw*s,h=ih*s;
+  // move the focus point toward the screen centre as we go in
+  const fx=M.focus[0],fy=M.focus[1];
+  const t=ease(clamp(p/.8,0,1));
+  const restX=W/2+(fx-.5)*w, restY=H/2+(fy-.5)*h;
+  let sx=restX+(W/2-restX)*t, sy=restY+(H*.45-restY)*t;
+  let x=sx-fx*w,y=sy-fy*h;
+  if(s>=cover){x=clamp(x,W-w,0);y=clamp(y,H-h,0);} // never show the wall once inside
+  return [x,y,w,h];
+}
+const intro=document.getElementById('intro'),line=document.getElementById('line'),label=document.getElementById('label'),sL=document.getElementById('sideL'),sR=document.getElementById('sideR');
+function ui(p){
+  const o=1-clamp(p/.12,0,1); intro.style.opacity=o; sL.style.opacity=o; sR.style.opacity=o;
+  label.style.opacity=clamp((p-.3)/.1,0,1)*(1-clamp((p-.62)/.08,0,1));
+  const lo=clamp((p-.76)/.12,0,1); line.style.opacity=lo; line.style.transform=`translateY(${(1-lo)*24}px)`;
+  const inside=p>.3; nav.classList.toggle('dark',inside&&p<1);
+}
+function draw(now){
+  requestAnimationFrame(draw);
+  if(!ok||!ready)return;
+  const dpr=Math.min(devicePixelRatio||1,1.75);
+  const W=cv.clientWidth,H=cv.clientHeight;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  gl.viewport(0,0,cv.width,cv.height);
+  const r=rect(W,H,P).map(v=>v*dpr);
+  gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform4f(U.uRect,r[0],r[1],r[2],r[3]);
+  gl.uniform1f(U.uT,reduce?0:now/1000);gl.uniform1f(U.uP,P);gl.uniform1f(U.uMode,M===MODES.whale?0:1);
+  gl.uniform1f(U.uE,reduce?0:clamp((P-.18)/.3,0,1));gl.uniform2f(U.uF,M.focus[0],M.focus[1]);
+  gl.uniform2f(U.uImg,img.naturalWidth,img.naturalHeight);gl.uniform3f(U.uDark,...M.dark);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+}
+requestAnimationFrame(draw);
+ScrollTrigger.create({trigger:hero,start:'top top',end:'bottom bottom',scrub:true,onUpdate:s=>{P=s.progress;ui(P);}});
+ui(0);
+ScrollTrigger.create({start:()=>hero.offsetHeight-80,onToggle:s=>nav.classList.toggle('solid',s.isActive)});
+</script>
+</body>
+</html>
