@@ -1,13 +1,15 @@
-/* home: scroll through the film of seven paintings, frame by frame */
+/* home: the whole page lives inside the film of seven paintings */
 (function () {
   const small = Math.min(innerWidth, innerHeight) < 700 && (devicePixelRatio || 1) < 2.5 && innerWidth < 900;
   const DIR = 'film/seven/' + (small ? 'm/' : 'd/'), N = 60;
-  // where each painting sits in the film (frame index)
-  const CH = [0, 10, 26, 32, 37, 45, 52];
+  // frame where each painting starts; each one carries one part of the page
+  const CH = [0, 10, 26, 32, 37, 45, 52, N - 1];
+  const K = CH.length - 1;
   const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
   const film = document.querySelector('.film');
-  const $ = id => document.getElementById(id);
-  const intro = $('intro'), line = $('line'), label = $('label'), shade = $('shade'), load = $('load'), sL = $('sideL'), sR = $('sideR'), num = $('lblNum');
+  const load = document.getElementById('load');
+  const panels = [...document.querySelectorAll('.pn')];
+  const ticks = [...document.querySelectorAll('#ticks button')];
 
   const frames = new Array(N).fill(null);
   const src = i => DIR + String(i).padStart(3, '0') + '.jpg';
@@ -19,6 +21,9 @@
 
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   let P = 0, cur = 0, need = true;
+  // every section gets the same scroll length, whatever its length in the film
+  const frameAt = p => { const s = clamp(p, 0, .9999) * K, c = Math.floor(s); return CH[c] + (s - c) * (CH[c + 1] - CH[c]); };
+
   function nearest(i) { for (let d = 0; d < N; d++) { if (frames[i - d]) return frames[i - d]; if (frames[i + d]) return frames[i + d]; } return null; }
   function cover(im, alpha) {
     const W = cv.width, H = cv.height, s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
@@ -37,28 +42,39 @@
     if (B && a > 0.01 && B !== A) cover(B, a);
     ctx.globalAlpha = 1;
   }
+
   let lastCh = -1;
   function ui(p) {
-    const o = 1 - clamp(p / .05, 0, 1);
-    intro.style.opacity = o; sL.style.opacity = o; sR.style.opacity = o;
-    const f = clamp(p / .9, 0, 1) * (N - 1);
-    let ch = 0; CH.forEach((s, k) => { if (f >= s - .5) ch = k; });
-    if (ch !== lastCh) { num.textContent = String(ch + 1).padStart(2, '0'); lastCh = ch; }
-    label.style.opacity = clamp((p - .04) / .04, 0, 1) * (1 - clamp((p - .86) / .04, 0, 1));
-    shade.style.opacity = clamp((p - .86) / .08, 0, .6);
-    const lo = clamp((p - .9) / .06, 0, 1); line.style.opacity = lo; line.style.transform = `translateY(${(1 - lo) * 24}px)`;
+    const s = clamp(p, 0, .9999) * K, ch = Math.floor(s), local = s - ch;
+    panels.forEach((el, i) => {
+      let o = 0;
+      if (i === ch) {
+        const inn = i === 0 ? 1 : clamp((local - .1) / .2, 0, 1);
+        const out = i === K - 1 ? 1 : 1 - clamp((local - .78) / .17, 0, 1);
+        o = Math.min(inn, out);
+      }
+      const y = i === ch ? (local < .5 ? (1 - o) * 36 : -(1 - o) * 36) : 36;
+      el.style.opacity = o.toFixed(3);
+      el.style.setProperty('--y', y.toFixed(1) + 'px');
+      el.classList.toggle('on', o > .5);
+    });
+    if (ch !== lastCh) { ticks.forEach((t, i) => t.classList.toggle('on', i === ch)); lastCh = ch; }
     nav.classList.toggle('dark', p < 1);
     nav.classList.toggle('solid', p >= 1);
   }
   function tick() {
     requestAnimationFrame(tick);
-    const target = clamp(P / .9, 0, 1) * (N - 1);
+    const target = frameAt(P);
     const next = reduce ? target : cur + (target - cur) * .16;
     if (Math.abs(next - cur) > .001 || need) { cur = next; render(); need = false; }
   }
   addEventListener('resize', () => need = true);
   requestAnimationFrame(tick);
-  ScrollTrigger.create({ trigger: film, start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: s => { P = s.progress; ui(P); } });
+  const st = ScrollTrigger.create({ trigger: film, start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: s => { P = s.progress; ui(P); } });
   ScrollTrigger.create({ trigger: film, start: 'bottom top+=70', onToggle: s => nav.classList.toggle('solid', s.isActive) });
+  ticks.forEach((t, i) => t.addEventListener('click', () => {
+    const y = st.start + (st.end - st.start) * (i + (i === 0 ? 0 : .5)) / K;
+    lenis ? lenis.scrollTo(y, { duration: 1.6 }) : scrollTo({ top: y, behavior: 'smooth' });
+  }));
   ui(0);
 })();

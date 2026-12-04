@@ -147,39 +147,39 @@ FILTER_JS = '''document.getElementById('filters').addEventListener('click',e=>{
 
 # ---------- pages ----------
 def page_index():
-    door = lambda n, href, kicker, title, text, pics: f'''<a class="door rv" href="{href}">
-      <div class="pics">{''.join(f'<img src="{p}" alt="" loading="lazy">' for p in pics)}</div>
-      <div><span class="num">{n}</span><div class="kicker" style="margin-top:8px">{kicker}</div><h2>{title}</h2><p class="lede">{text}</p><span class="more">Open</span></div>
-    </a>'''
-    return head('YASSIN · Paintings from Cairo', 'Original paintings by YASSIN, Cairo. Every painting holds a true story.') + nav('Home') + '''
+    thumbs = lambda pics: '<div class="th">' + ''.join(f'<img src="{p}" alt="" loading="lazy">' for p in pics) + '</div>'
+    def panel(i, side, kicker, title, text, href=None, pics=None, extra=''):
+        k = f'<div class="k">{kicker}</div>' if kicker else ''
+        t = f'<p class="t">{text}</p>' if text else ''
+        m = f'<a class="more" href="{href}">Open</a>' if href else ''
+        return f'<article class="pn {side}" data-i="{i}">{k}<h2>{title}</h2>{t}{thumbs(pics) if pics else ""}{m}{extra}</article>\n'
+    panels = (
+        '<article class="pn c hero" data-i="0"><div class="k">Original paintings · Cairo</div>'
+        '<h1>Every painting holds a <em>true story.</em></h1>'
+        '<div class="cue">Scroll to step inside<i></i></div></article>\n'
+        + panel(1, 'l', 'YASSIN', 'The Egyptian artist who turned pain into <em>colour.</em>', '',
+                extra='<p class="ar">ياسين هو الفنان المصري اللي حوّل الوجع لألوان، وكل لوحة عنده حكاية حقيقية.</p>')
+        + panel(2, 'r', '01 · Works', 'Every painting on <em>its own wall.</em>', 'Flowers, stone heads, streets and faces. Open any painting and look closer.', 'works.html', [P+'p0118.jpg', P+'p0105.jpg', P+'p0121.jpg'])
+        + panel(3, 'l', '02 · Clothing', 'Paintings you can <em>wear.</em>', 'Jackets, hoodies, tees and denim, painted with the same hand.', 'clothing.html', [C+'6287.jpg', C+'6316.jpg', C+'6577.jpg'])
+        + panel(4, 'r', '03 · Story &amp; Studio', 'I paint what <em>I lived.</em>', 'Where the paintings come from, and the room where they start.', 'story.html', [P+'st3.jpg', P+'st1.jpg', P+'st4.jpg'])
+        + panel(5, 'l', '04 · Press', 'Already <em>on air.</em>', 'Festivals, TV, radio and the papers.', 'press.html', ['../press/girona.jpg', '../press/youm7.jpg', '../press/mcd.jpg'])
+        + '<article class="pn c end" data-i="6"><div class="k">Contact</div><h2>Ask about a painting, or <em>a commission.</em></h2>'
+          '<div class="btns"><a class="btn light" href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Instagram · @yassindraws</a>'
+          '<a class="btn ghost" href="contact.html">All the ways to reach me</a></div></article>\n'
+    )
+    names = ['Start', 'YASSIN', 'Works', 'Clothing', 'Story', 'Press', 'Contact']
+    ticks = ''.join(f'<button data-i="{i}" aria-label="{n}"><span>{n}</span></button>' for i, n in enumerate(names))
+    return head('YASSIN · Paintings from Cairo', 'Original paintings by YASSIN, Cairo. Every painting holds a true story.') + nav('Home') + f'''
 <section class="film" id="top">
   <div class="stage" id="stage">
-    <canvas id="cv" aria-label="Scroll to walk through seven paintings"></canvas>
-    <div class="shade" id="shade"></div>
+    <canvas id="cv" aria-hidden="true"></canvas>
     <div class="load" id="load">Loading the painting</div>
-    <div class="side l" id="sideL">Original paintings</div>
-    <div class="side r" id="sideR">Cairo</div>
-    <div class="intro" id="intro"><div class="cue">Scroll to step inside<i></i></div></div>
-    <div class="label" id="label"><b><span id="lblNum">01</span> / 07</b><span>Seven original paintings</span></div>
-    <div class="line" id="line"><div><h1>Every painting holds a <em>true story.</em></h1><p>YASSIN · Cairo</p></div></div>
+    <div class="panels">
+{panels}    </div>
+    <nav class="ticks" id="ticks" aria-label="Sections">{ticks}</nav>
   </div>
 </section>
-
-<section class="idea">
-  <div class="wrap">
-    <div class="kicker rv">YASSIN</div>
-    <p class="big rv">The Egyptian artist who turned pain into <em>colour.</em></p>
-    <p class="ar rv">ياسين هو الفنان المصري اللي حوّل الوجع لألوان، وكل لوحة عنده حكاية حقيقية.</p>
-  </div>
-</section>
-
-<section class="doors"><div class="wrap">
-''' + door('01', 'works.html', 'Works', 'Every painting on <em>its own wall.</em>', 'Flowers, stone heads, streets and faces. Open any painting and look closer.', [P+'p0118.jpg', P+'p0105.jpg', P+'p0121.jpg']) \
-    + door('02', 'clothing.html', 'Clothing', 'Paintings you can <em>wear.</em>', 'Jackets, hoodies, tees and denim, painted with the same hand.', [C+'6287.jpg', C+'6316.jpg', C+'6577.jpg']) \
-    + door('03', 'story.html', 'Story &amp; Studio', 'I paint what <em>I lived.</em>', 'Where the paintings come from, and the room where they start.', [P+'st3.jpg', P+'st1.jpg', P+'st4.jpg']) \
-    + door('04', 'press.html', 'Press', 'Already <em>on air.</em>', 'Festivals, TV, radio and the papers.', ['../press/girona.jpg', '../press/youm7.jpg', '../press/mcd.jpg']) + '''
-</div></section>
-''' + contact_band() + footer() + SCRIPTS + '''<script src="assets/film.js"></script>
+''' + footer() + SCRIPTS + '''<script src="assets/film.js"></script>
 </body>
 </html>
 '''
