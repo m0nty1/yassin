@@ -364,7 +364,7 @@ def page_press():
     logo = lambda k, o: f'<a href="{_pu[o]}" target="_blank" rel="noopener" title="{alt.get(k, o.split(",")[0])}"><img src="img/press/{k}.png" alt="{alt.get(k, o.split(",")[0])}" loading="lazy"></a>'
     half = len(LOGOS) // 2
     row = lambda L, cls: f'<div class="lg-row {cls}"><div class="lg-track">' + ''.join(logo(*x) for x in L) * 2 + '</div></div>'
-    strip = '<section class="lg" aria-label="As seen in"><div class="kicker">As seen in</div>' + row(LOGOS[:half], 'l') + row(LOGOS[half:], 'r') + '</section>'
+    strip = '<section class="lg" aria-label="As seen in"><div class="kicker">As seen in</div>' + row(LOGOS[:half], 'l') + row(LOGOS[half:], 'r') + '<div class="lg-nav"><button type="button" data-d="-1" aria-label="Scroll logos left">←</button><span>Drag</span><button type="button" data-d="1" aria-label="Scroll logos right">→</button></div></section>'
     groups = [('film', 'Film &amp; festivals'), ('show', 'Exhibitions'), ('press', 'Press'), ('tv', 'TV, radio &amp; video')]
     key = lambda r: r[0] or '0000'
     def rows(g):
