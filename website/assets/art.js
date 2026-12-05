@@ -89,7 +89,7 @@ function cartBadge() {
   }
 
   // the brush: soft strokes of paint follow the mouse on every page (the home page has its own)
-  if (fine && !isHome) {
+  if (fine && !isHome && !document.getElementById('studio')) {
     const bc = document.createElement('canvas'); bc.className = 'brush-all'; document.body.appendChild(bc);
     const bx = bc.getContext('2d');
     const size = () => { const d = Math.min(devicePixelRatio || 1, 2); bc.width = innerWidth * d; bc.height = innerHeight * d; bx.setTransform(d, 0, 0, d, 0, 0); };
@@ -160,7 +160,7 @@ function cartBadge() {
 /* product pages: a painting or a piece opens on its own page, with its own link and its own request form */
 function products(items) {
   const pv = document.getElementById('pv'), img = document.getElementById('pvImg'), thumbs = document.getElementById('pvThumbs');
-  const form = pv.querySelector('form'), grid = document.getElementById('grid');
+  const form = pv.querySelector('form'), grid = document.getElementById('grid');  // grid is optional (the studio has none)
   let open = -1, qty = 1, size = 'M';
   const buy = document.getElementById('buy');
   if (buy) {
@@ -192,11 +192,12 @@ function products(items) {
     pv.classList.remove('open'); document.documentElement.classList.remove('pv-open'); lenis && lenis.start();
     if (back) history.pushState({}, '', location.pathname);
   }
-  grid.addEventListener('click', e => { const c = e.target.closest('.card'); if (c) show(+c.dataset.i, true); });
+  if (grid) grid.addEventListener('click', e => { const c = e.target.closest('.card'); if (c) show(+c.dataset.i, true); });
   pv.querySelector('.close').onclick = () => hide(true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(true); });
   const fromHash = () => { const k = items.findIndex(x => '#' + x.id === location.hash); k >= 0 ? show(k, false) : hide(false); };
   addEventListener('popstate', fromHash); fromHash();
+  return id => { const k = items.findIndex(x => x.id === id); if (k >= 0) show(k, true); };
 }
 
 /* cart and checkout */
