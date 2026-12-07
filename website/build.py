@@ -8,7 +8,8 @@ _rn = lambda d: re.sub(r'-?\d+\.\d+', lambda m: str(round(float(m.group()))), d)
 for _m in MARKS.values(): _m['paths'] = [_rn(p) for p in _m['paths']]
 MARK = MARKS['IMG_1002']  # the Pharaonic profile = the logo
 MW, MH, MD = MARK['w'], MARK['h'], ' '.join(MARK['paths'])
-SYMBOL = f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mk" viewBox="0 0 {MW} {MH}"><path d="{MD}" fill-rule="evenodd"/></symbol></svg>\n'
+SYMBOL = (f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mk" viewBox="0 0 {MW} {MH}"><path d="{MD}" fill-rule="evenodd"/></symbol>'
+          + '<defs>' + ''.join(f'<path id="mf-{k}" d="{" ".join(m["paths"])}" fill-rule="evenodd"/>' for k, m in MARKS.items()) + '</defs></svg>\n')
 def mark(cls='mk'):
     return f'<svg class="{cls}" viewBox="0 0 {MW} {MH}" aria-hidden="true"><use href="#mk"/></svg>'
 UID = [0]
@@ -18,7 +19,7 @@ def drawn_mark(key='IMG_1002', cls='ld'):
     strokes = ''.join(f'<path d="{d}" pathLength="1" style="--d:{i*min(.09, 1.6/n):.3f}s;--s:{i/n*.55:.3f}"/>' for i, d in enumerate(ps))
     return (f'<svg class="mk draw {cls}" viewBox="0 0 {w} {h}" aria-hidden="true"><defs><mask id="{mid}" maskUnits="userSpaceOnUse" x="-30" y="-30" width="{w+60}" height="{h+60}">'
             f'<g fill="none" stroke="#fff" stroke-width="64" stroke-linecap="round" stroke-linejoin="round">{strokes}</g></mask></defs>'
-            f'<path d="{' '.join(ps)}" fill-rule="evenodd" mask="url(#{mid})"/></svg>')
+            f'<use href="#mf-{key}" mask="url(#{mid})"/></svg>')
 def stamp():
     sc = 200 / MH
     return (f'<svg class="stamp" viewBox="0 0 400 400" aria-hidden="true"><defs><path id="ringP" d="M200,200 m-150,0 a150,150 0 1,1 300,0 a150,150 0 1,1 -300,0"/></defs>'
@@ -64,6 +65,34 @@ def footer():
     marks = drawn_mark("IMG_1004", "sd") + drawn_mark("IMG_1002", "sd main") + drawn_mark("IMG_1003", "sd")
     return f'''<footer><div class="ft-marks" aria-hidden="true">{marks}</div><div class="ft-word">YASSINDRAWS</div><div class="wrap"><nav>{links}</nav><span>© YASSIN · Cairo</span></div></footer>
 '''
+
+
+# ---------- images: light WebP copies in a few widths (made once, kept in img/r/) ----------
+from PIL import Image as _Im
+RW = (480, 720, 1080, 1800)
+GRID3 = '(max-width:700px) 92vw, (max-width:1100px) 46vw, 30vw'
+GRID4 = '(max-width:700px) 46vw, (max-width:1100px) 31vw, 23vw'
+_VC = {}
+def variants(src):
+    """[(url, width)] for a source image, smallest first; the last one is the sharpest."""
+    if src in _VC: return _VC[src]
+    p = (HERE / src).resolve(); W, Hh = _Im.open(p).size; out = []
+    for w in sorted({min(w, W) for w in RW}):
+        dst = HERE / 'img' / 'r' / f'{p.stem}-{w}.webp'
+        if not dst.exists():
+            dst.parent.mkdir(exist_ok=True)
+            im = _Im.open(p).convert('RGB')
+            if w < W: im = im.resize((w, round(Hh * w / W)), _Im.LANCZOS)
+            im.save(dst, 'WEBP', quality=82 if w >= 1800 or w == W else 80, method=6)
+        out.append((f'img/r/{dst.name}', w))
+    _VC[src] = (out, (W, Hh)); return _VC[src]
+def big(src):
+    return variants(src)[0][-1][0]
+def pic(src, sizes, alt='', lazy=True):
+    v, (W, Hh) = variants(src)
+    mid = next((u for u, w in v if w >= 720), v[-1][0])
+    load = 'loading="lazy" decoding="async"' if lazy else 'fetchpriority="high" decoding="async"'
+    return f'<img src="{mid}" srcset="{", ".join(f"{u} {w}w" for u, w in v)}" sizes="{sizes}" alt="{alt}" {load}>'
 
 # ---------- data ----------
 P = '../identity/img/'
@@ -138,7 +167,7 @@ LOGOS = [('reuters', 'Reuters'), ('ft', 'Financial Times'), ('ap', 'Associated P
 # ---------- pages ----------
 def page_index():
     thumbs = lambda pics: '<div class="th">' + ''.join(f'<img src="{H(p)}" alt="" loading="lazy" decoding="async">' for p in pics) + '</div>'
-    H = lambda p: ('img/home/' + p.rsplit('/', 1)[1][:-4] + '.webp') if ('identity/img/' in p or 'img/clothes/' in p) else p
+    H = lambda p: ('img/home/' + p.rsplit('/', 1)[1][:-4] + '.webp') if ('identity/img/' in p or 'img/clothes/' in p) else variants(p)[0][0][0]
     def panel(i, side, kicker, title, text, href=None, pics=None, extra=''):
         k = drawn_mark(ICONS[i], 'sc') + (f'<div class="k">{kicker}</div>' if kicker else '')
         t = f'<p class="t">{text}</p>' if text else ''
@@ -258,9 +287,9 @@ def slug(t):
     return re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
 
 def page_works():
-    items = [{'id': 'w-' + slug(t), 'src': s, 'title': t, 'cat': WCAT[c],
+    items = [{'id': 'w-' + slug(t), 'src': big(s), 'title': t, 'cat': WCAT[c],
               'rows': [['Artist', 'YASSIN'], ['Medium', 'Original painting'], ['Edition', 'One of one']]} for s, t, c in WORKS]
-    cards = ''.join(f'<figure class="card paint" data-c="{c}" data-i="{i}"><div class="pic"><img src="{s}" alt="{t}" loading="lazy"></div><figcaption><b>{t}</b><span>{WCAT[c]}</span></figcaption></figure>' for i, (s, t, c) in enumerate(WORKS))
+    cards = ''.join(f'<figure class="card paint" data-c="{c}" data-i="{i}"><div class="pic">{pic(s, GRID3, t)}</div><figcaption><b>{t}</b><span>{WCAT[c]}</span></figcaption></figure>' for i, (s, t, c) in enumerate(WORKS))
     return head('Works · YASSIN', 'Original paintings by YASSIN.') + nav('Works') + phead(
         'Works', 'Every painting on <em>its own wall.</em>', 'Open a painting. If it speaks to you, ask for it.', 'IMG_1003', '<a class="more st-link" href="studio.html">Or walk through the studio and see them on the wall</a>' + filters(WCAT)) + f'''
 <main class="wrap"><div class="grid" id="grid">{cards}</div></main>
@@ -273,7 +302,7 @@ products({json.dumps(items)});
 
 def page_studio():
     S = json.load(open(HERE / 'studio' / 'scene.json'))
-    items = [{'id': w['id'], 'src': w['src'], 'title': w['title'], 'cat': w['cat'],
+    items = [{'id': w['id'], 'src': big(w['src']), 'title': w['title'], 'cat': w['cat'],
               'rows': [['Artist', 'YASSIN'], ['Medium', 'Original painting'], ['Edition', 'One of one']]} for w in S['works']]
     stick = '<div class="st-stick" id="stStick" aria-hidden="true"><i></i></div>'
     return head('The studio · YASSIN', 'Walk through YASSIN\'s studio in Cairo and see the paintings on its walls.',
@@ -320,12 +349,12 @@ window.studioPv = products({json.dumps(items)});
 def page_clothing():
     items, cards = [], []
     for i, (f, b, t, c) in enumerate(CLOTHES):
-        items.append({'id': 'c-' + slug(t), 'src': C+f+'.jpg', 'back': (C+b+'.jpg') if b else None, 'title': t, 'cat': CCAT[c], 'price': PRICES[t],
+        items.append({'id': 'c-' + slug(t), 'src': big(C+f+'.jpg'), 'back': big(C+b+'.jpg') if b else None, 'title': t, 'cat': CCAT[c], 'price': PRICES[t],
                       'rows': [['Price', f'{PRICES[t]:,} EGP'], ['Line', 'YASSIN clothing'], ['Made', 'Painted by hand']]})
-        back = f'<div class="face back"><img src="{C}{b}.jpg" alt="" loading="lazy"></div>' if b else ''
-        cards.append(f'<figure class="card wcard{" flips" if b else ""}" data-c="{c}" data-i="{i}"><div class="pic3d"><div class="face front"><img src="{C}{f}.jpg" alt="{t}" loading="lazy"></div>{back}</div><figcaption><b>{t}</b><span>{PRICES[t]:,} EGP</span></figcaption></figure>')
+        back = f'<div class="face back">{pic(C+b+'.jpg', GRID4)}</div>' if b else ''
+        cards.append(f'<figure class="card wcard{" flips" if b else ""}" data-c="{c}" data-i="{i}"><div class="pic3d"><div class="face front">{pic(C+f+'.jpg', GRID4, t)}</div>{back}</div><figcaption><b>{t}</b><span>{PRICES[t]:,} EGP</span></figcaption></figure>')
     ring_pics = [CLOTHES[k] for k in (0, 1, 4, 8, 16, 2, 9, 18, 5, 25, 10, 28)]
-    ring = ''.join(f'<div class="r3" style="--k:{k}"><img src="{C}{p[0]}.jpg" alt="" loading="lazy"></div>' for k, p in enumerate(ring_pics))
+    ring = ''.join(f'<div class="r3" style="--k:{k}">{pic(C+p[0]+'.jpg', '260px')}</div>' for k, p in enumerate(ring_pics))
     return head('Clothing · YASSIN', 'Paintings you can wear. Clothing by YASSIN.') + nav('Clothing') + f'''
 <section class="ring-hero">
   <div class="ring-stage" id="ringStage"><div class="ring3d" id="ring3d" style="--n:{len(ring_pics)}">{ring}</div></div>
@@ -347,7 +376,7 @@ products({json.dumps(items)});
 def page_story():
     return head('Story · YASSIN', 'The story behind the paintings, and the studio where they start.') + nav('Story') + f'''
 <section class="sx-hero">
-  <figure class="paint"><img src="{P}st5.jpg" alt="YASSIN facing a blank canvas in the studio"></figure>
+  <figure class="paint">{pic(P+'st5.jpg', '(max-width:900px) 100vw, 50vw', 'YASSIN facing a blank canvas in the studio', lazy=False)}</figure>
   <div class="sx-copy">
     {drawn_mark('IMG_1002', 'sd big')}
     <div class="kicker rv">Story</div>
@@ -357,7 +386,7 @@ def page_story():
 </section>
 <section class="sx-film">
   <div class="wrap sx-grid">
-    <figure class="paint tall"><img src="{P}st2.jpg" alt="YASSIN with sunflowers" loading="lazy"></figure>
+    <figure class="paint tall">{pic(P+'st2.jpg', '(max-width:900px) 100vw, 50vw', 'YASSIN with sunflowers')}</figure>
     <div>
       <div class="kicker rv">The film</div>
       <h2 class="split">My story, <em>on screen.</em></h2>
@@ -375,8 +404,8 @@ def page_story():
     <div class="kicker rv">Studio</div>
     <h2 class="split">Where every painting <em>starts.</em></h2>
     <div class="sx-strip">
-      <figure class="paint big"><img src="{P}st6.jpg" alt="YASSIN holding a brush toward the camera" loading="lazy"></figure>
-      <figure class="paint sk"><img src="{P}sketch.jpg" alt="My own sketch of the mark" loading="lazy"><figcaption>The mark, from my sketchbook.</figcaption></figure>
+      <figure class="paint big">{pic(P+'st6.jpg', '(max-width:900px) 100vw, 60vw', 'YASSIN holding a brush toward the camera')}</figure>
+      <figure class="paint sk">{pic(P+'sketch.jpg', '(max-width:900px) 100vw, 40vw', 'My own sketch of the mark')}<figcaption>The mark, from my sketchbook.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -392,7 +421,7 @@ def page_press():
     tiles = []
     for k, kick in films:
         p = fx[k]
-        tiles.append(f'<a class="tile rv" href="{p[4]}" target="_blank" rel="noopener"><img src="../press/{k}.jpg" alt="{p[2]}" loading="lazy" decoding="async"><span class="tl"><small>{kick}</small><b>{p[2]}</b><em>{p[3]}</em></span></a>')
+        tiles.append(f'<a class="tile rv" href="{p[4]}" target="_blank" rel="noopener">{pic('../press/' + k + '.jpg', GRID3, p[2])}<span class="tl"><small>{kick}</small><b>{p[2]}</b><em>{p[3]}</em></span></a>')
     for r in sorted(vids, key=lambda r: r[0] or '0000', reverse=True):
         v = yid(r[4]); kick = (r[0][:4] + ' · ' if r[0] else '') + ('Radio' if r[1] == 'radio' else 'On screen')
         tiles.append(f'<a class="tile vid rv" href="{r[4]}" data-yt="{v}" target="_blank" rel="noopener"><img src="img/press/v/{v}.webp" alt="{r[2]}" loading="lazy" decoding="async"><i class="play" aria-hidden="true"></i><span class="tl"><small>{kick}</small><b>{r[2]}</b><em>{r[3]}</em></span></a>')
@@ -405,7 +434,7 @@ def page_press():
     order += f_t
     cards = ''.join(order)
     img_of = {r[4]: f'img/press/v/{yid(r[4])}.webp' for r in vids}
-    img_of.update({fx[k][4]: f'../press/{k}.jpg' for k, _ in films})
+    img_of.update({fx[k][4]: variants(f'../press/{k}.jpg')[0][0][0] for k, _ in films})
     alt = {'arabnews': 'Arab News'}
     logo = lambda k, o: f'<a href="{_pu[o]}" target="_blank" rel="noopener" title="{alt.get(k, o.split(",")[0])}"><img src="img/press/{k}.png" alt="{alt.get(k, o.split(",")[0])}" loading="lazy"></a>'
     half = len(LOGOS) // 2
