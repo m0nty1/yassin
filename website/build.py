@@ -601,33 +601,99 @@ PROJECTS = [
               ('walls-3', 'Drawing a woman on a wall above the Nile, at an art festival.'), ('walls-4', 'A room in Cairo: Mona Lisa on the wall.'),
               ('walls-5', 'The same room at night.'), ('walls-6', "The carpenter's wall in Dahab.")]),
 ]
+GALLERY = {
+  'thutmose': ('', []),
+  'hatshepsut': ('One more look', [('g-hatshepsut-2705', 'The finished painting, and me beside it.')]),
+  'ancient-egypt': ('More from the series', [
+      ('g-egypt-nefertiti', 'Nefertiti. 100 × 100 cm, oil, acrylic and ink on canvas.'),
+      ('g-egypt-sphinxsketch', 'The Sphinx, drawn in front of the Sphinx, 2023.'),
+      ('g-egypt-horus', 'Horus, by the studio door, 2023.'),
+      ('g-egypt-night', 'The pyramids at night.'),
+      ('g-egypt-king', 'A standing king, on a big board on the roof.'),
+      ('g-egypt-akhenaten', 'Akhenaten, finished.'),
+      ('g-egypt-pyrsketch', 'A pyramid, sketched on site at Giza.'),
+      ('g-egypt-sphinx', 'The Sphinx, in paint.'),
+      ('g-egypt-2748', 'Standing with Horus.'),
+      ('g-egypt-statue', 'A queen against a desert sky.'),
+      ('g-egypt-pyramiddog', 'A pyramid and a dog, 2024.'),
+      ('g-egypt-ramses', 'A pharaoh on the easel, still in progress.')]),
+  'painting-live': ('More from the road', [
+      ('g-live-2542', 'At the easel, by the water.'),
+      ('g-live-field', 'Yellow flowers in a green field, painted at sunset.'),
+      ('g-live-nile', 'A man rowing on the Nile, drawn from the boat.'),
+      ('g-live-swing', 'A swing on the beach. Pen and coloured pencil.'),
+      ('g-live-camp', 'A camp by the sea, under the mountains, 2023.'),
+      ('g-live-mango', 'Mangoes under the trees, 2022.'),
+      ('g-live-palace', 'A crowd at the door of an old palace.')]),
+  'museum-sketch': ('More museum sketches', [
+      ('g-museum-gem', 'Two statues in the great hall.'),
+      ('g-museum-head', 'A stone head, drawn in front of it, 2024.'),
+      ('g-museum-serapis', 'A bearded head in marble.'),
+      ('g-museum-6242', 'A marble bust, drawn beside it.'),
+      ('g-museum-torso', 'A seated statue without its head, 2022.'),
+      ('g-museum-figure', 'A painting on the museum wall, redrawn in pen.'),
+      ('g-museum-2745', 'Another page from the museum.')]),
+  'walls': ('More walls', [
+      ('g-walls-hut', 'A beach hut by the sea.'),
+      ('g-walls-7860', 'A boy in a red cloak.'),
+      ('g-walls-7859', 'The same wall, from further back.'),
+      ('g-walls-7692', 'A girl with a pearl earring, on a street wall.'),
+      ('g-walls-7880', 'An eye, on a wall under a tree.'),
+      ('g-walls-2588', 'A room of pharaohs and statues.'),
+      ('g-walls-2429', 'A face in red.'),
+      ('g-walls-7740', 'Fish and coral on a garden wall.'),
+      ('g-walls-2563', 'A kitchen wall.'),
+      ('g-walls-7709', 'Two hooded figures on an old wall.')]),
+}
 def reel_box(rid, label='Watch the video'):
     return f'<button class="pj-reel" data-reel="{rid}"><span class="pj-play"></span><span>{label}</span></button>'
 def page_project(p):
     i = PROJECTS.index(p); nxt = PROJECTS[(i + 1) % len(PROJECTS)]
     first = p['cover']; cap = dict(p['steps'])[first]
+    gtitle, gal = GALLERY.get(p['slug'], ('', []))
     facts = ''.join(f'<li>{f}</li>' for f in p['facts'])
-    ar = f'<p class="ar pj-ar rv" lang="ar">{p["ar"]}</p>' if p['ar'] else ''
-    steps = ''.join(f'<figure class="pj-step"><span class="pj-n">{n:02d}</span>{pic(f"img/bts/{s}.jpg", "(max-width:700px) 80vw, 34vw", c)}<figcaption>{c}</figcaption></figure>'
+    ar = f'<p class="ar px-ar" lang="ar">{p["ar"]}</p>' if p['ar'] else ''
+    words = ''.join(f'<span class="w">{w} </span>' for w in p['en'].split())
+    total = len(p['steps']) + len(gal)
+    steps = ''.join(f'<figure class="px-step" data-i="{n-1}"><div class="px-ph">{pic(f"img/bts/{s}.jpg", "(max-width:900px) 86vw, 46vw", c)}</div>'
+                    f'<figcaption><span class="px-n">{n:02d}</span>{c}</figcaption></figure>'
                     for n, (s, c) in enumerate(p['steps'], 1))
+    lbi = [(f"img/bts/{s}.jpg", c) for s, c in p['steps']] + [(f"img/bts/{s}.jpg", c) for s, c in gal]
+    cols = [[], [], []]
+    for k, (s, c) in enumerate(gal):
+        cols[k % 3].append(f'<figure class="px-g" data-i="{len(p["steps"]) + k}"><div class="px-gi">{pic(f"img/bts/{s}.jpg", "(max-width:700px) 46vw, 31vw", c)}</div><figcaption>{c}</figcaption></figure>')
+    galsec = ''
+    if gal:
+        galsec = (f'<section class="px-gal"><div class="wrap"><div class="px-gh"><div class="kicker rv">{len(gal)} more photos</div>'
+                  f'<h2 class="px-h2 split">{gtitle}</h2></div>'
+                  f'<div class="px-cols">' + ''.join(f'<div class="px-col" data-c="{k}">{"".join(c)}</div>' for k, c in enumerate(cols)) + '</div></div></section>\n')
     vids = ''
     if p.get('reel'):
         extra = ''.join(reel_box(r, f'Watch: {t}') for t, r in p.get('more', []))
-        vids = (f'<section class="pj-vid"><div class="wrap"><div class="kicker rv">The video</div>'
+        vids = (f'<section class="pj-vid px-vid"><div class="wrap"><div class="kicker rv">The video</div><h2 class="px-h2 split">See it <em>move.</em></h2>'
                 f'<div class="pj-reels">{reel_box(p["reel"])}{extra}</div><div class="pj-frame" id="pjFrame" hidden></div></div></section>')
     icon = ['IMG_1004', 'IMG_1003', 'IMG_1002'][i % 3]
-    hero = pic(f"img/bts/{first}.jpg", "(max-width:900px) 100vw, 50vw", cap, lazy=False)
-    body = (f'<section class="pj-hero"><figure class="paint">{hero}</figure><div class="pj-copy">'
-            f'{drawn_mark(icon, "sd big")}<div class="kicker rv">{p["kicker"]}</div>'
-            f'<h1 class="page split">{p["title"]}</h1><ul class="pj-facts rv">{facts}</ul>{ar}'
-            f'<p class="lede rv">{p["en"]}</p></div></section>\n'
-            f'<section class="pj-steps-wrap"><div class="wrap"><div class="kicker rv">From the first line to the last</div>'
-            f'<div class="pj-steps" id="pjSteps">{steps}</div><p class="pj-hint">Drag or scroll sideways</p></div></section>\n'
-            f'{vids}\n'
-            f'<section class="pj-next"><div class="wrap"><a href="{nxt["slug"]}.html" class="pj-nx"><span class="kicker">Next</span><b>{nxt["name"]}</b></a>'
-            f'<a href="index.html#behind" class="btn">All six</a></div></section>\n')
+    hero = pic(f"img/bts/{first}.jpg", "100vw", cap, lazy=False)
+    nimg = pic(f"img/bts/{nxt['cover']}.jpg", "100vw", nxt['name'])
+    lbjson = json.dumps([{'src': big(s), 'cap': c} for s, c in lbi], ensure_ascii=False)
+    body = (f'<section class="px-hero"><div class="px-stage"><figure class="px-cover">{hero}</figure><div class="px-shade"></div>'
+            f'<div class="px-title"><div class="kicker">{p["kicker"]}</div><h1>{p["title"]}</h1></div>'
+            f'<div class="px-meta"><span>{total} photos</span><span class="px-cue">Scroll</span></div></div></section>\n'
+            f'<section class="px-intro"><div class="wrap px-iw"><div class="px-side">{drawn_mark(icon, "sd big")}<ul class="pj-facts rv">{facts}</ul></div>'
+            f'<div class="px-text">{ar}<p class="px-lede" id="pxLede">{words}</p></div></div></section>\n'
+            f'<section class="px-track" id="pxTrack"><div class="px-pin"><div class="px-th"><div class="kicker">From the first line to the last</div>'
+            f'<div class="px-count"><b id="pxNow">01</b> / {len(p["steps"]):02d}</div></div>'
+            f'<div class="px-rail" id="pxRail">{steps}<div class="px-end"><span class="kicker">That was</span><b>{p["name"]}</b></div></div>'
+            f'<div class="px-bar"><i id="pxBar"></i></div></div></section>\n'
+            f'{galsec}{vids}\n'
+            f'<a class="px-next" href="{nxt["slug"]}.html"><figure>{nimg}</figure><div class="px-nt"><span class="kicker">Next project</span><b>{nxt["name"]}</b><span class="px-go">Open</span></div></a>\n'
+            f'<div class="px-all"><a href="index.html#behind" class="btn">All six projects</a></div>\n'
+            f'<div class="px-lb" id="pxLb" hidden><button class="px-x" aria-label="Close">Close</button><button class="px-pv" aria-label="Previous">←</button>'
+            f'<figure><img id="pxLbImg" alt=""><figcaption><span id="pxLbN"></span><span id="pxLbC"></span></figcaption></figure>'
+            f'<button class="px-nx2" aria-label="Next">→</button></div>\n'
+            f'<script>window.PX={lbjson};</script>\n')
     return (head(f'{p["name"]} · Behind the painting · YASSIN', f'How {p["name"]} came together, from the first lines to the last.')
-            + nav('') + body + contact_band() + footer() + SCRIPTS + '<script src="assets/project.js"></script>\n</body>\n</html>\n')
+            + nav('') + '<main class="px">' + body + '</main>' + contact_band() + footer() + SCRIPTS + '<script src="assets/project.js"></script>\n</body>\n</html>\n')
 def behind_band():
     cards = ''.join(f'<a class="bh-card rv" href="{p["slug"]}.html"><figure>{pic("img/bts/" + p["cover"] + ".jpg", GRID3, p["name"])}</figure>'
                     f'<span class="kicker">{p["kicker"].split(" · ")[1]}</span><b>{p["name"]}</b></a>' for p in PROJECTS)
