@@ -8,7 +8,7 @@
   const len = mobile ? '+=160%' : '+=220%';
 
   // the quote lights up word by word
-  document.querySelectorAll('.s-q').forEach(q => {
+  document.querySelectorAll('.s-q:not(.ph-q)').forEach(q => {
     q.innerHTML = q.textContent.split(/(\s+)/).map(w => /^\s+$/.test(w) ? w : `<span class="sw">${w}</span>`).join('');
   });
   const words = (sec, p) => {
@@ -66,15 +66,13 @@
     words(sec, seg(p, .1, .7));
   });
 
-  // 03: a shirt he painted, first in two flat colours; the colour comes back stroke by stroke, then more shirts arrive
-  const tstrokes = [...document.querySelectorAll('.ch3 mask path')];
-  pin('.ch3', (p, st, sec) => {
-    const k = seg(p, .25, .7);
-    st.style.setProperty('--p', k.toFixed(3));
-    tstrokes.forEach((s, i) => { const n = tstrokes.length, a = seg(k, i / n * .75, i / n * .75 + .32); s.style.strokeDashoffset = (1 - ease(a)).toFixed(3); });
-    words(sec, seg(p, 0, .3));
-    st.style.setProperty('--m', ease(seg(p, .74, .9)).toFixed(3));
-    st.style.setProperty('--a', seg(p, .86, .97).toFixed(3));
+  // 03: each phrase lights up with its own picture, and the pictures pile up like prints
+  const phs = [...document.querySelectorAll('.ch3 .ph')], surf = [...document.querySelectorAll('.surf figure')];
+  pin('.ch3', (p, st) => {
+    const n = surf.length, cur = reduce ? n : Math.floor(seg(p, .04, .82) * (n + 1));
+    phs.forEach((s, i) => { s.classList.toggle('on', i < cur || reduce); s.classList.toggle('now', i === cur - 1 && i < n); });
+    surf.forEach((f, i) => { f.classList.toggle('on', i < cur); f.classList.toggle('top', i === Math.min(cur, n) - 1); });
+    st.style.setProperty('--a', seg(p, .84, .96).toFixed(3));
   });
 
   // 04: paintings come out of the dark toward you, and the dark lifts

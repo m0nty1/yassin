@@ -376,11 +376,18 @@ products({json.dumps(items)});
 STORY = [  # (number, title, English, Arabic as he wrote or said it). Sources: his Facebook posts, the press list, the brief, the documentary.
     ('01', 'The field', 'It starts in his father’s field. A cow and her calf, the water pump, a winter night by the fire. He keeps going back to paint it.', 'في ٢٠٢١ رسمت اللوحة دي لبقرة وبنتها في الغيط بتاع والدي كنت جبتها لما بعت لوحات وجالي مبلغ كويس اول مرة من الفن'),
     ('02', 'Tools in the bag', 'I can’t go anywhere without my tools anymore.', 'اخدت معايا ادواتي لاني مبقتش اعرف اروح اي مكان من غيرهم'),
-    ('03', 'Anything is a canvas', 'Canvas, a café wall, a clay jar, a ceiling, the jacket on his back. If it stands still, he paints on it.', 'اول تجربة في حياتي ارسم سقف ورسمته كله بالعصا'),
+    ('03', 'Anything is a canvas', '', 'الرسمة دي عملتها علي حيطة محل نجار · ورسمت اسكتش على زير · اول تجربة في حياتي ارسم سقف ورسمته كله بالعصا · رسمت الجاكيت بتاعي المفضل'),
     ('04', 'Seen', 'Then people started to look.', 'اللوحة انتشرت اكتر من لوحات صفحة متحف اللوفر نفسه في يوم واحد ٣ مليون مشاهدة ، الفن المصري يكسب !'),
     ('05', 'Kept', 'I thought I was drawing for myself. My mother was keeping every single one, in files.', 'كنت فاكر إني برسمها لنفسي، لقيتها عاملالي فايل فايل لكل الحاجات اللي برسمها ومحافظة عليها.'),
     ('06', 'Given back', 'A sketch for a stranger on a bus. A painting for the people sleeping in the cold.', 'قاعد في الباص المشوار طويل رسمت اسكتش لشاب كان نايم 💤 ولما قام اهديتهاله وانبسط اوي ❤️'),
     ('07', 'What got me through', 'Art is what got me through.', 'الفن هو اللي خلّاني أسلك.'),
+]
+SURF = [  # chapter 3: each phrase arrives with its own picture (image, phrase, caption)
+    (P + 'p0121.jpg', 'A canvas.', 'On canvas'),
+    ('img/story/fb10.jpg', 'A carpenter’s wall.', 'A carpenter’s wall, Dahab, 2023'),
+    ('img/story/fb06.jpg', 'A clay water jar.', 'Four paintings and a clay jar, the Greek Club, Cairo, 2022'),
+    ('img/story/fb46.jpg', 'A ceiling.', 'His first ceiling, painted with a stick, 2026'),
+    (C + '6287.jpg', 'The jacket on his back.', 'Night Swirl Jacket'),
 ]
 ROAD = [  # stops on the road: (place, year, image, his words in English)
     ('Sharm El Sheikh', '2021', 'img/story/fb05.jpg', 'Sunset, with artists from across the Arab world.'),
@@ -408,7 +415,6 @@ def page_story():
         t, en, ar = S[n]
         return (f'<div class="s-copy {cls}"><div class="s-num"><b>{n}</b><span>{t}</span></div>'
                 f'<p class="s-q">{en}</p><p class="ar s-ar">{ar}</p></div>')
-    tstrokes = ''.join(f'<path d="{d}" pathLength="1"/>' for d in ('M60 180 C300 120 600 260 860 160', 'M20 420 C260 520 620 360 900 470', 'M40 700 C300 620 560 800 880 700', 'M30 960 C300 1060 600 900 880 1020', 'M120 1150 C380 1080 620 1180 860 1120', 'M450 40 C380 400 560 800 420 1180'))
     ROADD = 'M-60 560 C200 640 260 360 470 400 S760 640 900 460 S1080 600 1280 520'
     stops = ''.join(f'<figure class="stop{' dn' if i % 2 else ''}" style="--k:{.14 + i * .15:.3f}">{pic(src, "14vw", place)}<figcaption><b>{place}</b><small>{yr}</small><span>{line}</span></figcaption></figure>' for i, (place, yr, src, line) in enumerate(ROAD))
     seen = ''.join(f'<li style="--i:{i}"><b>{y}</b><span>{t}</span></li>' for i, (y, t) in enumerate(SEEN))
@@ -449,16 +455,11 @@ def page_story():
 </div></section>
 
 <section class="ch ch3" id="ch03"><div class="stage">
-  <div class="two"><i></i><i></i></div>
-  <svg class="tee" viewBox="0 0 896 1195" aria-label="A shirt Yassin painted, filling with colour">
-    <defs><filter id="duo"><feColorMatrix type="matrix" values=".25 .55 .2 0 .1  .3 .6 .22 0 .14  .38 .62 .3 0 .24  0 0 0 1 0"/></filter>
-      <mask id="teeM" maskUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="230" stroke-linecap="round">{tstrokes}</g></mask></defs>
-    <image href="{big(C+'6584.jpg')}" width="896" height="1195" filter="url(#duo)"/>
-    <image href="{big(C+'6584.jpg')}" width="896" height="1195" mask="url(#teeM)"/>
-  </svg>
-  <div class="more-tees">{''.join(f'<figure>{pic(C+k+".jpg", "20vw")}</figure>' for k in ('6577', '6303', '6576'))}<a class="more" href="clothing.html">He still paints on clothes</a></div>
-  {head_('03')}
-  <p class="s-aside">My first time ever painting a ceiling. I did all of it with a stick.</p>
+  <div class="s-copy"><div class="s-num"><b>03</b><span>{S['03'][0]}</span></div>
+    <p class="s-q ph-q">{''.join(f'<span class="ph">{t}</span> ' for _, t, _ in SURF)}<span class="ph last">If it stands still, he paints on it.</span></p>
+    <p class="ar s-ar">{S['03'][2]}</p></div>
+  <div class="surf">{''.join(f'<figure style="--r:{r}deg">{pic(src, "40vw", cap)}<figcaption>{cap}</figcaption></figure>' for (src, _, cap), r in zip(SURF, (-3, 2.5, -1.5, 3, -2)))}</div>
+  <a class="more surf-more" href="clothing.html">He still paints on clothes</a>
 </div></section>
 
 <section class="ch ch4" id="ch04"><div class="stage">
