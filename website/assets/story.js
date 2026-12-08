@@ -37,10 +37,14 @@
     st.style.setProperty('--wr', (14 * (1 - o)).toFixed(1) + 'px');
     st.style.setProperty('--ws', (1.25 - .25 * o).toFixed(3));
     st.style.setProperty('--co', seg(p, .4, .55).toFixed(3));
-    words(sec, seg(p, .45, .95));
+    words(sec, seg(p, .45, .8));
+    st.style.setProperty('--n', ease(seg(p, .62, .8)).toFixed(3));
+    st.style.setProperty('--n2', ease(seg(p, .76, .92)).toFixed(3));
   });
 
   // 02: the road draws itself and the paper boat travels along it
+  const stops = [...document.querySelectorAll('.ch2 .stop')];
+  if (mobile) document.querySelector('.ch2 .road').setAttribute('preserveAspectRatio', 'none');
   const road = document.querySelector('.ch2 .r1'), boat = document.querySelector('.ch2 .boat'), svg = document.querySelector('.ch2 .road');
   pin('.ch2', (p, st, sec) => {
     const k = seg(p, .05, .95);
@@ -51,18 +55,26 @@
       const x = m.a * pt.x + m.c * pt.y + m.e - r.left, y = m.b * pt.x + m.d * pt.y + m.f - r.top;
       boat.style.setProperty('--bx', x + 'px'); boat.style.setProperty('--by', y + 'px');
       boat.style.setProperty('--br', (Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 57.3 * .5).toFixed(1) + 'deg');
+      // each place is pinned on the road and wakes when the boat reaches it
+      stops.forEach((s, i) => {
+        const kk = +s.style.getPropertyValue('--k'), q = road.getPointAtLength(L * kk);
+        const sx = m.a * q.x + m.c * q.y + m.e - r.left, sy = m.b * q.x + m.d * q.y + m.f - r.top;
+        s.style.left = sx + 'px'; s.style.top = sy + 'px';
+        s.classList.toggle('on', reduce || k > kk - .04);
+      });
     }
     words(sec, seg(p, .1, .7));
   });
 
-  // 03: two flat colours, then the white shirt fills with paint, stroke after stroke
-  const strokes = [...document.querySelectorAll('.ch3 .strokes path')];
+  // 03: a shirt he painted, first in two flat colours; the colour comes back stroke by stroke, then more shirts arrive
+  const tstrokes = [...document.querySelectorAll('.ch3 mask path')];
   pin('.ch3', (p, st, sec) => {
-    const k = seg(p, .3, .85);
+    const k = seg(p, .25, .7);
     st.style.setProperty('--p', k.toFixed(3));
-    strokes.forEach((s, i) => { const n = strokes.length, a = seg(k, i / n * .8, i / n * .8 + .3); s.style.strokeDashoffset = (1 - ease(a)).toFixed(3); });
-    words(sec, seg(p, 0, .35));
-    st.style.setProperty('--a', seg(p, .78, .95).toFixed(3));
+    tstrokes.forEach((s, i) => { const n = tstrokes.length, a = seg(k, i / n * .75, i / n * .75 + .32); s.style.strokeDashoffset = (1 - ease(a)).toFixed(3); });
+    words(sec, seg(p, 0, .3));
+    st.style.setProperty('--m', ease(seg(p, .74, .9)).toFixed(3));
+    st.style.setProperty('--a', seg(p, .86, .97).toFixed(3));
   });
 
   // 04: paintings come out of the dark toward you, and the dark lifts
@@ -75,8 +87,8 @@
       f.style.transform = `translate(-50%,-50%) translate3d(${spots[i][0]}vw,${spots[i][1]}vh,${z}px)`;
       f.style.opacity = o.toFixed(3);
     });
-    words(sec, seg(p, .05, .5));
-    st.style.setProperty('--b', seg(p, .6, .8).toFixed(3));
+    words(sec, seg(p, .05, .4));
+    st.style.setProperty('--b', seg(p, .55, .85).toFixed(3));
   });
 
   // 05: the stack of drawings fans open, like files being leafed through
@@ -92,9 +104,16 @@
     words(sec, seg(p, 0, .5));
   });
 
-  // 06: the line arrives one piece at a time
+  // 06: three small gifts rise into view, one after another
+  const gifts = [...document.querySelectorAll('.ch6 .g')];
+  pin('.ch6', (p, st, sec) => {
+    words(sec, seg(p, 0, .35));
+    gifts.forEach((g, i) => g.style.setProperty('--o', ease(seg(p, .25 + i * .2, .45 + i * .2)).toFixed(3)));
+  });
+
+  // 07: the line arrives one piece at a time
   const kin = [...document.querySelectorAll('.kin span')];
-  pin('.ch6', (p, st) => {
+  pin('.ch7', (p, st) => {
     kin.forEach((s, i) => s.classList.toggle('on', reduce || p > .08 + i * .14));
     st.style.setProperty('--a', seg(p, .7, .9).toFixed(3));
   });
