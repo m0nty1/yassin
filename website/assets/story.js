@@ -123,6 +123,7 @@
     const mid = innerHeight / 2; let cur = -1;
     secs.forEach((s, i) => { const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) cur = i; });
     rail.classList.toggle('on', cur >= 0);
+    rail.classList.toggle('dark', cur === 1 || cur === 5 || (cur === 3 && secs[3].querySelector('.stage').style.getPropertyValue('--l') < .5));
     links.forEach((a, i) => a.classList.toggle('here', i === cur));
   };
   addEventListener('scroll', mark, { passive: true }); if (lenis) lenis.on('scroll', mark); mark();

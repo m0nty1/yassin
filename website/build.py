@@ -374,34 +374,34 @@ products({json.dumps(items)});
 '''
 
 STORY = [  # (number, title, English, Arabic as he wrote or said it). Sources: his Facebook posts, the press list, the brief, the documentary.
-    ('01', 'The field', 'It starts in his father’s field. A cow and her calf, the water pump, a winter night by the fire. He keeps going back to paint it.', 'في ٢٠٢١ رسمت اللوحة دي لبقرة وبنتها في الغيط بتاع والدي كنت جبتها لما بعت لوحات وجالي مبلغ كويس اول مرة من الفن'),
+    ('01', 'The field', 'My father’s field. Women carrying water through the wheat, our cow and her calf, the old pump, winter nights by the fire. I keep going back to paint it.', 'في ٢٠٢١ رسمت اللوحة دي لبقرة وبنتها في الغيط بتاع والدي كنت جبتها لما بعت لوحات وجالي مبلغ كويس اول مرة من الفن'),
     ('02', 'Tools in the bag', 'I can’t go anywhere without my tools anymore.', 'اخدت معايا ادواتي لاني مبقتش اعرف اروح اي مكان من غيرهم'),
     ('03', 'Anything is a canvas', '', 'الرسمة دي عملتها علي حيطة محل نجار · ورسمت اسكتش على زير · اول تجربة في حياتي ارسم سقف ورسمته كله بالعصا · رسمت الجاكيت بتاعي المفضل'),
-    ('04', 'Seen', 'Then people started to look.', 'اللوحة انتشرت اكتر من لوحات صفحة متحف اللوفر نفسه في يوم واحد ٣ مليون مشاهدة ، الفن المصري يكسب !'),
-    ('05', 'Kept', 'I thought I was drawing for myself. My mother was keeping every single one, in files.', 'كنت فاكر إني برسمها لنفسي، لقيتها عاملالي فايل فايل لكل الحاجات اللي برسمها ومحافظة عليها.'),
-    ('06', 'Given back', 'A sketch for a stranger on a bus. A painting for the people sleeping in the cold.', 'قاعد في الباص المشوار طويل رسمت اسكتش لشاب كان نايم 💤 ولما قام اهديتهاله وانبسط اوي ❤️'),
+    ('04', 'Seen', 'Then people started looking at my paintings.', 'اللوحة انتشرت اكتر من لوحات صفحة متحف اللوفر نفسه في يوم واحد ٣ مليون مشاهدة ، الفن المصري يكسب !'),
+    ('05', 'Kept', 'I thought I was drawing for myself. Then I found my mother had kept every drawing, one file after another.', 'كنت فاكر إني برسمها لنفسي، لقيتها عاملالي فايل فايل لكل الحاجات اللي برسمها ومحافظة عليها.'),
+    ('06', 'Given back', 'A sketch for a stranger on a bus. My dogs, who put up with me. A painting auctioned for blankets.', 'قاعد في الباص المشوار طويل رسمت اسكتش لشاب كان نايم 💤 ولما قام اهديتهاله وانبسط اوي ❤️'),
     ('07', 'What got me through', 'Art is what got me through.', 'الفن هو اللي خلّاني أسلك.'),
 ]
 SURF = [  # chapter 3: each phrase arrives with its own picture (image, phrase, caption)
     (P + 'p0121.jpg', 'A canvas.', 'On canvas'),
     ('img/story/fb10.jpg', 'A carpenter’s wall.', 'A carpenter’s wall, Dahab, 2023'),
     ('img/story/fb06.jpg', 'A clay water jar.', 'Four paintings and a clay jar, the Greek Club, Cairo, 2022'),
-    ('img/story/fb46.jpg', 'A ceiling.', 'His first ceiling, painted with a stick, 2026'),
-    (C + '6287.jpg', 'The jacket on his back.', 'Night Swirl Jacket'),
+    ('img/story/fb46.jpg', 'A ceiling.', 'My first ceiling, painted with a stick, 2026'),
+    (C + '6287.jpg', 'The jacket on my back.', 'The jacket I wear, Night Swirl'),
 ]
 ROAD = [  # stops on the road: (place, year, image, his words in English)
     ('Sharm El Sheikh', '2021', 'img/story/fb05.jpg', 'Sunset, with artists from across the Arab world.'),
     ('The Greek Club, Cairo', '2022', 'img/story/fb06.jpg', 'Four oil paintings in one night, in front of people.'),
     ('Dahab', '2023', 'img/story/fb10.jpg', 'A carpenter’s wall. He made me an easel and wouldn’t take a thing for it.'),
-    ('Alexandria', '2024', 'img/story/fb12.jpg', 'A man fishing on the Corniche, painted live.'),
+    ('Alexandria', '2024', 'img/story/fb12.jpg', 'A man fishing on the Corniche. I painted him live.'),
     ('Grand Egyptian Museum', '2025', 'img/story/fb41.jpg', 'A live sketch in front of the kings.'),
 ]
 SEEN = [  # (year, line) only facts from the press list and his own posts
-    ('2019', 'His drawings shown at The Drawing Center, New York'),
-    ('2023', 'A museum buys one of his paintings. His first.'),
-    ('2023', 'One painting, 3 million views in a single day'),
-    ('2025', '«141», a film about him by Saif Eldouh, goes to Girona, PriMed and Lebanon'),
-    ('Today', 'Close to a million people follow him on TikTok'),
+    ('2019', 'My drawings go up at The Drawing Center, New York'),
+    ('2023', 'A museum buys one of my paintings. My first.'),
+    ('2023', 'One of my paintings gets 3 million views in a single day'),
+    ('2025', '«141», a film about me by Saif Eldouh, goes to Girona, PriMed and Lebanon'),
+    ('Today', 'Close to a million people follow me on TikTok'),
 ]
 FILM_ID = 'uCxdfqGouEY'
 CLIPS = [  # (file stem in film/story/, the line it carries)
@@ -432,7 +432,7 @@ def page_story():
     <div class="kicker">The story</div>
     <h1 class="s-title"><span class="pain">From pain,</span> <span class="col" style="background-image:url({big(P+'p0118.jpg')})">colour.</span></h1>
     <p class="ar s-tag">حوّل الوجع لألوان</p>
-    <p class="s-lede">His story, in his own words: from his posts, the people who wrote about him, and a short documentary.</p>
+    <p class="s-lede">My story, in my own words.</p>
   </div>
   <div class="s-cue"><i></i>Scroll</div>
 </section>
@@ -456,10 +456,10 @@ def page_story():
 
 <section class="ch ch3" id="ch03"><div class="stage">
   <div class="s-copy"><div class="s-num"><b>03</b><span>{S['03'][0]}</span></div>
-    <p class="s-q ph-q">{''.join(f'<span class="ph">{t}</span> ' for _, t, _ in SURF)}<span class="ph last">If it stands still, he paints on it.</span></p>
+    <p class="s-q ph-q">{''.join(f'<span class="ph">{t}</span> ' for _, t, _ in SURF)}<span class="ph last">If it stands still, I paint on it.</span></p>
     <p class="ar s-ar">{S['03'][2]}</p></div>
   <div class="surf">{''.join(f'<figure style="--r:{r}deg">{pic(src, "40vw", cap)}<figcaption>{cap}</figcaption></figure>' for (src, _, cap), r in zip(SURF, (-3, 2.5, -1.5, 3, -2)))}</div>
-  <a class="more surf-more" href="clothing.html">He still paints on clothes</a>
+  <a class="more surf-more" href="clothing.html">I still paint on clothes</a>
 </div></section>
 
 <section class="ch ch4" id="ch04"><div class="stage">
@@ -486,11 +486,11 @@ def page_story():
   <div class="s-num c"><b>07</b><span>{S['07'][0]}</span></div>
   <h2 class="kin"><span>Art</span> <span>is what</span> <span>got me</span> <span><em>through.</em></span></h2>
   <p class="ar s-ar c">{S['07'][2]}</p>
-  <blockquote class="said">&ldquo;Everything hard that happened to him, he turned into art. Into something beautiful.&rdquo;<cite>From the documentary</cite></blockquote>
+  <blockquote class="said">&ldquo;I love art. So much.&rdquo;<cite>Yassin</cite></blockquote>
 </div></section>
 
 <section class="s-clips">
-  <div class="wrap"><div class="kicker rv">In his words</div><h2 class="split">Six moments <em>from the film.</em></h2></div>
+  <div class="wrap"><div class="kicker rv">In my words</div><h2 class="split">Six moments <em>from the film.</em></h2></div>
   <div class="reel" id="reel">{clips}</div>
 </section>
 
