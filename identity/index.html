@@ -422,8 +422,8 @@ main{position:relative;z-index:1}
 .mq{display:flex;width:max-content;font-family:var(--display);font-weight:500;font-size:clamp(64px,13vw,200px);line-height:1;margin-block:40px;will-change:transform}
 .mq span{padding-inline:.25em;white-space:nowrap}
 .mq .o{font-style:italic;color:var(--sun)}
-.ids{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#3A3631}
-.ids div{background:var(--ink);padding:22px;display:grid;gap:4px}
+.ids{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:#3A3631}
+.ids div{background:var(--ink);padding:22px;display:grid;gap:4px;min-width:0}
 .ids small{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#B5AD9F}
 .ids b{font-family:var(--display);font-weight:400;font-size:28px}
 
@@ -453,7 +453,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
   .stage{width:min(360px,82vw)}
   .capgrid,.howto,.rgrid{grid-template-columns:1fr}
   .minor{grid-template-columns:repeat(3,1fr)}
-  .ids{grid-template-columns:1fr 1fr}
+  .ids{grid-template-columns:1fr}
   .spec{grid-template-columns:1fr;gap:10px}
   .pal{grid-template-columns:1fr;height:auto}
   .sw{min-height:110px}
