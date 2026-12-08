@@ -373,43 +373,117 @@ products({json.dumps(items)});
 </html>
 '''
 
+STORY = [  # (number, title, English line in Yassin's words, his own Arabic words from the documentary)
+    ('01', 'Where I come from', 'I always felt different from the place I grew up in. I just wanted to learn anything new.',
+     'كنت شايف نفسي مختلف تماماً عن المكان هناك. كنت بحب دايماً أتعلم أي حاجة جديدة.'),
+    ('02', 'The unknown road', 'I chose the unknown life, the unknown roads, over staying where I was.',
+     'اخترت إن الحياة المجهولة والطرق المجهولة دي أفضل من إني أفضل في نفس الحتة.'),
+    ('03', 'No third colour', 'Everything around me was white and blue. No third colour. I wanted to change that, so I started painting on the shirts.',
+     'ما فيش لون تالت. فكنت عايز أغيّر الجزء ده، وبدأت أرسم على التيشيرتات.'),
+    ('04', 'Into the light', 'Anyone who gave me a kind word, who treated me like a human being, made me want to paint.',
+     'أي حد يجي يديني طاقة ويقول لي كلام حلو، إنك بني آدم، كان ده بيخلّيني أرسم.'),
+    ('05', 'Home', 'I thought I was drawing for myself. Then I found my mother had kept every drawing, file after file.',
+     'كنت فاكر إني برسمها لنفسي، لقيتها عاملالي فايل فايل لكل الحاجات اللي برسمها ومحافظة عليها.'),
+    ('06', 'What got me through', 'Art is what got me through.', 'الفن هو اللي خلّاني أسلك.'),
+]
+FILM_ID = 'uCxdfqGouEY'
+CLIPS = [  # (file stem in film/story/, the line it carries)
+    ('shirts', 'No third colour'), ('kind', 'Only the kind side'), ('through', 'Art got me through'),
+    ('energy', 'Into beautiful energy'), ('files', 'File after file'), ('choose', 'You choose'),
+]
+
 def page_story():
-    return head('Story · YASSIN', 'The story behind the paintings, and the studio where they start.') + nav('Story') + f'''
-<section class="sx-hero">
-  <figure class="paint">{pic(P+'st5.jpg', '(max-width:900px) 100vw, 50vw', 'YASSIN facing a blank canvas in the studio', lazy=False)}</figure>
-  <div class="sx-copy">
-    {drawn_mark('IMG_1002', 'sd big')}
-    <div class="kicker rv">Story</div>
-    <h1 class="page split">I paint what <em>I lived.</em></h1>
-    <p class="lede rv">Every painting starts from something real. Colour is how I say it.</p>
+    S = {n: (t, en, ar) for n, t, en, ar in STORY}
+    def head_(n, cls=''):
+        t, en, ar = S[n]
+        return (f'<div class="s-copy {cls}"><div class="s-num"><b>{n}</b><span>{t}</span></div>'
+                f'<p class="s-q">{en}</p><p class="ar s-ar">{ar}</p></div>')
+    shirt = 'M140 46 L178 34 Q210 64 242 34 L280 46 L372 104 L336 172 L294 150 L294 392 L126 392 L126 150 L84 172 L48 104 Z'
+    strokes = [('#F2B705', 'M20 120 C120 80 250 160 400 110'), ('#C8442F', 'M10 190 C140 230 260 150 410 200'),
+               ('#2F5D9E', 'M30 250 C150 210 280 300 400 250'), ('#1F5C5C', 'M10 310 C120 350 300 280 410 330'),
+               ('#E58FA4', 'M20 370 C160 340 260 400 410 370'), ('#F2B705', 'M120 30 C170 140 250 250 300 400')]
+    paint = ''.join(f'<path d="{d}" stroke="{c}" pathLength="1"/>' for c, d in strokes)
+    tunnel = [P+'p0118.jpg', P+'i1839.jpg', 'img/whale.jpg', P+'p0121.jpg', P+'i2370.jpg', P+'b65.jpg', P+'p0105.jpg', P+'i2268.jpg']
+    cards = [P+'sketch.jpg', P+'p0120.jpg', P+'a107.jpg', P+'b50.jpg', P+'i1867.jpg', P+'j83.jpg']
+    clips = ''.join(f'''<figure class="clip"><div class="ph"><video muted playsinline loop preload="none" poster="film/story/{k}.jpg" data-src="film/story/{k}.mp4"></video>
+      <button class="snd" aria-label="Sound">Sound</button></div><figcaption>{t}</figcaption></figure>''' for k, t in CLIPS)
+    rail = ''.join(f'<a href="#ch{n}" data-i="{i}"><b>{n}</b><span>{t}</span></a>' for i, (n, t, _, _) in enumerate(STORY))
+    return head('Story · YASSIN', 'From pain, colour. The story behind the paintings, in his own words.', '<link rel="stylesheet" href="assets/story.css">\n') + nav('Story') + f'''
+<nav class="s-rail" aria-label="Chapters">{rail}</nav>
+<section class="s-intro">
+  <div class="s-bg"><img src="film/story/intro.jpg" onerror="this.src='{big(P+'st5.jpg')}'" alt="" fetchpriority="high"></div>
+  <div class="s-in">
+    {drawn_mark('IMG_1002', 'ld s-mk')}
+    <div class="kicker">The story</div>
+    <h1 class="s-title"><span class="pain">From pain,</span> <span class="col" style="background-image:url({big(P+'p0118.jpg')})">colour.</span></h1>
+    <p class="ar s-tag">حوّل الوجع لألوان</p>
+    <p class="s-lede">Every painting holds a true story. This one is his, in his own words.</p>
   </div>
+  <div class="s-cue"><i></i>Scroll</div>
 </section>
-<section class="sx-film">
-  <div class="wrap sx-grid">
-    <figure class="paint tall">{pic(P+'st2.jpg', '(max-width:900px) 100vw, 50vw', 'YASSIN with sunflowers')}</figure>
-    <div>
-      <div class="kicker rv">The film</div>
-      <h2 class="split">My story, <em>on screen.</em></h2>
-      <div class="facts">
-        <div class="rv"><b class="count" data-to="141">141</b><span>The film</span></div>
-        <div class="rv"><b>Girona</b><span>Official selection</span></div>
-        <div class="rv"><b>PriMed</b><span>In competition</span></div>
-        <div class="rv"><b>Beirut</b><span>Screened</span></div>
-      </div>
-    </div>
-  </div>
+
+<section class="ch ch1" id="ch01"><div class="stage">
+  <figure class="win">{pic(P+'p0104.jpg', '100vw', 'The Field, a painting by YASSIN')}</figure>
+  {head_('01')}
+</div></section>
+
+<section class="ch ch2" id="ch02"><div class="stage">
+  <svg class="road" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path class="r0" d="M-60 560 C200 640 260 360 470 400 S760 640 900 460 S1080 600 1280 520"/>
+    <path class="r1" pathLength="1" d="M-60 560 C200 640 260 360 470 400 S760 640 900 460 S1080 600 1280 520"/>
+  </svg>
+  <img class="boat" src="{big('img/paperboat.jpg')}" alt="Paper Boat, a painting by YASSIN">
+  {head_('02')}
+</div></section>
+
+<section class="ch ch3" id="ch03"><div class="stage">
+  <div class="two"><i></i><i></i></div>
+  <svg class="shirt" viewBox="0 0 420 420" aria-label="A white shirt filling with colour">
+    <defs><clipPath id="shirtC"><path d="{shirt}"/></clipPath></defs>
+    <path d="{shirt}" class="cloth"/>
+    <g clip-path="url(#shirtC)" class="strokes">{paint}</g>
+    <path d="{shirt}" class="edge"/>
+  </svg>
+  {head_('03')}
+  <p class="s-aside">I drew everyone I lived with, but only the kind, human side of them.<span class="ar">كنت باخد منهم بس الجزء الإنساني الحلو.</span></p>
+</div></section>
+
+<section class="ch ch4" id="ch04"><div class="stage">
+  <div class="tunnel" aria-hidden="true">{''.join(f'<figure style="--i:{i}">{pic(src, "40vw")}</figure>' for i, src in enumerate(tunnel))}</div>
+  {head_('04')}
+  <p class="s-big2">&ldquo;I started to see myself again, as a <em>visual artist.</em>&rdquo;</p>
+</div></section>
+
+<section class="ch ch5" id="ch05"><div class="stage">
+  <div class="files" aria-hidden="true">{''.join(f'<figure style="--i:{i}">{pic(src, "30vw")}</figure>' for i, src in enumerate(cards))}</div>
+  {head_('05')}
+</div></section>
+
+<section class="ch ch6" id="ch06"><div class="stage">
+  <div class="s-num c"><b>06</b><span>{S['06'][0]}</span></div>
+  <h2 class="kin"><span>Art</span> <span>is what</span> <span>got me</span> <span><em>through.</em></span></h2>
+  <p class="ar s-ar c">{S['06'][2]}</p>
+  <blockquote class="said">&ldquo;He turned everything hard he went through into art, into a beautiful energy.&rdquo;<cite>From the film</cite></blockquote>
+</div></section>
+
+<section class="s-clips">
+  <div class="wrap"><div class="kicker rv">In his words</div><h2 class="split">Six moments <em>from the film.</em></h2></div>
+  <div class="reel" id="reel">{clips}</div>
 </section>
-<section class="sx-studio">
+
+<section class="s-film" id="film">
   <div class="wrap">
-    <div class="kicker rv">Studio</div>
-    <h2 class="split">Where every painting <em>starts.</em></h2>
-    <div class="sx-strip">
-      <figure class="paint big">{pic(P+'st6.jpg', '(max-width:900px) 100vw, 60vw', 'YASSIN holding a brush toward the camera')}</figure>
-      <figure class="paint sk">{pic(P+'sketch.jpg', '(max-width:900px) 100vw, 40vw', 'My own sketch of the mark')}<figcaption>The mark, from my sketchbook.</figcaption></figure>
-    </div>
+    <div class="kicker rv">The documentary</div>
+    <h2 class="split">The whole story, <em>21 minutes.</em></h2>
+    <button class="filmbox rv" data-yt="{FILM_ID}" aria-label="Play the documentary">
+      <img src="film/story/poster.jpg" onerror="this.src='{big(P+'st6.jpg')}'" alt="" loading="lazy"><i class="play"></i>
+    </button>
+    <p class="credit rv">Documentary by Ahmed Fathi · <a href="https://www.youtube.com/watch?v={FILM_ID}" target="_blank" rel="noopener">Watch on YouTube</a></p>
+    <p class="s-end rv">You're the one who chooses what you want to be.<span class="ar">إنت اللي بتختار عايز تبقى إيه.</span></p>
   </div>
 </section>
-''' + contact_band() + footer() + SCRIPTS + '''</body>
+''' + contact_band() + footer() + SCRIPTS + '''<script src="assets/story.js"></script>
+</body>
 </html>
 '''
 
