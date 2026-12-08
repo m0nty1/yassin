@@ -373,43 +373,129 @@ products({json.dumps(items)});
 </html>
 '''
 
+STORY = [  # (number, title, English, Arabic as he wrote or said it). Sources: his Facebook posts, the press list, the brief, the documentary.
+    ('01', 'The field', 'My father’s field. Women carrying water through the wheat, our cow and her calf, the old pump, winter nights by the fire. I keep going back to paint it.', 'في ٢٠٢١ رسمت اللوحة دي لبقرة وبنتها في الغيط بتاع والدي كنت جبتها لما بعت لوحات وجالي مبلغ كويس اول مرة من الفن'),
+    ('02', 'Tools in the bag', 'I can’t go anywhere without my tools anymore.', 'اخدت معايا ادواتي لاني مبقتش اعرف اروح اي مكان من غيرهم'),
+    ('03', 'Anything is a canvas', '', 'الرسمة دي عملتها علي حيطة محل نجار · ورسمت اسكتش على زير · اول تجربة في حياتي ارسم سقف ورسمته كله بالعصا · رسمت الجاكيت بتاعي المفضل'),
+    ('04', 'Seen', 'Then people started looking at my paintings.', 'اللوحة انتشرت اكتر من لوحات صفحة متحف اللوفر نفسه في يوم واحد ٣ مليون مشاهدة ، الفن المصري يكسب !'),
+    ('05', 'Kept', 'I thought I was drawing for myself. Then I found my mother had kept every drawing, one file after another.', 'كنت فاكر إني برسمها لنفسي، لقيتها عاملالي فايل فايل لكل الحاجات اللي برسمها ومحافظة عليها.'),
+    ('06', 'Given back', 'A sketch for a stranger on a bus. My dogs, who put up with me. A painting auctioned for blankets.', 'قاعد في الباص المشوار طويل رسمت اسكتش لشاب كان نايم 💤 ولما قام اهديتهاله وانبسط اوي ❤️'),
+    ('07', 'What got me through', 'Art is what got me through.', 'الفن هو اللي خلّاني أسلك.'),
+]
+SURF = [  # chapter 3: each phrase arrives with its own picture (image, phrase, caption)
+    (P + 'p0121.jpg', 'A canvas.', 'On canvas'),
+    ('img/story/fb10.jpg', 'A carpenter’s wall.', 'A carpenter’s wall, Dahab, 2023'),
+    ('img/story/fb06.jpg', 'A clay water jar.', 'Four paintings and a clay jar, the Greek Club, Cairo, 2022'),
+    ('img/story/fb46.jpg', 'A ceiling.', 'My first ceiling, painted with a stick, 2026'),
+    (C + '6287.jpg', 'The jacket on my back.', 'The jacket I wear, Night Swirl'),
+]
+ROAD = [  # stops on the road: (place, year, image, his words in English)
+    ('Sharm El Sheikh', '2021', 'img/story/fb05.jpg', 'Sunset, with artists from across the Arab world.'),
+    ('The Greek Club, Cairo', '2022', 'img/story/fb06.jpg', 'Four oil paintings in one night, in front of people.'),
+    ('Dahab', '2023', 'img/story/fb10.jpg', 'A carpenter’s wall. He made me an easel and wouldn’t take a thing for it.'),
+    ('Alexandria', '2024', 'img/story/fb12.jpg', 'A man fishing on the Corniche. I painted him live.'),
+    ('Grand Egyptian Museum', '2025', 'img/story/fb41.jpg', 'A live sketch in front of the kings.'),
+]
+SEEN = [  # (year, line) only facts from the press list and his own posts
+    ('2019', 'My drawings go up at The Drawing Center, New York'),
+    ('2023', 'A museum buys one of my paintings. My first.'),
+    ('2023', 'One of my paintings gets 3 million views in a single day'),
+    ('2025', '«141», a film about me by Saif Eldouh, goes to Girona, PriMed and Lebanon'),
+    ('Today', 'Close to a million people follow me on TikTok'),
+]
+FILM_ID = 'uCxdfqGouEY'
+
 def page_story():
-    return head('Story · YASSIN', 'The story behind the paintings, and the studio where they start.') + nav('Story') + f'''
-<section class="sx-hero">
-  <figure class="paint">{pic(P+'st5.jpg', '(max-width:900px) 100vw, 50vw', 'YASSIN facing a blank canvas in the studio', lazy=False)}</figure>
-  <div class="sx-copy">
-    {drawn_mark('IMG_1002', 'sd big')}
-    <div class="kicker rv">Story</div>
-    <h1 class="page split">I paint what <em>I lived.</em></h1>
-    <p class="lede rv">Every painting starts from something real. Colour is how I say it.</p>
+    S = {n: (t, en, ar) for n, t, en, ar in STORY}
+    def head_(n, cls=''):
+        t, en, ar = S[n]
+        return (f'<div class="s-copy {cls}"><div class="s-num"><b>{n}</b><span>{t}</span></div>'
+                f'<p class="s-q">{en}</p><p class="ar s-ar">{ar}</p></div>')
+    ROADD = 'M-60 560 C200 640 260 360 470 400 S760 640 900 460 S1080 600 1280 520'
+    stops = ''.join(f'<figure class="stop{' dn' if i % 2 else ''}" style="--k:{.14 + i * .15:.3f}">{pic(src, "14vw", place)}<figcaption><b>{place}</b><small>{yr}</small><span>{line}</span></figcaption></figure>' for i, (place, yr, src, line) in enumerate(ROAD))
+    seen = ''.join(f'<li style="--i:{i}"><b>{y}</b><span>{t}</span></li>' for i, (y, t) in enumerate(SEEN))
+    tunnel = [P+'p0118.jpg', P+'i1839.jpg', 'img/whale.jpg', P+'p0121.jpg', P+'i2370.jpg', P+'b65.jpg', P+'p0105.jpg', P+'i2268.jpg']
+    cards = [P+'sketch.jpg', P+'p0120.jpg', P+'a107.jpg', P+'b50.jpg', P+'i1867.jpg', P+'j83.jpg']
+    rail = ''.join(f'<a href="#ch{n}" data-i="{i}"><b>{n}</b><span>{t}</span></a>' for i, (n, t, _, _) in enumerate(STORY))
+    return head('Story · YASSIN', 'From pain, colour. Yassin’s story, in his own words.', '<link rel="stylesheet" href="assets/story.css">\n') + nav('Story') + f'''
+<nav class="s-rail" aria-label="Chapters">{rail}</nav>
+<section class="s-intro">
+  <div class="s-bg"><img src="film/story/intro.jpg" onerror="this.src='{big(P+'st5.jpg')}'" alt="" fetchpriority="high"></div>
+  <div class="s-in">
+    {drawn_mark('IMG_1002', 'ld s-mk')}
+    <div class="kicker">The story</div>
+    <h1 class="s-title"><span class="pain">From pain,</span> <span class="col" style="background-image:url({big(P+'p0118.jpg')})">colour.</span></h1>
+    <p class="ar s-tag">حوّل الوجع لألوان</p>
+    <p class="s-lede">My story, in my own words.</p>
   </div>
+  <div class="s-cue"><i></i>Scroll</div>
 </section>
-<section class="sx-film">
-  <div class="wrap sx-grid">
-    <figure class="paint tall">{pic(P+'st2.jpg', '(max-width:900px) 100vw, 50vw', 'YASSIN with sunflowers')}</figure>
-    <div>
-      <div class="kicker rv">The film</div>
-      <h2 class="split">My story, <em>on screen.</em></h2>
-      <div class="facts">
-        <div class="rv"><b class="count" data-to="141">141</b><span>The film</span></div>
-        <div class="rv"><b>Girona</b><span>Official selection</span></div>
-        <div class="rv"><b>PriMed</b><span>In competition</span></div>
-        <div class="rv"><b>Beirut</b><span>Screened</span></div>
-      </div>
-    </div>
+
+<section class="ch ch1" id="ch01"><div class="stage">
+  <figure class="win">{pic(P+'p0104.jpg', '100vw', 'The Field, a painting by YASSIN')}</figure>
+  {head_('01')}
+  <figure class="note n1">{pic('img/story/fb44.jpg', '22vw', 'A cow and her calf in his father’s field, 2021')}<figcaption>“I painted this cow and her calf in my father’s field in 2021. I’d bought her when I sold some paintings and, for the first time, made good money from art.”</figcaption></figure>
+  <div class="minis">{pic('img/story/fb34.jpg', '12vw', 'The water pump in the field, 2022')}{pic('img/story/fb43.jpg', '12vw', 'A winter night in the field, 2022')}</div>
+</div></section>
+
+<section class="ch ch2" id="ch02"><div class="stage">
+  <svg class="road" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path class="r0" d="{ROADD}"/>
+    <path class="r1" pathLength="1" d="{ROADD}"/>
+  </svg>
+  <img class="boat" src="{big('img/paperboat.jpg')}" alt="Paper Boat, a painting by YASSIN">
+  <div class="stops">{stops}</div>
+  {head_('02')}
+</div></section>
+
+<section class="ch ch3" id="ch03"><div class="stage">
+  <div class="s-copy"><div class="s-num"><b>03</b><span>{S['03'][0]}</span></div>
+    <p class="s-q ph-q">{''.join(f'<span class="ph">{t}</span> ' for _, t, _ in SURF)}<span class="ph last">If it stands still, I paint on it.</span></p>
+    <p class="ar s-ar">{S['03'][2]}</p></div>
+  <div class="surf">{''.join(f'<figure style="--r:{r}deg">{pic(src, "40vw", cap)}<figcaption>{cap}</figcaption></figure>' for (src, _, cap), r in zip(SURF, (-3, 2.5, -1.5, 3, -2)))}</div>
+  <a class="more surf-more" href="clothing.html">I still paint on clothes</a>
+</div></section>
+
+<section class="ch ch4" id="ch04"><div class="stage">
+  <div class="tunnel" aria-hidden="true">{''.join(f'<figure style="--i:{i}">{pic(src, "40vw")}</figure>' for i, src in enumerate(tunnel))}</div>
+  {head_('04')}
+  <ol class="seen">{seen}</ol>
+</div></section>
+
+<section class="ch ch5" id="ch05"><div class="stage">
+  <div class="files" aria-hidden="true">{''.join(f'<figure style="--i:{i}">{pic(src, "30vw")}</figure>' for i, src in enumerate(cards))}</div>
+  {head_('05')}
+</div></section>
+
+<section class="ch ch6" id="ch06"><div class="stage">
+  {head_('06')}
+  <div class="gifts">
+    <figure class="g g1">{pic('img/story/fb31.jpg', '24vw', 'A sketch of a young man asleep on a bus')}<figcaption>On a long bus ride I drew a young man who was asleep. When he woke up I gave it to him.</figcaption></figure>
+    <figure class="g g2">{pic('img/story/fb25.jpg', '24vw', 'A painting of his dogs')}<figcaption>Dogs taught me to be kind, to myself and to life. They put up with me through the hard times and the good ones.</figcaption></figure>
+    <figure class="g g3 txt"><blockquote>&ldquo;It’s very cold, and a lot of people on the street are freezing. I’m thinking of auctioning my painting and buying blankets with every pound of it, to hand out in Cairo.&rdquo;</blockquote><p class="ar">الجو برد جدا والناس في الشارع كتير بردانين بفكر أعرض لوحتي في مزاد … وهشتري بكل المبلغ بطاطين هوزعها في القاهرة</p><figcaption>December 2026</figcaption></figure>
   </div>
-</section>
-<section class="sx-studio">
+</div></section>
+
+<section class="ch ch7" id="ch07"><div class="stage">
+  <div class="s-num c"><b>07</b><span>{S['07'][0]}</span></div>
+  <h2 class="kin"><span>Art</span> <span>is what</span> <span>got me</span> <span><em>through.</em></span></h2>
+  <p class="ar s-ar c">{S['07'][2]}</p>
+  <blockquote class="said">&ldquo;I love art. So much.&rdquo;<cite>Yassin</cite></blockquote>
+</div></section>
+
+<section class="s-film" id="film">
   <div class="wrap">
-    <div class="kicker rv">Studio</div>
-    <h2 class="split">Where every painting <em>starts.</em></h2>
-    <div class="sx-strip">
-      <figure class="paint big">{pic(P+'st6.jpg', '(max-width:900px) 100vw, 60vw', 'YASSIN holding a brush toward the camera')}</figure>
-      <figure class="paint sk">{pic(P+'sketch.jpg', '(max-width:900px) 100vw, 40vw', 'My own sketch of the mark')}<figcaption>The mark, from my sketchbook.</figcaption></figure>
-    </div>
+    <div class="kicker rv">The documentary</div>
+    <h2 class="split">The whole story, <em>21 minutes.</em></h2>
+    <button class="filmbox rv" data-yt="{FILM_ID}" aria-label="Play the documentary">
+      <img src="film/story/poster.jpg" onerror="this.src='{big(P+'st6.jpg')}'" alt="" loading="lazy"><i class="play"></i>
+    </button>
+    <p class="credit rv">Documentary by Ahmed Fathi · <a href="https://www.youtube.com/watch?v={FILM_ID}" target="_blank" rel="noopener">Watch on YouTube</a></p>
+    <p class="s-end rv">In the end, you choose who you become.<span class="ar">إنت اللي بتختار عايز تبقى إيه.</span></p>
   </div>
 </section>
-''' + contact_band() + footer() + SCRIPTS + '''</body>
+''' + contact_band() + footer() + SCRIPTS + '''<script src="assets/story.js"></script>
+</body>
 </html>
 '''
 
