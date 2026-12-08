@@ -204,7 +204,7 @@ def page_index():
   </div>
 </section>
 <div class="cur" id="cur"><span>Open</span></div>
-''' + footer() + SCRIPTS + '''<script src="assets/film.js"></script>
+''' + behind_band() + footer() + SCRIPTS + '''<script src="assets/film.js"></script>
 </body>
 </html>
 '''
@@ -557,6 +557,84 @@ def page_checkout():
 </html>
 '''
 
+# ---------- behind the paintings: one page per project ----------
+PROJECTS = [
+  dict(slug='thutmose', cover='thutmose-1', title='King <em>Thutmose III</em>', name='King Thutmose III', kicker='Behind the painting · 01',
+       facts=['100 × 200 cm', 'Oil, acrylic and ink on canvas'],
+       ar='', en='My painting of King Thutmose III.',
+       steps=[('thutmose-1', 'The finished painting.'), ('thutmose-2', 'Standing next to it in the studio.'),
+              ('thutmose-3', 'Up close, the brush marks.'), ('thutmose-4', 'Two metres of canvas.')],
+       reel='1798890527440792'),
+  dict(slug='hatshepsut', cover='hatshepsut-3', title='Queen Hatshepsut and <em>Deir el-Bahari</em>', name='Hatshepsut and Deir el-Bahari', kicker='Behind the painting · 02',
+       facts=['Painted outdoors, on a very large canvas'],
+       ar='الملكة حتشبسوت ومعبد الدير البحري 🌷', en='Queen Hatshepsut and the Temple of Deir el-Bahari.',
+       steps=[('hatshepsut-1', 'It starts as a bare canvas on the roof.'), ('hatshepsut-2', 'The queen and the temple, painted in the open air.'),
+              ('hatshepsut-3', 'Finished, in the afternoon sun.'), ('hatshepsut-4', 'Standing back to see it whole.')],
+       reel='1283512326682620'),
+  dict(slug='ancient-egypt', cover='egypt-3', title='Ancient Egypt, <em>one canvas at a time</em>', name='Ancient Egypt', kicker='Behind the painting · 03',
+       facts=['A series of large canvases'],
+       ar='لوحاتي عن مصر القديمة', en='My paintings of Ancient Egypt.',
+       steps=[('egypt-1', 'Tutankhamun: the first lines.'), ('egypt-2', 'Tutankhamun: gold going on.'), ('egypt-3', 'Tutankhamun: finished.'),
+              ('egypt-4', 'Ramses II triptych, in progress.'), ('egypt-5', 'Ramses II triptych, done.'), ('egypt-6', 'Abu Simbel.'),
+              ('egypt-7', "King Khufu's ship."), ('egypt-8', 'Akhenaten.'), ('egypt-9', 'The Egyptian scribe, painted all night.')],
+       reel='665586736532402', more=[('Tutankhamun', '4072659026343295'), ('Ramses II triptych', '710394951723586')]),
+  dict(slug='painting-live', cover='live-9', title='Painting <em>where I stand</em>', name='Painting live', kicker='Behind the painting · 04',
+       facts=['Oil on canvas, painted on the spot'],
+       ar='لما كنت في المصيف اخدت معايا ادواتي لاني مبقتش اعرف اروح اي مكان من غيرهم ورسمت لوحات زيتية كنت بركز من الناس اللي قاعدة على البحر وبحس اني عارف حاجات عنهم من غير ما اعرفهم ولا ياخدوا بالهم مني',
+       en="On my summer holiday I took my tools with me, because I can't go anywhere without them anymore. I painted in oils, watching the people sitting by the sea. I feel I know things about them without knowing them, and without them noticing me.",
+       steps=[('live-1', 'Two sisters by the sea. I gave them the painting.'), ('live-2', 'The easel on the sand, first layer.'),
+              ('live-3', 'Same beach, the sun going down.'), ('live-4', 'A girl walking into the waves.'),
+              ('live-5', 'Sunset, painted at an art gathering by the Red Sea.'), ('live-6', 'Painting at the Greek Club.'),
+              ('live-7', 'Four oil paintings and a sketch that night.'), ('live-8', 'A man fishing on the Corniche, Alexandria, 2024.'),
+              ('live-9', 'The street, and the street on canvas, 2022.')]),
+  dict(slug='museum-sketch', cover='museum-1', title='Sketching at the <em>Grand Egyptian Museum</em>', name='Grand Egyptian Museum', kicker='Behind the painting · 05',
+       facts=['Pencil, charcoal and ink, drawn on site'],
+       ar='اسكتش لايف من المتحف المصري الكبير النهاردة ❤️', en='A live sketch at the Grand Egyptian Museum today ❤️',
+       steps=[('museum-1', 'Akhenaten, in charcoal, in front of the statue.'), ('museum-2', 'Ramses II in the great hall.'),
+              ('museum-3', 'Drawing between the visitors.'), ('museum-4', 'The face appears.'), ('museum-5', 'Almost there.')],
+       reel='1553735912427685'),
+  dict(slug='walls', cover='walls-1', title='Walls <em>as canvases</em>', name='Walls', kicker='Behind the painting · 06',
+       facts=['Murals, painted by hand'],
+       ar='الرسمة دي عملتها علي حيطة محل نجار انسان جميل جدا كنت طلبت منه يعملي ستاند للوحات اول ما جيت دهب لاني مكنش معايا الاستاند بتاعي كان سعيد وبيتفرج عليا وبعد ما خلصت كلمني بعدها بفترة بسيطة وصنع ليا استاند محترم اوي وقالي أنه مش عايز مني حاجة ودي هدية لانك هديتني بحاجة جميلة',
+       en="I painted this on the wall of a carpenter's shop in Dahab. When I first came, I asked him to make me an easel, because I didn't have mine with me. He watched me paint. A little while after I finished, he called me. He had made me a really good easel, and he said he didn't want anything for it: it's a gift, because you gave me something beautiful.",
+       steps=[('walls-1', 'A head of David, still in progress, the ladder still up.'), ('walls-2', 'A long wall by the sea, signed 2023.'),
+              ('walls-3', 'Drawing a woman on a wall above the Nile, at an art festival.'), ('walls-4', 'A room in Cairo: Mona Lisa on the wall.'),
+              ('walls-5', 'The same room at night.'), ('walls-6', "The carpenter's wall in Dahab.")]),
+]
+def reel_box(rid, label='Watch the video'):
+    return f'<button class="pj-reel" data-reel="{rid}"><span class="pj-play"></span><span>{label}</span></button>'
+def page_project(p):
+    i = PROJECTS.index(p); nxt = PROJECTS[(i + 1) % len(PROJECTS)]
+    first = p['cover']; cap = dict(p['steps'])[first]
+    facts = ''.join(f'<li>{f}</li>' for f in p['facts'])
+    ar = f'<p class="ar pj-ar rv" lang="ar">{p["ar"]}</p>' if p['ar'] else ''
+    steps = ''.join(f'<figure class="pj-step"><span class="pj-n">{n:02d}</span>{pic(f"img/bts/{s}.jpg", "(max-width:700px) 80vw, 34vw", c)}<figcaption>{c}</figcaption></figure>'
+                    for n, (s, c) in enumerate(p['steps'], 1))
+    vids = ''
+    if p.get('reel'):
+        extra = ''.join(reel_box(r, f'Watch: {t}') for t, r in p.get('more', []))
+        vids = (f'<section class="pj-vid"><div class="wrap"><div class="kicker rv">The video</div>'
+                f'<div class="pj-reels">{reel_box(p["reel"])}{extra}</div><div class="pj-frame" id="pjFrame" hidden></div></div></section>')
+    icon = ['IMG_1004', 'IMG_1003', 'IMG_1002'][i % 3]
+    hero = pic(f"img/bts/{first}.jpg", "(max-width:900px) 100vw, 50vw", cap, lazy=False)
+    body = (f'<section class="pj-hero"><figure class="paint">{hero}</figure><div class="pj-copy">'
+            f'{drawn_mark(icon, "sd big")}<div class="kicker rv">{p["kicker"]}</div>'
+            f'<h1 class="page split">{p["title"]}</h1><ul class="pj-facts rv">{facts}</ul>{ar}'
+            f'<p class="lede rv">{p["en"]}</p></div></section>\n'
+            f'<section class="pj-steps-wrap"><div class="wrap"><div class="kicker rv">From the first line to the last</div>'
+            f'<div class="pj-steps" id="pjSteps">{steps}</div><p class="pj-hint">Drag or scroll sideways</p></div></section>\n'
+            f'{vids}\n'
+            f'<section class="pj-next"><div class="wrap"><a href="{nxt["slug"]}.html" class="pj-nx"><span class="kicker">Next</span><b>{nxt["name"]}</b></a>'
+            f'<a href="index.html#behind" class="btn">All six</a></div></section>\n')
+    return (head(f'{p["name"]} · Behind the painting · YASSIN', f'How {p["name"]} came together, from the first lines to the last.')
+            + nav('') + body + contact_band() + footer() + SCRIPTS + '<script src="assets/project.js"></script>\n</body>\n</html>\n')
+def behind_band():
+    cards = ''.join(f'<a class="bh-card rv" href="{p["slug"]}.html"><figure>{pic("img/bts/" + p["cover"] + ".jpg", GRID3, p["name"])}</figure>'
+                    f'<span class="kicker">{p["kicker"].split(" · ")[1]}</span><b>{p["name"]}</b></a>' for p in PROJECTS)
+    return (f'<section class="behind" id="behind"><div class="wrap">{drawn_mark("IMG_1003", "sd big")}'
+            f'<div class="kicker rv">Behind the paintings</div><h2 class="split">How six of them <em>came together.</em></h2>'
+            f'<div class="bh-grid">{cards}</div></div></section>\n')
+
 def filters(cats):
     b = '<button class="on" data-f="all">All</button>' + ''.join(f'<button data-f="{k}">{v}</button>' for k, v in cats.items())
     return f'<div class="filters rv" id="filters">{b}</div>'
@@ -565,3 +643,6 @@ for name, fn in [('index.html', page_index), ('works.html', page_works), ('studi
                  ('story.html', page_story), ('press.html', page_press), ('contact.html', page_contact), ('checkout.html', page_checkout), ('game.html', page_game)]:
     (HERE / name).write_text(fn(), encoding='utf-8')
     print('wrote', name)
+for p in PROJECTS:
+    (HERE / (p['slug'] + '.html')).write_text(page_project(p), encoding='utf-8')
+    print('wrote', p['slug'])
