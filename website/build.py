@@ -404,10 +404,6 @@ SEEN = [  # (year, line) only facts from the press list and his own posts
     ('Today', 'Close to a million people follow me on TikTok'),
 ]
 FILM_ID = 'uCxdfqGouEY'
-CLIPS = [  # (file stem in film/story/, the line it carries)
-    ('shirts', 'No third colour'), ('kind', 'Only the kind side'), ('through', 'Art got me through'),
-    ('energy', 'Into beautiful energy'), ('files', 'File after file'), ('choose', 'You choose'),
-]
 
 def page_story():
     S = {n: (t, en, ar) for n, t, en, ar in STORY}
@@ -420,8 +416,6 @@ def page_story():
     seen = ''.join(f'<li style="--i:{i}"><b>{y}</b><span>{t}</span></li>' for i, (y, t) in enumerate(SEEN))
     tunnel = [P+'p0118.jpg', P+'i1839.jpg', 'img/whale.jpg', P+'p0121.jpg', P+'i2370.jpg', P+'b65.jpg', P+'p0105.jpg', P+'i2268.jpg']
     cards = [P+'sketch.jpg', P+'p0120.jpg', P+'a107.jpg', P+'b50.jpg', P+'i1867.jpg', P+'j83.jpg']
-    clips = ''.join(f'''<figure class="clip"><div class="ph"><video muted playsinline loop preload="none" poster="film/story/{k}.jpg" data-src="film/story/{k}.mp4"></video>
-      <button class="snd" aria-label="Sound">Sound</button></div><figcaption>{t}</figcaption></figure>''' for k, t in CLIPS)
     rail = ''.join(f'<a href="#ch{n}" data-i="{i}"><b>{n}</b><span>{t}</span></a>' for i, (n, t, _, _) in enumerate(STORY))
     return head('Story · YASSIN', 'From pain, colour. Yassin’s story, in his own words.', '<link rel="stylesheet" href="assets/story.css">\n') + nav('Story') + f'''
 <nav class="s-rail" aria-label="Chapters">{rail}</nav>
@@ -488,11 +482,6 @@ def page_story():
   <p class="ar s-ar c">{S['07'][2]}</p>
   <blockquote class="said">&ldquo;I love art. So much.&rdquo;<cite>Yassin</cite></blockquote>
 </div></section>
-
-<section class="s-clips">
-  <div class="wrap"><div class="kicker rv">In my words</div><h2 class="split">Six moments <em>from the film.</em></h2></div>
-  <div class="reel" id="reel">{clips}</div>
-</section>
 
 <section class="s-film" id="film">
   <div class="wrap">

@@ -624,3 +624,8 @@ html:has(.studio),html:has(.studio) body{height:100%;overflow:hidden;overscroll-
   .studio.focused .st-hud{opacity:0;pointer-events:none}
   .st-hint{font-size:12px}
 }
+/* menu fix: a blurred (solid) bar traps the full-screen menu inside its 88px box, so the menu broke after scrolling.
+   When the menu is open the bar drops the blur; the page under it is locked. */
+.nav.open{backdrop-filter:none;-webkit-backdrop-filter:none;background:transparent}
+html.menu-open,html.menu-open body{overflow:hidden}
+@media(max-width:860px){.nav ul{overflow-y:auto;padding:90px 0 40px}}

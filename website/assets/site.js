@@ -10,11 +10,18 @@ if (!reduce && window.Lenis) {
 }
 const nav = document.getElementById('nav');
 const burger = nav.querySelector('.burger');
-burger.addEventListener('click', () => {
-  const o = nav.classList.toggle('open');
+const setMenu = o => {
+  nav.classList.toggle('open', o);
+  document.documentElement.classList.toggle('menu-open', o);
   burger.textContent = o ? 'Close' : 'Menu';
+  burger.setAttribute('aria-expanded', o);
   o ? lenis && lenis.stop() : lenis && lenis.start();
-});
+};
+burger.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+nav.querySelectorAll('ul a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) setMenu(false); });
+addEventListener('pageshow', () => setMenu(false));  // coming back with the browser's Back button
+matchMedia('(min-width:861px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
 if (!document.querySelector('.film')) {
   const solid = () => nav.classList.toggle('solid', scrollY > 30);
   addEventListener('scroll', solid, { passive: true }); solid();
