@@ -184,13 +184,13 @@ function products(items) {
     if (form) { form.dataset.item = it.title; form.classList.remove('sent', 'tried'); form.querySelector('.msg').textContent = ''; }
     if (buy) { qty = 1; document.getElementById('qty').textContent = 1; document.getElementById('addMsg').innerHTML = ''; }
     pv.classList.add('open'); document.documentElement.classList.add('pv-open'); lenis && lenis.stop();
-    if (push) history.pushState({ p: it.id }, '', '#' + it.id);
+    if (push) try { history.pushState({ p: it.id }, '', '#' + it.id); } catch (e) {}
     pv.scrollTop = 0;
   }
   function hide(back) {
     if (open < 0) return; open = -1;
     pv.classList.remove('open'); document.documentElement.classList.remove('pv-open'); lenis && lenis.start();
-    if (back) history.pushState({}, '', location.pathname);
+    if (back) try { history.pushState({}, '', location.pathname); } catch (e) {}
   }
   if (grid) grid.addEventListener('click', e => { const c = e.target.closest('.card'); if (c) show(+c.dataset.i, true); });
   pv.querySelector('.close').onclick = () => hide(true);

@@ -27,7 +27,7 @@ def stamp():
             '<text font-family="Playfair Display, Georgia, serif" font-size="40" fill="currentColor"><textPath href="#ringP" textLength="900" lengthAdjust="spacing">YASSINDRAWS ✦</textPath></text></g>'
             '<circle cx="200" cy="200" r="118" fill="none" stroke="currentColor" stroke-width="1.5"/>'
             f'<g transform="translate({200-MW*sc/2:.1f},{200-MH*sc/2:.1f}) scale({sc:.4f})"><use href="#mk" width="{MW}" height="{MH}"/></g></svg>')
-PAGES = [('index.html', 'Home'), ('works.html', 'Works'), ('studio.html', 'Studio'), ('clothing.html', 'Clothing'),
+PAGES = [('index.html', 'Home'), ('works.html', 'Works'), ('studio.html', 'Museum'), ('clothing.html', 'Clothing'),
          ('story.html', 'Story'), ('press.html', 'Press'), ('game.html', 'Play'), ('contact.html', 'Contact')]
 
 def head(title, desc, extra=''):
@@ -187,7 +187,7 @@ def page_index():
                 extra='<p class="ar">ياسين هو الفنان المصري اللي حوّل الوجع لألوان، وكل لوحة عنده حكاية حقيقية.</p>')
         + panel(2, 'r', '01 · Works', 'Every painting on <em>its own wall.</em>', 'Flowers, stone heads, streets and faces. Open any painting and look closer.', 'works.html', [P+'p0118.jpg', P+'p0105.jpg', P+'p0121.jpg'])
         + panel(3, 'l', '02 · Clothing', 'Paintings you can <em>wear.</em>', 'Jackets, hoodies, tees and denim, painted with the same hand.', 'clothing.html', [C+'6287.jpg', C+'6316.jpg', C+'6577.jpg'])
-        + panel(4, 'r', '03 · Story &amp; Studio', 'I paint what <em>I lived.</em>', 'Where the paintings come from, and the room where they start.', 'story.html', [P+'st2.jpg', P+'st5.jpg', P+'st6.jpg'], extra='<a class="more" href="studio.html">Walk into the studio</a>')
+        + panel(4, 'r', '03 · Story &amp; Studio', 'I paint what <em>I lived.</em>', 'Where the paintings come from, and the room where they start.', 'story.html', [P+'st2.jpg', P+'st5.jpg', P+'st6.jpg'], extra='<a class="more" href="studio.html">Walk through the museum</a>')
         + panel(5, 'l', '04 · Press', 'Already <em>on air.</em>', 'Festivals, TV, radio and the papers.', 'press.html', ['../press/girona.jpg', '../press/youm7.jpg', '../press/mcd.jpg'])
         + '<article class="pn c end" data-i="6">' + drawn_mark('IMG_1002', 'sc') + '<div class="k">Contact</div><h2>Ask about a painting, or <em>a commission.</em></h2>'
           '<div class="btns"><a class="btn light" href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Instagram · @yassindraws</a>'
@@ -300,7 +300,7 @@ def page_works():
     items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w)} for w in WORKS_DATA]
     cards = ''.join(f'<figure class="card paint" data-c="{c}" data-i="{i}"><div class="pic">{thumb(s, GRIDW, t)}</div><figcaption><b>{t}</b><span>{WCAT[c]}</span></figcaption></figure>' for i, (s, t, c) in enumerate(WORKS))
     return head('Works · YASSIN', 'Original paintings by YASSIN.') + nav('Works') + phead(
-        'Works', 'Every painting on <em>its own wall.</em>', 'Open a painting. If it speaks to you, ask for it.', 'IMG_1003', '<a class="more st-link" href="studio.html">Or walk through the studio and see them on the wall</a>' + filters(WCAT)) + f'''
+        'Works', 'Every painting on <em>its own wall.</em>', 'Open a painting. If it speaks to you, ask for it.', 'IMG_1003', '<a class="more st-link" href="studio.html">Or walk through the museum and see them on the wall</a>' + filters(WCAT)) + f'''
 <main class="wrap"><div class="grid g4" id="grid">{cards}</div></main>
 ''' + contact_band() + footer() + product_view('painting') + SCRIPTS + f'''<script>
 products({json.dumps(items)});
@@ -311,18 +311,22 @@ products({json.dumps(items)});
 
 def page_studio():
     S = json.load(open(HERE / 'studio' / 'scene.json'))
-    items = [{'id': w['id'], 'src': big(w['src']), 'title': w['title'], 'cat': w['cat'],
-              'rows': [['Artist', 'YASSIN'], ['Medium', 'Original painting'], ['Edition', 'One of one']]} for w in S['works']]
+    def rows(w):
+        r = [['Artist', 'YASSIN'], ['Medium', w.get('med') or 'Original painting']]
+        if w.get('size'): r.append(['Size', w['size']])
+        if w.get('year'): r.append(['Year', w['year']])
+        return r + [['Edition', 'One of one']]
+    items = [{'id': w['id'], 'src': w['tex'] + '.webp', 'title': w.get('title') or w.get('ar') or 'Untitled', 'cat': WCAT.get(w.get('cat'), 'The museum'), 'rows': rows(w)} for w in S['works']]
     stick = '<div class="st-stick" id="stStick" aria-hidden="true"><i></i></div>'
-    return head('The studio · YASSIN', 'Walk through YASSIN\'s studio in Cairo and see the paintings on its walls.',
-                '<link rel="modulepreload" href="assets/three/three.module.min.js">\n<link rel="modulepreload" href="assets/three/three.core.min.js">\n<link rel="preload" href="studio/scene.json" as="fetch" crossorigin>\n') + nav('Studio') + f'''
+    return head('The museum · YASSIN', 'Walk through a white museum built for YASSIN\'s paintings.',
+                '<link rel="modulepreload" href="assets/three/three.module.min.js">\n<link rel="modulepreload" href="assets/three/three.core.min.js">\n<link rel="preload" href="studio/scene.json" as="fetch" crossorigin>\n') + nav('Museum') + f'''
 <main class="studio" id="studio">
   <div class="st-intro" id="stIntro">
     <div class="st-in">
       {drawn_mark('IMG_1003', 'sd big')}
-      <div class="kicker">The studio</div>
+      <div class="kicker">The museum</div>
       <h1 class="page">Come <em>inside.</em></h1>
-      <p class="lede">This is the real room where the paintings start, with the work on its walls. Walk around, and open any painting you want to see closer.</p>
+      <p class="lede">A white hall, built for the paintings. Nothing in it has colour but the work. Walk through, and stop at any painting you want to see closer.</p>
       <ul class="st-how mouse-only"><li><b>W A S D</b> walk</li><li><b>Mouse</b> look around</li><li><b>Click</b> a painting to see it closer</li><li><b>Esc</b> free the mouse</li></ul>
       <ul class="st-how touch-only"><li><b>Left thumb</b> walk</li><li><b>Right thumb</b> look around</li><li><b>Tap</b> the floor to walk there, or a painting to see it</li></ul>
       <div class="st-load"><i id="stBar"></i><span>Hanging the paintings</span></div>
@@ -339,13 +343,13 @@ def page_studio():
   <section class="st-card" id="stCard" hidden aria-live="polite">
     <small id="stCat"></small>
     <h2 id="stTitle"></h2>
-    <p>Original painting · One of one</p>
+    <p id="stFacts"></p>
     <div class="st-acts">
       <button class="btn fill" id="stAsk" type="button">Ask about this painting</button>
       <div class="st-nav"><button id="stPrev" type="button" aria-label="Previous painting">‹</button><button id="stNext" type="button" aria-label="Next painting">›</button><button id="stBack" type="button">Keep walking</button></div>
     </div>
   </section>
-  <div class="st-nogl"><p>Your browser could not open the 3D studio.</p><a class="btn fill" href="works.html">See the works</a></div>
+  <div class="st-nogl"><p>Your browser could not open the 3D museum.</p><a class="btn fill" href="works.html">See the works</a></div>
 </main>
 ''' + product_view('painting') + SCRIPTS + f'''<script>
 window.studioPv = products({json.dumps(items)});
