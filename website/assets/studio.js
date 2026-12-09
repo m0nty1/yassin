@@ -29,15 +29,15 @@ root.prepend(renderer.domElement);
 renderer.domElement.setAttribute('aria-label', 'A 3D walk through the studio');
 
 const scene = new THREE.Scene();
-const BG = new THREE.Color('#F7F5F0');
+const BG = new THREE.Color('#AEB4B9');
 scene.background = BG;
-scene.fog = new THREE.Fog(BG, 24, 95);
-const camera = new THREE.PerspectiveCamera(70, 1, .05, 140);
+scene.fog = new THREE.Fog(BG, 45, 330);
+const camera = new THREE.PerspectiveCamera(70, 1, .05, 600);
 const EYE = 1.6;
 
 // soft light from everywhere, warmed from below by the wooden floor, and daylight falling through the hall roof
-const hemi = new THREE.HemisphereLight('#FFFFFF', '#EDE7DC', 3.2); scene.add(hemi);
-const sun = new THREE.DirectionalLight('#FFF3E0', 2.2); sun.castShadow = true; scene.add(sun); scene.add(sun.target);
+const hemi = new THREE.HemisphereLight('#E3E8EE', '#B3A898', 2.2); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#FFF4E6', 2.5); sun.castShadow = true; scene.add(sun); scene.add(sun.target);
 
 // ---------- textures drawn in code ----------
 function canvasTex(w, h, draw, repeat) {
@@ -68,7 +68,7 @@ const wood = canvasTex(1024, 1024, (g, w, h) => {
 }, true);
 wood.anisotropy = 8;
 // soft shade that sits where a wall meets the floor, and behind a hanging work
-const edgeTex = canvasTex(8, 64, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, 'rgba(70,64,56,.2)'); l.addColorStop(1, 'rgba(70,64,56,0)'); g.fillStyle = l; g.fillRect(0, 0, w, h); });
+const edgeTex = canvasTex(8, 64, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, 'rgba(52,46,40,.42)'); l.addColorStop(1, 'rgba(70,64,56,0)'); g.fillStyle = l; g.fillRect(0, 0, w, h); });
 const dropTex = canvasTex(256, 256, (g, w, h) => { g.shadowColor = 'rgba(50,44,36,.5)'; g.shadowBlur = 34; g.fillStyle = 'rgba(50,44,36,.5)'; g.fillRect(52, 52, w - 104, h - 104); });
 // the wash a picture light throws on the wall: narrow at the lamp, widest around the painting
 const poolTex = canvasTex(256, 256, (g, w, h) => {
@@ -84,7 +84,33 @@ const poolTex = canvasTex(256, 256, (g, w, h) => {
   const f = g.createLinearGradient(0, h * .8, 0, h); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, 'rgba(0,0,0,1)');
   g.globalCompositeOperation = 'destination-out'; g.fillStyle = f; g.fillRect(0, h * .8, w, h * .2);
 });
-const blobTex = canvasTex(128, 128, (g, w, h) => { const r = g.createRadialGradient(64, 64, 4, 64, 64, 62); r.addColorStop(0, 'rgba(40,30,20,.5)'); r.addColorStop(1, 'rgba(40,30,20,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+const blobTex = canvasTex(128, 128, (g, w, h) => { const r = g.createRadialGradient(64, 64, 4, 64, 64, 62); r.addColorStop(0, 'rgba(30,22,14,.72)'); r.addColorStop(1, 'rgba(40,30,20,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+const glowTex = canvasTex(128, 128, (g, w, h) => { const r = g.createRadialGradient(64, 64, 2, 64, 64, 62); r.addColorStop(0, 'rgba(255,240,212,.8)'); r.addColorStop(1, 'rgba(255,240,212,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+// an overcast sky: a grey sheet with heavier and lighter cloud drifting through it
+const skyTex = canvasTex(2048, 1024, (g, w, h) => {
+  let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const l = g.createLinearGradient(0, 0, 0, h * .55); l.addColorStop(0, '#77808A'); l.addColorStop(.6, '#A2A9B0'); l.addColorStop(1, '#C3C7CA'); g.fillStyle = l; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 520; i++) {
+    const y = rnd() * rnd() * h * .52 + rnd() * 20, x = rnd() * w, r = 40 + rnd() * 150 * (.35 + y / (h * .5)), dark = rnd() < .55;
+    const c = dark ? '70,78,88' : '226,229,232', a = dark ? .1 + rnd() * .12 : .08 + rnd() * .12;
+    [0, -w, w].forEach(o => { const q = g.createRadialGradient(x + o, y, 0, x + o, y, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.save(); g.translate(0, y); g.scale(1, .42); g.translate(0, -y); g.fillRect(x + o - r, y - r, r * 2, r * 2); g.restore(); });
+  }
+});
+// the far bank of the river: the low roofs, domes and towers of the old city, lost in haze
+const cityTex = canvasTex(2048, 256, (g, w, h) => {
+  let s = 31; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  [['#8C949A', 150, 1], ['#7A838A', 120, .8]].forEach(([c, top, k]) => {
+    g.fillStyle = c; let x = 0;
+    while (x < w) {
+      const bw = 14 + rnd() * 46, bh = (18 + rnd() * 62) * k, t = rnd();
+      g.fillRect(x, h - bh, bw + 1, bh);
+      if (t < .1) { g.beginPath(); g.arc(x + bw / 2, h - bh, bw * .42, Math.PI, 0); g.fill(); }
+      else if (t < .2) { const tw = 5 + rnd() * 3, th = bh + 40 + rnd() * 50; g.fillRect(x + bw / 2 - tw / 2, h - th, tw, th); g.fillRect(x + bw / 2 - tw, h - th * .78, tw * 2, 3); g.beginPath(); g.moveTo(x + bw / 2 - tw / 2, h - th); g.lineTo(x + bw / 2, h - th - 12); g.lineTo(x + bw / 2 + tw / 2, h - th); g.fill(); }
+      else if (t < .3) { const px = x + bw / 2, ph = bh + 18 + rnd() * 26; g.fillRect(px - 1, h - ph, 2, ph); for (let a = 0; a < 7; a++) { g.beginPath(); g.ellipse(px + Math.cos(a) * 9, h - ph + Math.abs(Math.sin(a)) * 5, 10, 2.4, a * .9, 0, 7); g.fill(); } }
+      x += bw + (rnd() < .2 ? rnd() * 20 : 0);
+    }
+  });
+}, true);
 // the far wall carries a quiet field of triangles, like cut stone
 const triTex = canvasTex(1024, 1024, (g, w, h) => {
   g.fillStyle = '#F6F4EF'; g.fillRect(0, 0, w, h);
@@ -105,6 +131,7 @@ let floorMesh, COLL = [], spawn, logoTick = null;
 const PACK = window.STUDIO_PACK || null;
 const WHITE = new THREE.MeshLambertMaterial({ color: '#FBF9F5' });
 const SOFFIT = new THREE.MeshLambertMaterial({ color: '#FFFFFF' });
+const GLASS = new THREE.MeshBasicMaterial({ color: '#DCE8EE', transparent: true, opacity: .1, depthWrite: false, side: THREE.DoubleSide });
 const OAK = new THREE.MeshLambertMaterial({ color: '#B88D5E' }), DARK = new THREE.MeshLambertMaterial({ color: '#2B2A28' });
 const blobMat = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false });
 const npcs = [];
@@ -134,24 +161,78 @@ function foot(x0, z0, x1, z1, nx, nz, d = 1.1) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
   const m = new THREE.Mesh(g, edgeMat); m.material.side = THREE.DoubleSide; m.renderOrder = 1; scene.add(m);
 }
-// a doorway that narrows towards the top, cut in a wall that runs along z at x = xw..xw+t
-function portalWall(x0, x1, zA, zB, H, doors, bw, tw, dh) {
-  // doors: list of z centres; solid runs between them
-  let z = zA; const dir = zB < zA ? -1 : 1;
-  doors.slice().sort((p, q) => dir * (p - q)).forEach(c => {
-    box(x0, x1, 0, H, z, c - dir * bw / 2);
-    box(x0, x1, dh, H, c - dir * bw / 2, c + dir * bw / 2, WHITE, false);
-    [-1, 1].forEach(sd => {  // the two leaning jambs
-      const zb = c + sd * bw / 2, zt = c + sd * tw / 2, v = [];
-      [x0, x1].forEach(x => v.push([x, 0, zb], [x, dh, zb], [x, dh, zt]));
-      const P = [], T = (i, j, k) => P.push(...v[i], ...v[j], ...v[k]);
-      T(0, 1, 2); T(3, 5, 4); T(0, 2, 5); T(0, 5, 3); T(1, 4, 5); T(1, 5, 2);
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals();
-      const m = new THREE.Mesh(g, WHITE); m.material.side = THREE.DoubleSide; m.castShadow = m.receiveShadow = true; scene.add(m);
-    });
-    z = c + dir * bw / 2;
+// a wall that runs along z at x = x0..x1, cut by doorways that narrow towards the top and by tall windows
+function portalWall(x0, x1, zA, zB, H, ops, tw, dh) {
+  // ops: { c: z centre, w: width, win: [sill, head] for a window }
+  let z = zA; const dir = zB < zA ? -1 : 1, xm = (x0 + x1) / 2;
+  ops.slice().sort((p, q) => dir * (p.c - q.c)).forEach(o => {
+    const c = o.c, bw = o.w, a = c - dir * bw / 2, b = c + dir * bw / 2;
+    box(x0, x1, 0, H, z, a);
+    if (o.win) {
+      const [y0, y1] = o.win;
+      box(x0, x1, 0, y0, a, b); box(x0, x1, y1, H, a, b, WHITE, false);
+      const gl = new THREE.Mesh(new THREE.PlaneGeometry(bw, y1 - y0), GLASS); gl.rotation.y = Math.PI / 2; gl.position.set(xm, (y0 + y1) / 2, c); scene.add(gl);
+      box(xm - .025, xm + .025, y0, y1, c - .025, c + .025, DARK, false);
+      for (let y = y0 + 2.3; y < y1 - .6; y += 2.3) box(xm - .02, xm + .02, y - .02, y + .02, a, b, DARK, false);
+    } else {
+      box(x0, x1, dh, H, a, b, WHITE, false);
+      [-1, 1].forEach(sd => {  // the two leaning jambs
+        const zb = c + sd * bw / 2, zt = c + sd * tw / 2, v = [];
+        [x0, x1].forEach(x => v.push([x, 0, zb], [x, dh, zb], [x, dh, zt]));
+        const P = [], T = (i, j, k) => P.push(...v[i], ...v[j], ...v[k]);
+        T(0, 1, 2); T(3, 5, 4); T(0, 2, 5); T(0, 5, 3); T(1, 4, 5); T(1, 5, 2);
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals();
+        const m = new THREE.Mesh(g, WHITE); m.material.side = THREE.DoubleSide; m.castShadow = m.receiveShadow = true; scene.add(m);
+      });
+    }
+    z = b;
   });
   box(x0, x1, 0, H, z, zB);
+}
+
+// ---------- outside: a wide garden on the bank of the Nile, old Cairo across the water, under cloud ----------
+function garden(S, X1, zc) {
+  const N = S.nave, L = N.len, W = N.w;
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(520, 32, 16), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false }));
+  dome.position.set(0, -20, zc); dome.renderOrder = -2; scene.add(dome);
+  const flat = (w, d, x, y, z, mat) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); scene.add(m); return m; };
+  flat(1100, 1100, 0, -.06, zc, new THREE.MeshLambertMaterial({ color: '#67754F' }));                 // lawn
+  flat(190, 1100, 62 + 95, -.04, zc, new THREE.MeshStandardMaterial({ color: '#61747D', roughness: .28, metalness: .1 }));  // the river
+  flat(6, 70, 0, -.03, N.lobby + 36, new THREE.MeshLambertMaterial({ color: '#CFC8BA' }));           // the path to the door
+  flat(3.5, 1100, 58, -.03, zc, new THREE.MeshLambertMaterial({ color: '#CFC8BA' }));               // the walk along the water
+  cityTex.repeat.set(3, 1);
+  const city = new THREE.Mesh(new THREE.PlaneGeometry(1100, 46), new THREE.MeshBasicMaterial({ map: cityTex, transparent: true, fog: false, opacity: .85 }));
+  city.rotation.y = -Math.PI / 2; city.position.set(256, 21, zc); scene.add(city);
+  // palms and round trees, scattered, thick along the water
+  let s = 77; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const spots = [];
+  for (let z = zc - 260; z < zc + 260; z += 7 + rnd() * 6) spots.push([54 + rnd() * 2.5, z, 0]);
+  let guard = 0;
+  while (spots.length < 230 && guard++ < 4000) {
+    const x = -190 + rnd() * 240, z = zc - 200 + rnd() * 400;
+    if (Math.abs(x) < X1 + 3.5 && z < N.lobby + 4 && z > -L - 4) continue;
+    if (Math.abs(x) < 5 && z > 0) continue;
+    spots.push([x, z, rnd() < .45 ? 0 : 1]);
+  }
+  const trunkM = new THREE.MeshLambertMaterial({ color: '#7B6248' }), palmM = new THREE.MeshLambertMaterial({ color: '#5C7046', flatShading: true, side: THREE.DoubleSide }), leafM = new THREE.MeshLambertMaterial({ color: '#566B45', flatShading: true });
+  const nP = spots.filter(p => !p[2]).length, nR = spots.length - nP;
+  const tg = new THREE.CylinderGeometry(.14, .24, 1, 6).translate(0, .5, 0);
+  const pt = new THREE.InstancedMesh(tg, trunkM, nP), pc = new THREE.InstancedMesh(new THREE.ConeGeometry(3, 1.5, 9, 1, true), palmM, nP);
+  const rt = new THREE.InstancedMesh(tg, trunkM, nR), rc = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leafM, nR), D = new THREE.Object3D();
+  let a = 0, b = 0;
+  spots.forEach(([x, z, k]) => {
+    D.rotation.set(0, rnd() * 6, 0);
+    if (!k) {
+      const h = 6.5 + rnd() * 4.5;
+      D.position.set(x, 0, z); D.scale.set(1, h, 1); D.updateMatrix(); pt.setMatrixAt(a, D.matrix);
+      D.position.y = h + .3; D.scale.set(1, 1, 1); D.updateMatrix(); pc.setMatrixAt(a++, D.matrix);
+    } else {
+      const r = 2 + rnd() * 1.7, h = 1.6 + rnd() * 1.4;
+      D.position.set(x, 0, z); D.scale.set(1.4, h + .6, 1.4); D.updateMatrix(); rt.setMatrixAt(b, D.matrix);
+      D.position.y = h + r * .8; D.scale.set(r, r * .85, r); D.updateMatrix(); rc.setMatrixAt(b++, D.matrix);
+    }
+  });
+  scene.add(pt, pc, rt, rc);
 }
 
 async function build() {
@@ -167,25 +248,38 @@ async function build() {
   floorMesh.rotation.x = -Math.PI / 2; floorMesh.position.set(0, 0, zc); floorMesh.receiveShadow = true; scene.add(floorMesh);
 
   // daylight comes down through the hall roof at a slant; one shadow map covers the whole building
-  sun.position.set(.3 * 34, 34, zc + .46 * 34); sun.target.position.set(0, 0, zc);
+  sun.position.set(.52 * 34, 34, zc + .5 * 34); sun.target.position.set(0, 0, zc);
   const sc = sun.shadow.camera; sc.up.set(0, 0, -1);
-  sc.left = -(X1 + 6); sc.right = X1 + 6; sc.top = fl / 2 + 6; sc.bottom = -(fl / 2 + 6); sc.near = 4; sc.far = 60; sc.updateProjectionMatrix();
+  sc.left = -(X1 + 10); sc.right = X1 + 10; sc.top = fl / 2 + 6; sc.bottom = -(fl / 2 + 6); sc.near = 4; sc.far = 70; sc.updateProjectionMatrix();
   sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 2048 : 4096); sun.shadow.bias = -.0006; sun.shadow.normalBias = .035;
 
-  // the great hall: two long walls with leaning doorways into the galleries, and the end wall
+  garden(S, X1, zc);
+
+  // the great hall: two long walls with leaning doorways into the galleries and tall windows between them, and the end wall
   [-1, 1].forEach(s => {
-    const doors = S.rooms.filter(r => r.s === s).map(r => r.z0 - RM.l / 2);
-    portalWall(s * W, s * (W + T), N.lobby, -L, N.h, doors, 4.2, 2.9, 4.9);
+    const rs = S.rooms.filter(r => r.s === s).sort((p, q) => q.z0 - p.z0);
+    const ops = rs.map(r => ({ c: r.z0 - RM.l / 2, w: 6 }));
+    let z = -.5;                                                           // windows wherever the wall has the garden behind it
+    rs.concat([{ z0: -L - T + .4 }]).forEach(r => {
+      const a = z, b = r.z0 + T, len = a - b - 1.2, n = len > 7 ? 2 : 1, ww = Math.min(3.2, len / n - (n - 1) * .5);
+      if (ww > .9) for (let i = 0; i < n; i++) ops.push({ c: a - .6 - len * (i + .5) / n, w: ww, win: [.45, 7.5] });
+      z = r.z0 - RM.l - T;
+    });
+    portalWall(s * W, s * (W + T), N.lobby, -L, N.h, ops, 4.4, 5.3);
     foot(s * W, N.lobby, s * W, -L, -s, 0);
   });
   const end = box(-W - T, W + T, 0, N.h, -L - T, -L, new THREE.MeshLambertMaterial({ map: triTex }));
   triTex.repeat.set(2, 1.8); foot(-W, -L, W, -L, 0, 1, 1.6);
-  box(-W - T, W + T, 0, N.h, N.lobby, N.lobby + T);                     // the wall behind you as you come in
+  // the way in: a wall of glass on to the garden
+  const ez = N.lobby, gw = 3.7, gh = 3.25;
+  box(-W - T, -gw, 0, N.h, ez, ez + T); box(gw, W + T, 0, N.h, ez, ez + T); box(-gw, gw, gh, N.h, ez, ez + T, WHITE, false);
+  const eg = new THREE.Mesh(new THREE.PlaneGeometry(gw * 2, gh), GLASS); eg.position.set(0, gh / 2, ez + T / 2); scene.add(eg);
+  for (let x = -gw; x <= gw + .01; x += gw / 3) box(x - .03, x + .03, 0, gh, ez + T / 2 - .03, ez + T / 2 + .03, DARK, false);
+  box(-gw, gw, 2.3, 2.36, ez + T / 2 - .03, ez + T / 2 + .03, DARK, false);
+  COLL.push([-gw, ez + .1, gw, ez + .1]);
   box(-W, W, 3.7, N.h, -.35, 0, WHITE, false);                           // the lobby is low, then the hall opens up
   box(-W, W, 3.7, 3.95, 0, N.lobby, SOFFIT, false);
-  [1.6, 4, 6.4].forEach(z => { if (z < N.lobby - .8) { const st = new THREE.Mesh(new THREE.PlaneGeometry(W * 2 - 3, .32), LIGHT); st.rotation.x = Math.PI / 2; st.position.set(0, 3.695, z); scene.add(st); } });
-  // hall ceiling: a sheet of daylight behind deep white fins
-  const sky = new THREE.Mesh(new THREE.PlaneGeometry(W * 2, L), LIGHT); sky.rotation.x = Math.PI / 2; sky.position.set(0, N.h, -L / 2); scene.add(sky);
+  // hall roof: open to the sky between deep white fins
   const finGeo = new THREE.BoxGeometry(W * 2, 1.5, .14), fins = new THREE.InstancedMesh(finGeo, new THREE.MeshLambertMaterial({ color: '#ECE9E2' }), Math.floor(L / 1.6));
   const M4 = new THREE.Matrix4(); for (let i = 0; i < fins.count; i++) { M4.makeTranslation(0, N.h - .75, -.8 - i * 1.6); fins.setMatrixAt(i, M4); } fins.castShadow = fins.receiveShadow = true; scene.add(fins);
 
@@ -195,8 +289,11 @@ async function build() {
     box(xb, xb + s * T, 0, RM.h, za + T, zb - T);                         // back wall
     box(xa, xb, 0, RM.h, za, za + T); box(xa, xb, 0, RM.h, zb - T, zb);   // side walls
     foot(xb, za, xb, zb, -s, 0); foot(xa, za, xb, za, 0, -1); foot(xa, zb, xb, zb, 0, 1); foot(xa, za, xa, zb, s, 0, .8);
-    box(xa, xb + s * T, RM.h, RM.h + .25, za + T, zb - T, SOFFIT, false); // the roof keeps the daylight out
-    const lg = new THREE.Mesh(new THREE.PlaneGeometry(RM.d - 3.4, RM.l - 3.4), LIGHT); lg.rotation.x = Math.PI / 2; lg.position.set(xm, RM.h - .01, zm); scene.add(lg);
+    // the roof, with a long skylight cut in it
+    const hx = 1.5, hz = 3.4, R0 = RM.h, R1 = RM.h + .3;
+    box(xa, xm - s * hx, R0, R1, za + T, zb - T, SOFFIT, false); box(xm + s * hx, xb + s * T, R0, R1, za + T, zb - T, SOFFIT, false);
+    box(xm - hx, xm + hx, R0, R1, za + T, zm + hz, SOFFIT, false); box(xm - hx, xm + hx, R0, R1, zm - hz, zb - T, SOFFIT, false);
+    [-1.7, 0, 1.7].forEach(o => box(xm - hx, xm + hx, R0 + .02, R1, zm + o - .04, zm + o + .04, DARK, false));
     // a track for the lamps, a little way out from the walls
     const tr = 1.25, ty = RM.h - .1;
     box(xb - s * tr - .02, xb - s * tr + .02, ty, ty + .04, za - tr, zb + tr, DARK, false);
@@ -260,8 +357,9 @@ async function build() {
   // the paintings
   const loader = new THREE.TextureLoader();
   const frameMat = new THREE.MeshLambertMaterial({ color: '#FFFFFF' });
-  const dropMat = new THREE.MeshBasicMaterial({ map: dropTex, transparent: true, depthWrite: false, opacity: .6 });
-  const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, toneMapped: false, opacity: .9 });
+  const dropMat = new THREE.MeshBasicMaterial({ map: dropTex, transparent: true, depthWrite: false, opacity: .9 });
+  const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, toneMapped: false, opacity: 1 });
+  const glowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, toneMapped: false, opacity: .42 });
   const lampG = new THREE.CylinderGeometry(.045, .055, .17, 14).rotateX(Math.PI / 2), lamps = new THREE.InstancedMesh(lampG, DARK, S.works.length);
   const stemG = new THREE.CylinderGeometry(.008, .008, 1, 6).translate(0, .5, 0), stems = new THREE.InstancedMesh(stemG, DARK, S.works.length), D = new THREE.Object3D();
   let loaded = 0;
@@ -275,8 +373,9 @@ async function build() {
     drop.position.set(.02, -.05, -.03); drop.renderOrder = 2; g.add(drop);
     // its own lamp on the track above, and the light that lamp throws on the wall
     const ceil = w.room == null ? N.h : RM.h, top = Math.min(ceil - w.y - .12, w.h / 2 + 2.6), bot = -w.h / 2 - .75;
-    const pool = new THREE.Mesh(new THREE.PlaneGeometry(w.w * 1.25 + 1.5, top - bot), poolMat);
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(w.w * 1.12 + 1.15, top - bot), poolMat);
     pool.position.set(0, (top + bot) / 2, -.034); pool.renderOrder = 1; g.add(pool);
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(w.w + 1.5, 1.7), glowMat); glow.rotation.x = -Math.PI / 2; glow.position.set(0, .014 - w.y, .95); glow.renderOrder = 1; g.add(glow);
     const nx = Math.sin(w.rot), nz = Math.cos(w.rot), ly = w.y + Math.min(top - .22, w.h / 2 + 2.2);
     D.position.set(w.x + nx * 1.25, ly, w.z + nz * 1.25); D.scale.set(1, 1, 1); D.lookAt(w.x, w.y, w.z); D.updateMatrix(); lamps.setMatrixAt(i, D.matrix);
     D.rotation.set(0, 0, 0); D.scale.set(1, Math.max(.01, ceil - .08 - ly), 1); D.updateMatrix(); stems.setMatrixAt(i, D.matrix);
@@ -386,7 +485,7 @@ function people(S) {
   const stopAt = w => { const nx = Math.sin(w.rot), nz = Math.cos(w.rot); return { x: w.x + nx * 1.75, z: w.z + nz * 1.75, face: Math.atan2(-nx, -nz), w }; };
   const routes = [];
   S.rooms.forEach((r, k) => { const st = S.works.filter(w => w.room === k).map(stopAt); if (st.length > 1) routes.push(st); });
-  const hall = x => [{ x, z: N.lobby - 2.5, face: Math.PI }, { x: x * .8, z: -L * .5, face: x > 0 ? -Math.PI / 2 : Math.PI / 2 }, { x: x * .6, z: -L + 4.2, face: Math.PI }];
+  const hall = x => [{ x, z: -9, face: x > 0 ? -Math.PI / 2 : Math.PI / 2 }, { x: x * .8, z: -L * .5, face: x > 0 ? -Math.PI / 2 : Math.PI / 2 }, { x: x * .6, z: -L + 4.2, face: Math.PI }];
   const pick = (touch ? [0, 3, 6] : [0, 2, 3, 5, 6]).map(i => routes[i % routes.length]).filter(Boolean);
   [...new Set(pick)].concat([hall(2.1)], touch ? [] : [hall(-2.3)]).forEach((route, k) => {
     const n = make(); n.route = route; n.i = (k * 3) % route.length; n.dir = k % 2 ? 1 : -1;
