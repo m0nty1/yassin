@@ -1183,26 +1183,97 @@ function nearest() {
 }
 
 // ---------- music: one tune for the whole house; it starts when you walk in, and one button turns it off ----------
-const BPM = 100;
+// The playlist. Beethoven and Vivaldi are free-licence recordings played from Wikimedia Commons (credit shown);
+// Umm Kulthum and Abdel Halim play from their official YouTube uploads in a small visible player.
+const WM = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/', WF = 'https://commons.wikimedia.org/wiki/File:';
+const wm = (h, f) => WM + h + '/' + f + '/' + f + '.mp3';
+const TRACKS = [
+  { t: 'Spring, The Four Seasons', by: 'Vivaldi', bpm: 104, cr: 'John Harrison, violin · CC BY-SA 4.0',
+    f: 'Vivaldi_-_Four_Seasons_1_Spring_mvt_1_Allegro_-_John_Harrison_violin.oga', h: 'f/ff' },
+  { t: 'Ahwak', by: 'Abdel Halim Hafez', yt: 'Od6LJhVvNOI', bpm: 92 },
+  { t: 'Symphony No. 5, first movement', by: 'Beethoven', bpm: 108, cr: 'Public domain recording',
+    f: 'Ludwig_van_Beethoven_-_Symphonie_5_c-moll_-_1._Allegro_con_brio.ogg', h: '5/5b' },
+  { t: 'Enta Omri', by: 'Umm Kulthum', yt: 'voX61IE_DlQ', bpm: 96 },
+  { t: 'Winter, The Four Seasons', by: 'Vivaldi', bpm: 100, cr: 'John Harrison, violin · CC BY-SA 4.0',
+    f: 'Vivaldi_-_Four_Seasons_4_Winter_mvt_1_Allegro_non_molto_-_John_Harrison_violin.oga', h: '2/2a' },
+  { t: 'Ala Hesb Wedad', by: 'Abdel Halim Hafez', yt: 'p8geoEgdrr0', bpm: 100 },
+  { t: 'Moonlight Sonata, first movement', by: 'Beethoven', bpm: 84, cr: 'Bernd Krueger, piano · CC BY-SA 2.0 DE',
+    f: 'Beethoven_Moonlight_1st_movement.ogg', h: 'e/eb' }
+];
 const music = {
-  el: null, dance: true, btn: document.getElementById('stMusic'),
+  el: null, yt: null, ytReady: false, i: 0, fails: 0,
+  btn: document.getElementById('stMusic'), box: document.getElementById('stPlayer'),
   on() { try { return localStorage.getItem('yassin-music') !== 'off'; } catch (e) { return true; } },
-  beat(t) { const a = this.el; return (a && !a.paused && a.readyState > 2 && a.currentTime > 0 ? a.currentTime : t / 1000) * BPM / 60; },
-  label() { if (this.btn) { const on = this.on(); this.btn.textContent = on ? T('Music on') : T('Music off'); this.btn.setAttribute('aria-pressed', on); this.btn.classList.toggle('off', !on); } },
+  get dance() { return this.on(); },
+  get tr() { return TRACKS[this.i]; },
+  beat(t) {
+    const a = this.el, tr = this.tr;
+    return (!tr.yt && a && !a.paused && a.readyState > 2 && a.currentTime > 0 ? a.currentTime : t / 1000) * tr.bpm / 60;
+  },
+  label() {
+    const on = this.on(), tr = this.tr;
+    if (this.btn) { this.btn.textContent = on ? T('Music on') : T('Music off'); this.btn.setAttribute('aria-pressed', on); this.btn.classList.toggle('off', !on); }
+    if (!this.box) return;
+    this.box.hidden = !(on && entered); this.box.classList.toggle('yt', !!tr.yt);
+    this.box.querySelector('#stTrack').textContent = T(tr.t);
+    this.box.querySelector('#stBy').textContent = T(tr.by);
+    const c = this.box.querySelector('#stCredit');
+    c.textContent = tr.yt ? T('Official upload on YouTube') : T(tr.cr);
+    c.href = tr.yt ? 'https://www.youtube.com/watch?v=' + tr.yt : WF + tr.f;
+  },
+  api() {
+    if (this.apiAsked) return; this.apiAsked = true;
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (prev) prev(); this.ytReady = true; if (this.on() && entered && this.tr.yt) this.play(); };
+    const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.async = true; document.head.appendChild(sc);
+  },
+  stop() { if (this.el) this.el.pause(); if (this.yt && this.yt.pauseVideo) try { this.yt.pauseVideo(); } catch (e) {} },
   play() {
-    if (!this.on()) return;
-    if (!this.el) { const a = this.el = new Audio('audio/museum.mp3'); a.loop = true; a.volume = .42; a.preload = 'auto'; }
+    this.label(); if (!this.on() || !entered) return;
+    const tr = this.tr;
+    if (tr.yt) {
+      if (this.el) this.el.pause();
+      if (!this.ytReady) return this.api();
+      if (this.yt && this.yt.loadVideoById) { if (this.ytId === tr.yt) this.yt.playVideo(); else this.yt.loadVideoById(tr.yt); this.ytId = tr.yt; return; }
+      if (this.yt) return;
+      this.ytId = tr.yt;
+      this.yt = new YT.Player('stYT', {
+        width: 200, height: 200, videoId: tr.yt, host: 'https://www.youtube-nocookie.com',
+        playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+        events: {
+          onReady: e => { e.target.setVolume(45); if (this.on() && this.tr.yt) e.target.playVideo(); else e.target.pauseVideo(); },
+          onStateChange: e => { if (e.data === 0) this.next(1); if (e.data === 1) this.fails = 0; },
+          onError: () => this.skip()
+        }
+      });
+      return;
+    }
+    if (this.yt && this.yt.pauseVideo) try { this.yt.pauseVideo(); } catch (e) {}
+    if (!this.el) {
+      const a = this.el = new Audio(); a.volume = .42; a.preload = 'auto';
+      a.addEventListener('ended', () => this.next(1));
+      a.addEventListener('error', () => this.skip());
+      a.addEventListener('playing', () => { this.fails = 0; });
+    }
+    const src = wm(tr.h, tr.f);
+    if (this.el.src !== src) this.el.src = src;
     this.el.play().catch(() => {});
   },
-  toggle() { try { localStorage.setItem('yassin-music', this.on() ? 'off' : 'on'); } catch (e) {} this.label(); if (this.on()) this.play(); else if (this.el) this.el.pause(); }
+  skip() { if (++this.fails < TRACKS.length) this.next(1); },   // a track that will not load: try the next one, once round
+  next(d) { this.i = (this.i + d + TRACKS.length) % TRACKS.length; this.play(); },
+  toggle() { try { localStorage.setItem('yassin-music', this.on() ? 'off' : 'on'); } catch (e) {} if (this.on()) this.play(); else { this.stop(); this.label(); } }
 };
 music.label();
 if (music.btn) music.btn.addEventListener('click', () => music.toggle());
-document.addEventListener('visibilitychange', () => { if (!music.el) return; if (document.hidden) music.el.pause(); else if (entered) music.play(); });
+if (music.box) {
+  music.box.querySelector('#stMNext').addEventListener('click', () => { music.fails = 0; music.next(1); });
+  music.box.querySelector('#stMPrev').addEventListener('click', () => { music.fails = 0; music.next(-1); });
+}
+document.addEventListener('visibilitychange', () => { if (!entered) return; if (document.hidden) music.stop(); else music.play(); });
 
 // ---------- start ----------
 function start() {
-  entered = true; music.play(); root.classList.add('in'); ui.intro.setAttribute('aria-hidden', 'true');
+  entered = true; music.api(); music.play(); root.classList.add('in'); ui.intro.setAttribute('aria-hidden', 'true');
   if (!touch) lock();
   setTimeout(() => root.classList.add('hinted'), 6000);
 }

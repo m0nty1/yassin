@@ -409,6 +409,11 @@ def page_studio():
     <button class="st-pill" id="stMusic" type="button" aria-pressed="true">Music on</button>
     <button class="st-pill mouse-only" id="stLook" type="button">Mouse look</button>
   </div>
+  <aside class="st-player" id="stPlayer" hidden aria-label="Music">
+    <div class="st-yt"><div id="stYT"></div></div>
+    <div class="st-now"><b id="stTrack"></b><span id="stBy"></span><a id="stCredit" target="_blank" rel="noopener"></a></div>
+    <div class="st-pc"><button id="stMPrev" type="button" aria-label="Previous track">&#8249;</button><button id="stMNext" type="button">Next track</button></div>
+  </aside>
   <p class="st-hint" id="stHint"><span class="mouse-only">W A S D to walk · mouse to look · click a painting</span><span class="touch-only">Left thumb to walk · right thumb to look · tap a painting</span></p>
   {stick}
   <section class="st-card" id="stCard" hidden aria-live="polite">
