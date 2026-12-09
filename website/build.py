@@ -1,3 +1,5 @@
+import re
+import hashlib
 #!/usr/bin/env python3
 """Builds the YASSIN website pages from one shared layout."""
 import json, pathlib, re
@@ -173,6 +175,13 @@ LOGOS = [('reuters', 'Reuters'), ('ft', 'Financial Times'), ('ap', 'Associated P
          ('arabnews', 'Associated Press'), ('manassa', 'Al Manassa'), ('dailysabah', 'Daily Sabah'), ('africanews', 'Africanews')]
 
 # ---------- pages ----------
+def fresh(html):
+    """Add a short content stamp to our own scripts and styles, so a browser never keeps an old copy after an update."""
+    def v(m):
+        f = HERE / m.group(2)
+        return m.group(0) if not f.exists() else f'{m.group(1)}"{m.group(2)}?v={hashlib.md5(f.read_bytes()).hexdigest()[:8]}"'
+    return re.sub(r'((?:src|href)=)"(assets/[\w./-]+\.(?:js|css))"', v, html)
+
 def page_index():
     thumbs = lambda pics: '<div class="th">' + ''.join(f'<img src="{H(p)}" alt="" loading="lazy" decoding="async">' for p in pics) + '</div>'
     H = lambda p: ('img/home/' + p.rsplit('/', 1)[1][:-4] + '.webp') if ('identity/img/' in p or 'img/clothes/' in p) else variants(p)[0][0][0]
@@ -311,7 +320,7 @@ def page_works():
     by = {w['id']: w for w in WORKS_DATA}; stack = ''
     for k, i in enumerate(('ART-0060', 'ART-0007', 'ART-0118', 'FB-05', 'ART-0005', 'ART-0115')):
         w = by[i]; u = tsrc(w['src'], 640); cw = 170 if k != 2 else 200; ch = round(cw * w['h'] / w['w'])
-        stack += f'<div class="cv" style="--w:{cw}px;--h:{ch}px;--u:url({u})"><div class="cvb"><img src="{u}" alt="" decoding="async"><i class="sd l"></i><i class="sd r"></i><i class="sd t"></i><i class="sd b"></i></div></div>'
+        stack += f'<div class="cv" style="--w:{cw}px;--h:{ch}px;"><div class="cvb"><img src="{u}" alt="" decoding="async">' + ''.join(f'<i class="sd {k}" style="background-image:url({u})"></i>' for k in 'lrtb') + '</div></div>'
     return head('Works · YASSIN', 'Original paintings by YASSIN.') + nav('Works') + f'''
 <header class="wh"><div class="wrap">
   <div class="wh-top">
@@ -728,5 +737,5 @@ def filters(cats):
 
 for name, fn in [('index.html', page_index), ('works.html', page_works), ('studio.html', page_studio), ('clothing.html', page_clothing),
                  ('story.html', page_story), ('press.html', page_press), ('contact.html', page_contact), ('checkout.html', page_checkout), ('game.html', page_game)]:
-    (HERE / name).write_text(fn(), encoding='utf-8')
+    (HERE / name).write_text(fresh(fn()), encoding='utf-8')
     print('wrote', name)
