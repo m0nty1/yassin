@@ -407,7 +407,7 @@ async function build() {
     const up = lid(1, .12); lid(-1, .095);
     [-1, 1].forEach(s => { const c = add(new THREE.SphereGeometry(.13, 16, 12), INK); c.position.set(s * EW, EY, 0); });
     // the sunflower in it
-    const iris = new THREE.Group(); iris.position.set(0, EY, .1); iris.scale.setScalar(1.3); T3.add(iris);
+    const iris = new THREE.Group(); iris.position.set(0, EY, .1); iris.scale.setScalar(1.08); T3.add(iris);
     const pg = new THREE.SphereGeometry(1, 18, 12), pa = pg.attributes.position;
     for (let i = 0; i < pa.count; i++) { const y = (pa.getY(i) + 1) / 2, k = Math.pow(Math.sin(Math.PI * Math.pow(y, .8)), .7); pa.setXYZ(i, pa.getX(i) * .19 * k, y, pa.getZ(i) * .035 + y * y * .1 + Math.abs(pa.getX(i)) * .05 * k); }
     pg.computeVertexNormals();
