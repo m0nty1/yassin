@@ -305,7 +305,7 @@ def page_works():
     return head('Works · YASSIN', 'Original paintings by YASSIN.') + nav('Works') + f'''
 <header class="wh"><div class="wrap">
   <div class="wh-top">
-    <h1 class="wh-t">Works</h1>
+    <h1 class="wh-t" id="whT">Works</h1>
     <div class="wh-side">
       <p class="wh-l">Original paintings by Yassin, made in Cairo. Open one. If it speaks to you, ask for it.</p>
       <a class="wh-link" href="studio.html">Walk through the studio <span aria-hidden="true">→</span></a>
@@ -319,8 +319,8 @@ def page_works():
 ''' + f'''<main class="wrap"><div class="grid g4" id="grid">{cards}</div></main>
 ''' + contact_band() + footer() + product_view('painting') + SCRIPTS + f'''<script>
 products({json.dumps(items)});
-document.getElementById('filters').addEventListener('click', e => {{ const b = e.target.closest('button'); if (b) document.getElementById('whN').textContent = b.dataset.n; }});
 </script>
+<script src="assets/works.js"></script>
 </body>
 </html>
 '''
