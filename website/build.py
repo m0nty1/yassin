@@ -378,6 +378,7 @@ def page_studio():
 ''' + product_view('painting') + SCRIPTS + f'''<script>
 window.studioPv = products({json.dumps(items)});
 </script>
+<script>window.STUDIO_NET = {{ url: "https://ghrdgnwveywfqmthozso.supabase.co", key: "sb_publishable_zpkP-JrkZpOqAVbIe_W-Tg_ssC1iQHe" }};</script>
 <script type="module" src="assets/studio.js"></script>
 </body>
 </html>

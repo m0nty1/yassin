@@ -717,3 +717,8 @@ html.menu-open,html.menu-open body{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){.cvb{animation:none}}
 .wh-main .wh-t{font-size:clamp(72px,11.5vw,176px);white-space:nowrap}
+
+/* museum: how many other visitors are inside right now */
+.st-live{position:absolute;left:50%;top:112px;transform:translateX(-50%);margin:0;padding:.5em 1.1em;border-radius:99px;background:rgba(252,250,246,.9);font:500 12.5px/1.2 Inter,system-ui,sans-serif;letter-spacing:.02em;color:#3a3833;opacity:0;transition:opacity .4s;pointer-events:none;z-index:3;white-space:nowrap}
+.st-live.on{opacity:1}
+.studio:not(.in) .st-live,.studio.focused .st-live{opacity:0}
