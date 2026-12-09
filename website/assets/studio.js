@@ -384,85 +384,200 @@ async function build() {
   });
   COLL.push([-3.3, zr, 3.3, zr]);
 
-  // the far wall: a kinetic wall. Thousands of small tiles ride the curve; they turn over in waves and the marks appear one after
-  // another, each in its own technique. Walk up to it and the tiles in front of you stir.
-  const pic = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
-  Promise.all(['profile-icon', 'eye-inverted', 'totem-paint', 'sign-horiz'].map(n => pic('img/marks/' + n + '.webp'))).then(ims => {
-    const GX = touch ? 80 : 104, GY = touch ? 52 : 68, PITCH = 8.3 / GX, R = AR - .14, SPAN = GX * PITCH / R, Y0 = 1.55, NS = 4, K = 4;
-    const SC = [{ bg: '#EBB220', ink: '#1C1C1C', k: .86 }, { bg: '#1B1B1D', k: .8 }, { bg: '#F1E9D8', k: .9 }, { bg: '#F6F1E6', ink: '#1C1C1C', k: .74, crop: .7 }];
-    const atlas = canvasTex(GX, GY * NS, (g, w) => {
-      SC.forEach((s, i) => {
-        const c = document.createElement('canvas'); c.width = GX * K; c.height = GY * K; const x = c.getContext('2d'), im = ims[i];
-        const sh = im.height * (s.crop || 1), sc = Math.min(c.width / im.width, c.height / sh) * s.k, iw = im.width * sc, ih = sh * sc, ox = (c.width - iw) / 2, oy = (c.height - ih) / 2;
-        const th = s.ink ? K * .55 : K * .3;                                // fatten the line so it survives being made of tiles
-        for (let a = 0; a < 8; a++) x.drawImage(im, 0, 0, im.width, sh, ox + Math.cos(a * .785) * th, oy + Math.sin(a * .785) * th, iw, ih);
-        x.drawImage(im, 0, 0, im.width, sh, ox, oy, iw, ih);
-        if (s.ink) { x.globalCompositeOperation = 'source-in'; x.fillStyle = s.ink; x.fillRect(0, 0, c.width, c.height); }
-        x.globalCompositeOperation = 'destination-over'; x.fillStyle = s.bg; x.fillRect(0, 0, c.width, c.height);
-        g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, i * GY, w, GY);
-      });
+  const ticks = []; logoTick = t => { if (reduceMotion) return; const s = t / 1000; for (const f of ticks) f(s); };
+  // the far wall: the totem mark, built as a standing sculpture. A sunflower sits in the eye and looks at whoever walks up;
+  // its petals open and close, the eye blinks, the sun turns its rays, and now and then a petal lets go and falls.
+  {
+    const Z0 = -L - .4, EY = 3.75, EW = 2.55, EH = 1.08;
+    const INK = new THREE.MeshStandardMaterial({ color: '#1E1D1C', roughness: .5 }), SUN = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .55 });
+    const SUN2 = new THREE.MeshStandardMaterial({ color: '#E29C00', roughness: .6 }), SEED = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: .7 });
+    const T3 = new THREE.Group(); T3.position.set(0, 0, Z0); scene.add(T3);
+    const add = (g, m, p = T3) => { const o = new THREE.Mesh(g, m); o.castShadow = true; p.add(o); return o; };
+    // the stem: a column that flares at the foot and under the eye
+    const st = new THREE.Shape(), sw = y => .3 + .34 * Math.pow(Math.abs(y - 1.3) / 1.3, 2.6);
+    for (let i = 0; i <= 30; i++) { const y = 2.6 * i / 30; i ? st.lineTo(sw(y), y) : st.moveTo(sw(y), y); }
+    for (let i = 30; i >= 0; i--) { const y = 2.6 * i / 30; st.lineTo(-sw(y), y); }
+    const sg = new THREE.ExtrudeGeometry(st, { depth: .3, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 4, curveSegments: 30 }); sg.translate(0, 0, -.15);
+    add(sg, INK);
+    // the eye: two lids drawn as thick brush lines
+    const lid = (s, r) => {
+      const pts = []; for (let i = 0; i <= 40; i++) { const u = i / 40; pts.push(new THREE.Vector3(-EW + 2 * EW * u, s * EH * Math.pow(Math.sin(Math.PI * u), .82), 0)); }
+      const G = new THREE.Group(); G.position.y = EY; T3.add(G); add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 90, r, 14), INK, G); return G;
+    };
+    const up = lid(1, .12); lid(-1, .095);
+    [-1, 1].forEach(s => { const c = add(new THREE.SphereGeometry(.13, 16, 12), INK); c.position.set(s * EW, EY, 0); });
+    // the sunflower in it
+    const iris = new THREE.Group(); iris.position.set(0, EY, .1); iris.scale.setScalar(1.08); T3.add(iris);
+    const pg = new THREE.SphereGeometry(1, 18, 12), pa = pg.attributes.position;
+    for (let i = 0; i < pa.count; i++) { const y = (pa.getY(i) + 1) / 2, k = Math.pow(Math.sin(Math.PI * Math.pow(y, .8)), .7); pa.setXYZ(i, pa.getX(i) * .19 * k, y, pa.getZ(i) * .035 + y * y * .1 + Math.abs(pa.getX(i)) * .05 * k); }
+    pg.computeVertexNormals();
+    const petals = [];
+    [[13, .8, .3, SUN, .02], [13, .62, .28, SUN2, -.05]].forEach(([n, len, r0, mat, z], ring) => {
+      for (let i = 0; i < n; i++) {
+        const a = (i + ring * .5) / n * Math.PI * 2, p = add(pg, mat, iris);
+        p.rotation.order = 'ZXY'; p.rotation.z = a - Math.PI / 2; p.position.set(Math.cos(a) * r0, Math.sin(a) * r0, z); p.scale.set(1, len, 1);
+        petals.push({ p, a, ring });
+      }
     });
-    atlas.magFilter = atlas.minFilter = THREE.NearestFilter; atlas.generateMipmaps = false; atlas.anisotropy = 1;
-    const n = GX * GY, cell = new Float32Array(n * 2), rnd = new Float32Array(n);
-    let q = 7; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
-    for (let j = 0, k = 0; j < GY; j++) for (let i = 0; i < GX; i++, k++) { cell[k * 2] = (i + .5) / GX; cell[k * 2 + 1] = (j + .5) / GY; rnd[k] = rn(); }
-    const tg = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(PITCH * .9, PITCH * .9));
-    tg.instanceCount = n;
-    tg.setAttribute('aCell', new THREE.InstancedBufferAttribute(cell, 2)); tg.setAttribute('aRnd', new THREE.InstancedBufferAttribute(rnd, 1));
-    const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
-      uMap: { value: null }, uTime: { value: 0 }, uT: { value: 9 }, uFrom: { value: 0 }, uTo: { value: 0 }, uMode: { value: 0 }, uPX: { value: 0 }, uNear: { value: 0 },
-      uGeo: { value: new THREE.Vector4(R, SPAN, Y0, GY * PITCH) }, uCz: { value: -L + ad }
-    }]);
-    U.uMap.value = atlas;
-    const tm = new THREE.ShaderMaterial({
-      uniforms: U, fog: true, side: THREE.DoubleSide,
-      vertexShader: `
-        attribute vec2 aCell; attribute float aRnd;
-        uniform float uTime, uT, uFrom, uTo, uMode, uPX, uNear, uCz; uniform vec4 uGeo; uniform sampler2D uMap;
-        varying vec3 vCol; varying float vSh;
-        #include <fog_pars_vertex>
-        void main() {
-          float u = aCell.x, v = aCell.y, th = (u - .5) * uGeo.y;
-          vec3 base = vec3(uGeo.x * sin(th), uGeo.z + v * uGeo.w, uCz - uGeo.x * cos(th));
-          vec2 c = vec2((u - .5) * 1.55, v - .5);
-          float d = uMode < .5 ? u + .06 * sin(v * 9.) : uMode < 1.5 ? length(c) * 1.25 : uMode < 2.5 ? (1. - v) + .07 * sin(u * 14.) : uMode < 3.5 ? aRnd : 1. - u + .06 * sin(v * 9.);
-          float p = clamp((uT - d * 1.7 - aRnd * .12) / .75, 0., 1.); p = p * p * (3. - 2. * p);
-          float prox = uNear * exp(-pow((base.x - uPX) / 1.1, 2.));
-          float a = p * 3.14159 + .07 * sin(uTime * 1.3 + aRnd * 6.283) + prox * 1.05 * sin(uTime * 3.2 - v * 7. + aRnd);
-          float lift = sin(p * 3.14159) * .09 + prox * .05;
-          vec3 lp = vec3(position.x * cos(a), position.y, position.x * sin(a) + lift);
-          vec3 t = vec3(cos(th), 0., sin(th)), nn = vec3(-sin(th), 0., cos(th));
-          vec3 wp = base + t * lp.x + vec3(0., 1., 0.) * lp.y + nn * lp.z;
-          float s = p < .5 ? uFrom : uTo;
-          vCol = texture2D(uMap, vec2(u, 1. - (s + 1. - v) / ${NS}.)).rgb;
-          vSh = (.66 + .34 * abs(cos(a))) * (.95 + .07 * aRnd) * (.9 + .1 * v);
-          vec4 mvPosition = viewMatrix * vec4(wp, 1.);
-          gl_Position = projectionMatrix * mvPosition;
-          #include <fog_vertex>
-        }`,
+    const NSD = 150, seeds = new THREE.InstancedMesh(new THREE.SphereGeometry(.034, 8, 6), SEED, NSD), D = new THREE.Object3D(), col = new THREE.Color();
+    for (let i = 0; i < NSD; i++) {
+      const r = .36 * Math.sqrt((i + .5) / NSD), a = i * 2.39996;
+      D.position.set(Math.cos(a) * r, Math.sin(a) * r, .06 + .13 * Math.sqrt(1 - Math.pow(r / .4, 2))); D.scale.setScalar(.75 + r * 1.6); D.updateMatrix();
+      seeds.setMatrixAt(i, D.matrix); seeds.setColorAt(i, col.set(i % 5 === 0 ? '#C98A12' : i % 2 ? '#3A2411' : '#24160B'));
+    }
+    const heart = new THREE.Group(); iris.add(heart); heart.add(seeds);
+    const dome = add(new THREE.SphereGeometry(.4, 32, 16), new THREE.MeshStandardMaterial({ color: '#1F130A', roughness: .8 }), heart); dome.scale.z = .36;
+    // the sun over it: a half ring and eleven rays
+    const sun = new THREE.Group(); sun.position.set(0, EY + EH + .05, 0); T3.add(sun);
+    add(new THREE.TorusGeometry(1.02, .13, 16, 60, Math.PI), SUN, sun);
+    [-1, 1].forEach(s => { const c = add(new THREE.SphereGeometry(.13, 14, 10), SUN, sun); c.position.x = s * 1.02; });
+    const rg = new THREE.CapsuleGeometry(.075, .5, 6, 14), rays = [];
+    for (let i = 0; i < 11; i++) { const a = Math.PI * (i + .5) / 11, r = add(rg, SUN, sun); r.rotation.z = a - Math.PI / 2; rays.push({ r, a }); }
+    // petals that let go
+    const NF = 9, fall = new THREE.InstancedMesh(pg, SUN, NF), fs = []; fall.castShadow = true; scene.add(fall);
+    for (let i = 0; i < NF; i++) fs.push({ o: i / NF, x: (Math.sin(i * 7.3) * .5) * 4.2, sp: .055 + (i % 3) * .012, ph: i * 2.1 });
+    solidRect(-.75, Z0 - .3, .75, Z0 + .3); blob(0, Z0 + .1, 2.6, 1.6);
+    let look = 0, lx = 0;
+    const pose = s => {
+      // a blink every few seconds; the flower closes with it
+      const bt = s % 6.5, bl = bt < .5 ? Math.sin(Math.PI * bt / .5) : 0;
+      up.scale.y = 1 - 1.72 * bl;
+      for (const m of petals) m.p.rotation.x = .1 + m.ring * .22 + .13 * Math.sin(s * 1.5 - m.a * 2 + m.ring) + bl * 1.05;
+      heart.rotation.z = s * .22;
+      const ty = Math.max(-.75, Math.min(.75, Math.atan2(pos.x, Math.max(1.5, pos.z - Z0)) * 1.5)), tx = Math.max(-.62, Math.min(.62, pos.x * .2));
+      look += (ty - look) * .07; lx += (tx - lx) * .07;
+      iris.rotation.y = look; iris.position.x = lx; iris.rotation.x = -.06 + .03 * Math.sin(s * .7);
+      sun.rotation.z = .05 * Math.sin(s * .5);
+      for (const m of rays) { const d = 1.5 + .13 * Math.sin(s * 2.2 - m.a * 3); m.r.position.set(Math.cos(m.a) * d, Math.sin(m.a) * d, 0); m.r.scale.y = 1 + .22 * Math.sin(s * 2.2 - m.a * 3 + .8); }
+      fs.forEach((f, i) => {
+        const u = (s * f.sp + f.o) % 1, y = 6.6 - u * 6.7;
+        D.position.set(f.x + Math.sin(s * .9 + f.ph) * .5, y, Z0 + .9 + Math.cos(s * .7 + f.ph) * .5); D.rotation.set(s * 1.3 + f.ph, s * .8 + f.ph, Math.sin(s + f.ph) * 1.2);
+        D.scale.setScalar(u < .06 ? u / .06 * .55 : u > .96 ? 0 : .55); D.scale.y *= .8; D.updateMatrix(); fall.setMatrixAt(i, D.matrix);
+      });
+      fall.instanceMatrix.needsUpdate = true;
+    };
+    pose(1.6);
+    ticks.push(pose);
+  }
+  // two more moving pieces share the hall with it. Both are drawn by the graphics card from shapes and maths, so they stay sharp at any distance.
+  const GLN = `
+    float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+    float fbm(vec2 p) { float a = .5, s = 0.; for (int i = 0; i < 4; i++) { s += a * vn(p); p = p * 2.03 + 7.1; a *= .5; } return s; }`;
+  const markTex = n => { const t = new THREE.TextureLoader().load('img/marks/' + n + '.webp'); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return t; };
+  const ASP = { 'profile-icon': 900 / 885, 'eye-icon': 900 / 526, 'totem-icon': 692 / 900 }, MK = Object.keys(ASP);
+
+  // 1. over the way out: a painting that never dries. Brush strokes run along slow currents, and one mark after another is painted into it and washed away
+  {
+    const mk = MK.map(markTex), PW = 2 * W, PY0 = 3.95, PH = N.h - PY0;
+    const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: 0 }, uShow: { value: 0 }, uMask: { value: null }, uAsp: { value: 1 }, uSize: { value: new THREE.Vector2(PW, PH) } }]);
+    U.uMask.value = mk[0]; U.uAsp.value = ASP[MK[0]];
+    const mat = new THREE.ShaderMaterial({
+      uniforms: U, fog: true, transparent: true,
+      vertexShader: `varying vec2 vP; uniform vec2 uSize; \n#include <fog_pars_vertex>\n void main() { vP = uv * uSize; vec4 mvPosition = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition; \n#include <fog_vertex>\n }`,
       fragmentShader: `
-        varying vec3 vCol; varying float vSh;
+        varying vec2 vP; uniform vec2 uSize; uniform float uT, uShow, uAsp; uniform sampler2D uMask;
         #include <fog_pars_fragment>
+        ${GLN}
+        vec2 flow(vec2 p) { float a = fbm(p * .33 + vec2(uT * .02, -uT * .013)) * 12.566; return vec2(cos(a), sin(a)); }
         void main() {
-          gl_FragColor = vec4(vCol * vSh * .93, 1.);
+          float x = (vP.x - uSize.x * .5) / (uSize.x * .5), top = uSize.y - .5 - 1.75 * pow(abs(x), 2.2);
+          float edge = min(min(vP.y - .22, top - vP.y), uSize.x * .5 * (1. - abs(x)) - .3);
+          if (edge < 0.) discard;
+          vec2 p = vP, q = vP;
+          for (int i = 0; i < 7; i++) { p += flow(p) * .085; q -= flow(q) * .085; }           // follow the current both ways: paint dragged along it
+          float s1 = vn(p * 5.5 + uT * .12), s2 = vn(q * 5.5 - uT * .1), st = (s1 + s2) * .5, fine = vn(p * 26.) * .5 + vn(q * 26.) * .5;
+          float k = fbm(p * .42 + uT * .012) + (st - .5) * .5;
+          vec3 c = mix(vec3(.07, .13, .28), vec3(.184, .365, .62), smoothstep(.25, .55, k));
+          c = mix(c, vec3(.12, .36, .36), smoothstep(.5, .66, k) * .8);
+          c = mix(c, vec3(.96, .945, .91), smoothstep(.66, .8, k) * .75);
+          c = mix(c, vec3(.95, .717, .02), smoothstep(.74, .9, k + (s2 - .5) * .3));
+          // the mark, laid on in thick light paint
+          vec2 mc = (vP - vec2(uSize.x * .5, uSize.y * .47)) / 2.9; mc.x /= uAsp; mc += (vec2(s1, s2) - .5) * .014;
+          vec2 mu = mc + .5; float inb = step(0., mu.x) * step(mu.x, 1.) * step(0., mu.y) * step(mu.y, 1.);
+          float m = smoothstep(.1, .38, texture2D(uMask, mu).a) * inb;
+          float wipe = smoothstep(-.12, .12, uShow * 1.3 - .15 - fbm(vP * .9 + 3.));
+          m *= wipe;
+          vec3 ink = mix(vec3(.99, .97, .92), vec3(.98, .86, .45), smoothstep(.55, .9, s1 + (fine - .5) * .4));
+          c = mix(c, ink, m);
+          float relief = (fine - .5) * .5 + (st - .5) * .35;                                   // the ridges the bristles leave
+          c *= 1. + relief * (.5 + .4 * m);
+          c *= .93 * smoothstep(0., .05, edge) + .0;
+          gl_FragColor = vec4(c, 1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
           #include <fog_fragment>
         }`
     });
-    const wall = new THREE.Mesh(tg, tm); wall.frustumCulled = false; scene.add(wall);
-    const HOLD = 6.2, TURN = 2.7, CY = HOLD + TURN;
-    let step = -1;
-    logoTick = t => {
-      if (pos.z > -L + 60 && Math.abs(pos.x) > W) return;                   // not in sight from inside a far gallery
-      if (reduceMotion) return;
-      const s = t / 1000, k = Math.floor(s / CY), ph = s - k * CY;
-      if (k !== step) { step = k; U.uFrom.value = k % NS; U.uTo.value = (k + 1) % NS; U.uMode.value = k % 5; }
-      U.uTime.value = s; U.uT.value = ph - HOLD;
-      U.uPX.value = pos.x; const near = Math.max(0, Math.min(1, (pos.z - (-L + 9)) / -5));
-      U.uNear.value += (near - U.uNear.value) * .06;
-    };
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), mat); pl.position.set(0, PY0 + PH / 2, -.37); pl.rotation.y = Math.PI; scene.add(pl);
+    const CY = 16; let step = -1;
+    ticks.push(s => {
+      if (pos.z > 2) return;
+      const k = Math.floor(s / CY), ph = s - k * CY;
+      if (k !== step) { step = k; U.uMask.value = mk[k % 3]; U.uAsp.value = ASP[MK[k % 3]]; }
+      U.uT.value = s; U.uShow.value = Math.min(1, ph / 4) * (1 - Math.max(0, Math.min(1, (ph - 12) / 3.5)));
+    });
+  }
+
+  // 2. in the middle of the hall, up under the ribs: a flock of petals. It wanders, then gathers into a mark, holds it, and lets go
+  const pic = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+  Promise.all(MK.map(n => pic('img/marks/' + n + '.webp'))).then(ims => {
+    const NP = touch ? 1500 : 3200, CZ = -Math.round(L * .5), CYc = 5.35, HH = 3.3;
+    let q = 3; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
+    const homes = ims.map(im => {
+      const cw = 260, ch = Math.round(cw * im.height / im.width), c = document.createElement('canvas'); c.width = cw; c.height = ch;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, cw, ch);
+      const d = g.getImageData(0, 0, cw, ch).data, pts = [];
+      for (let i = 0; i < cw * ch; i++) if (d[i * 4 + 3] > 140) pts.push(i);
+      const sc = Math.min(HH / ch, 4.3 / cw), out = new Float32Array(NP * 2);
+      for (let i = 0; i < NP; i++) { const p = pts[Math.floor(rn() * pts.length)]; out[i * 2] = ((p % cw) + rn() - cw / 2) * sc; out[i * 2 + 1] = (ch / 2 - Math.floor(p / cw) - rn()) * sc; }
+      return out;
+    });
+    const sh = new THREE.Shape(); sh.moveTo(0, -.5); sh.bezierCurveTo(.42, -.25, .36, .25, 0, .5); sh.bezierCurveTo(-.36, .25, -.42, -.25, 0, -.5);
+    const g = new THREE.InstancedBufferGeometry().copy(new THREE.ShapeGeometry(sh, 5)); g.instanceCount = NP;
+    const scat = new Float32Array(NP * 3), rd = new Float32Array(NP), cl = new Float32Array(NP * 3), C = new THREE.Color(), PAL = ['#F2B705', '#F2B705', '#E29C00', '#FFD24A', '#F7E3A1', '#C8372D'];
+    for (let i = 0; i < NP; i++) {
+      scat[i * 3] = (rn() - .5) * 7.4; scat[i * 3 + 1] = (rn() - .5) * 2.6 + (rn() < .12 ? -1.4 : 0); scat[i * 3 + 2] = (rn() - .5) * 15; rd[i] = rn();
+      C.set(PAL[Math.floor(rn() * (rn() < .06 ? 6 : 5))]); cl[i * 3] = C.r; cl[i * 3 + 1] = C.g; cl[i * 3 + 2] = C.b;
+    }
+    g.setAttribute('aScat', new THREE.InstancedBufferAttribute(scat, 3)); g.setAttribute('aRnd', new THREE.InstancedBufferAttribute(rd, 1)); g.setAttribute('aCol', new THREE.InstancedBufferAttribute(cl, 3));
+    homes.forEach((h, i) => g.setAttribute('aH' + i, new THREE.InstancedBufferAttribute(h, 2)));
+    const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: 0 }, uG: { value: 0 }, uM: { value: 0 }, uC: { value: new THREE.Vector3(0, CYc, CZ) } }]);
+    const mat = new THREE.ShaderMaterial({
+      uniforms: U, fog: true, side: THREE.DoubleSide,
+      vertexShader: `
+        attribute vec3 aScat, aCol; attribute vec2 aH0, aH1, aH2; attribute float aRnd;
+        uniform float uT, uG, uM; uniform vec3 uC; varying vec3 vC;
+        #include <fog_pars_vertex>
+        mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+        void main() {
+          float g = clamp(uG * 1.7 - aRnd * .7, 0., 1.); g = g * g * (3. - 2. * g);
+          float r2 = fract(aRnd * 7.31), r3 = fract(aRnd * 13.7);
+          vec2 h = uM < .5 ? aH0 : uM < 1.5 ? aH1 : aH2;
+          vec3 home = uC + vec3(h, (r2 - .5) * .16);
+          vec3 sc = uC + aScat + vec3(sin(uT * .23 + aRnd * 6.283) * 1.1, sin(uT * .31 + r2 * 6.283) * .45, cos(uT * .19 + r3 * 6.283) * 1.6);
+          vec3 ctr = mix(sc, home, g) + sin(g * 3.14159) * vec3((r3 - .5) * 1.4, (r2 - .5) * 1.1, (aRnd - .5) * 2.4);
+          vec3 lp = position * (.085 + .05 * r2) * mix(1., .62, g); lp.y *= 1.5;
+          float spin = aRnd * 6.283 + (1. - g) * uT * (.4 + r2), tum = (1. - g) * (uT * (.8 + r3 * 1.4) + aRnd * 30.) + g * .3 * sin(uT * 1.9 + aRnd * 40.);
+          vec3 n = vec3(0., 0., 1.);
+          lp.xy = rot(spin) * lp.xy; lp.yz = rot(tum) * lp.yz; n.yz = rot(tum) * n.yz;
+          lp.xz = rot(tum * .6) * lp.xz; n.xz = rot(tum * .6) * n.xz;
+          vC = aCol * (.62 + .38 * abs(dot(n, normalize(vec3(.25, .8, .55))))) * (.92 + .1 * r3);
+          vec4 mvPosition = viewMatrix * vec4(ctr + lp, 1.);
+          gl_Position = projectionMatrix * mvPosition;
+          #include <fog_vertex>
+        }`,
+      fragmentShader: `varying vec3 vC; \n#include <fog_pars_fragment>\n void main() { gl_FragColor = vec4(vC, 1.); \n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n#include <fog_fragment>\n }`
+    });
+    const flock = new THREE.Mesh(g, mat); flock.frustumCulled = false; scene.add(flock);
+    const CY = 15; let step = -1;
+    ticks.push(s => {
+      const k = Math.floor(s / CY), ph = s - k * CY;
+      if (k !== step) { step = k; U.uM.value = k % 3; }
+      U.uT.value = s; U.uG.value = Math.min(1, Math.max(0, (ph - 2) / 3.2)) * (1 - Math.min(1, Math.max(0, (ph - 11.2) / 2.8)));
+    });
   }).catch(() => {});
+
 
   // the paintings
   const loader = new THREE.TextureLoader();
