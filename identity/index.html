@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="YASSIN, visual identity, volume 01.">
@@ -144,6 +144,8 @@ main{position:relative;z-index:1}
 .tc{width:min(300px,34vh,74vw);flex:none}
 .tc .im{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;overflow:hidden;position:relative}
 .tc .im .mk{height:78%;width:auto}
+.tc .im .lg,.deck .card .lg{display:block;max-width:80%;max-height:80%;width:auto;height:auto;object-fit:contain}
+.deck .card{display:grid;place-items:center}
 .tc .row{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}
 .tc h3{font-family:var(--display);font-weight:400;font-size:30px}
 .tc .use{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--sun-deep)}
@@ -422,7 +424,7 @@ main{position:relative;z-index:1}
 .mq{display:flex;width:max-content;font-family:var(--display);font-weight:500;font-size:clamp(64px,13vw,200px);line-height:1;margin-block:40px;will-change:transform}
 .mq span{padding-inline:.25em;white-space:nowrap}
 .mq .o{font-style:italic;color:var(--sun)}
-.ids{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#3A3631}
+.ids{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:#3A3631}
 .ids div{background:var(--ink);padding:22px;display:grid;gap:4px}
 .ids small{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#B5AD9F}
 .ids b{font-family:var(--display);font-weight:400;font-size:28px}
@@ -584,18 +586,20 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 
 <section class="tools" id="tools" data-ch="07">
   <div class="wrap head">
-    <p class="kicker">One mark, many tools</p>
+    <p class="kicker">One mark, ten hands</p>
     <h2>I paint with everything. So does the mark.</h2>
   </div>
   <div class="rail" id="rail">
-    <article class="tc"><div class="im" style="background:var(--canvas)"><svg class="mk" data-k="IMG_1002" data-c="#1C1C1C"></svg></div><div class="row"><h3>Line</h3><span class="use">Master</span></div><p>Website, press, letterheads.</p></article>
-    <article class="tc"><div class="im" style="background:var(--ink)"><svg class="mk" data-k="IMG_1002" data-c="#FAF7F0"></svg></div><div class="row"><h3>Night</h3><span class="use">Video</span></div><p>End cards and dark grounds.</p></article>
-    <article class="tc"><div class="im" style="background:var(--sun)"><svg class="mk" data-k="IMG_1002" data-c="#1C1C1C"></svg></div><div class="row"><h3>Sunflower</h3><span class="use">Avatar</span></div><p>Profile picture and highlights.</p></article>
-    <article class="tc"><div class="im" style="background:#ECE5D6"><svg class="mk" data-k="IMG_1002" data-c="#2A2622" data-f="fRough"></svg></div><div class="row"><h3>Charcoal</h3><span class="use">Studio</span></div><p>Behind-the-scenes content.</p></article>
-    <article class="tc"><div class="im" style="background:var(--white)"><svg class="mk" data-k="IMG_1002" data-c="#C8372D" data-f="fPrint" data-o="#2F5D9E"></svg></div><div class="row"><h3>Print</h3><span class="use">Merch</span></div><p>Tees, totes, printed posters.</p></article>
-    <article class="tc"><div class="im" style="background:var(--teal)"><svg class="mk" data-k="IMG_1002" data-c="#F2B705"></svg></div><div class="row"><h3>Colour</h3><span class="use">Posters</span></div><p>Event posters on a palette colour.</p></article>
-    <article class="tc"><div class="im" style="background:var(--canvas)"><div class="lockup"><svg class="mk" data-k="IMG_1002" data-c="#1C1C1C"></svg><div><span>YASSIN</span><small>ياسين</small></div></div></div><div class="row"><h3>Lockup</h3><span class="use">Web</span></div><p>Site header and email signature.</p></article>
-    <article class="tc"><div class="im" style="background:var(--white)"><svg class="mk" id="stamp" viewBox="0 0 400 400" style="height:86%"></svg></div><div class="row"><h3>Stamp</h3><span class="use">Back of canvas</span></div><p>Certificates and the back of every painting.</p></article>
+    <article class="tc"><div class="im" style="background:var(--canvas)"><img class="lg" src="../website/img/marks/profile-icon-s.webp" srcset="../website/img/marks/profile-icon-s.webp 460w, ../website/img/marks/profile-icon.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div><div class="row"><h3>Line</h3><span class="use">Master</span></div><p>The website menu, press, letterheads.</p></article>
+    <article class="tc"><div class="im" style="background:#201F1F"><img class="lg" src="../website/img/marks/profile-inverted-s.webp" srcset="../website/img/marks/profile-inverted-s.webp 460w, ../website/img/marks/profile-inverted.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div><div class="row"><h3>Night</h3><span class="use">Video</span></div><p>End cards and dark grounds, with the sunflower pupil.</p></article>
+    <article class="tc"><div class="im" style="background:#E9AF1F"><img class="lg" src="../website/img/marks/profile-cutout-s.webp" srcset="../website/img/marks/profile-cutout-s.webp 460w, ../website/img/marks/profile-cutout.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div><div class="row"><h3>Paper cut</h3><span class="use">Avatar</span></div><p>Profile picture, highlights, the Press page.</p></article>
+    <article class="tc"><div class="im" style="background:#E9E6E1"><img class="lg" src="../website/img/marks/profile-charcoal-s.webp" srcset="../website/img/marks/profile-charcoal-s.webp 460w, ../website/img/marks/profile-charcoal.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div><div class="row"><h3>Charcoal</h3><span class="use">Studio</span></div><p>Behind-the-scenes content, sketchbook pages.</p></article>
+    <article class="tc"><div class="im" style="background:var(--white)"><img class="lg" src="../website/img/marks/profile-linocut-s.webp" srcset="../website/img/marks/profile-linocut-s.webp 460w, ../website/img/marks/profile-linocut.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div><div class="row"><h3>Block print</h3><span class="use">Merch</span></div><p>Tees, totes and printed posters.</p></article>
+    <article class="tc"><div class="im" style="background:#F1EADD"><img class="lg" src="../website/img/marks/profile-paint-s.webp" srcset="../website/img/marks/profile-paint-s.webp 460w, ../website/img/marks/profile-paint.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div><div class="row"><h3>Paint</h3><span class="use">Posters</span></div><p>Event posters, the museum entrance.</p></article>
+    <article class="tc"><div class="im" style="background:var(--canvas)"><img class="lg" src="../website/img/marks/profile-oneline-s.webp" srcset="../website/img/marks/profile-oneline-s.webp 460w, ../website/img/marks/profile-oneline.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div><div class="row"><h3>One line</h3><span class="use">Motion</span></div><p>Drawn live in videos, one stroke from start to end.</p></article>
+    <article class="tc"><div class="im" style="background:var(--canvas)"><img class="lg" src="../website/img/marks/profile-full-s.webp" srcset="../website/img/marks/profile-full-s.webp 460w, ../website/img/marks/profile-full.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div><div class="row"><h3>Signature</h3><span class="use">Story</span></div><p>With the signature under it, for the story.</p></article>
+    <article class="tc"><div class="im" style="background:var(--white)"><img class="lg" src="../website/img/marks/profile-horiz-s.webp" srcset="../website/img/marks/profile-horiz-s.webp 460w, ../website/img/marks/profile-horiz.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div><div class="row"><h3>Lockup</h3><span class="use">Web</span></div><p>Mark beside the name: email signature, game screen.</p></article>
+    <article class="tc"><div class="im" style="background:var(--white)"><img class="lg" src="../website/img/marks/profile-stamp-s.webp" srcset="../website/img/marks/profile-stamp-s.webp 460w, ../website/img/marks/profile-stamp.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div><div class="row"><h3>Stamp</h3><span class="use">Back of canvas</span></div><p>Certificates and the back of every painting.</p></article>
   </div>
 </section>
 
@@ -604,16 +608,22 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
   <div class="title">
     <p class="kicker">The family</p>
     <h2>Three drawings, one hand.</h2>
-    <p>The sunflower eye and the totem stand next to the profile, never in its place: patterns, stickers, the back of a canvas, between website sections.</p>
+    <p>The sunflower eye and the totem stand next to the profile, never in its place. Each one drawn in the same hands: line, night, paint, one line, signature, stamp. On the website every scene carries one of them, and none comes back twice.</p>
   </div>
   <div class="deck" id="deck">
-    <div class="card" style="background:var(--sun)"><svg class="mk" data-k="IMG_1003" data-c="#1C1C1C"></svg></div>
-    <div class="card" style="background:var(--ink)"><svg class="mk" data-k="IMG_1004" data-c="#F2B705"></svg></div>
-    <div class="card" style="background:var(--white)"><svg class="mk" data-k="IMG_1003" data-c="#1F5C5C"></svg></div>
-    <div class="card" style="background:var(--canvas)"><svg class="mk" data-k="IMG_1002" data-c="#1C1C1C"></svg></div>
-    <div class="card" style="background:var(--white)"><svg class="mk" data-k="IMG_1004" data-c="#C8372D"></svg></div>
-    <div class="card" style="background:var(--ink)"><svg class="mk" data-k="IMG_1003" data-c="#FAF7F0"></svg></div>
-    <div class="card" style="background:var(--sun)"><svg class="mk" data-k="IMG_1004" data-c="#1C1C1C"></svg></div>
+    <div class="card" style="background:var(--canvas)"><img class="lg" src="../website/img/marks/eye-icon-s.webp" srcset="../website/img/marks/eye-icon-s.webp 460w, ../website/img/marks/eye-icon.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div>
+    <div class="card" style="background:#201F1F"><img class="lg" src="../website/img/marks/totem-inverted-s.webp" srcset="../website/img/marks/totem-inverted-s.webp 460w, ../website/img/marks/totem-inverted.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div>
+    <div class="card" style="background:#F1EADD"><img class="lg" src="../website/img/marks/eye-paint-s.webp" srcset="../website/img/marks/eye-paint-s.webp 460w, ../website/img/marks/eye-paint.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div>
+    <div class="card" style="background:var(--white)"><img class="lg" src="../website/img/marks/totem-oneline-s.webp" srcset="../website/img/marks/totem-oneline-s.webp 460w, ../website/img/marks/totem-oneline.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div>
+    <div class="card" style="background:#201F1F"><img class="lg" src="../website/img/marks/eye-inverted-s.webp" srcset="../website/img/marks/eye-inverted-s.webp 460w, ../website/img/marks/eye-inverted.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div>
+    <div class="card" style="background:#F1EADD"><img class="lg" src="../website/img/marks/totem-paint-s.webp" srcset="../website/img/marks/totem-paint-s.webp 460w, ../website/img/marks/totem-paint.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div>
+    <div class="card" style="background:var(--canvas)"><img class="lg" src="../website/img/marks/eye-oneline-s.webp" srcset="../website/img/marks/eye-oneline-s.webp 460w, ../website/img/marks/eye-oneline.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div>
+    <div class="card" style="background:var(--white)"><img class="lg" src="../website/img/marks/totem-full-s.webp" srcset="../website/img/marks/totem-full-s.webp 460w, ../website/img/marks/totem-full.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div>
+    <div class="card" style="background:var(--canvas)"><img class="lg" src="../website/img/marks/eye-full-s.webp" srcset="../website/img/marks/eye-full-s.webp 460w, ../website/img/marks/eye-full.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div>
+    <div class="card" style="background:var(--white)"><img class="lg" src="../website/img/marks/totem-icon-s.webp" srcset="../website/img/marks/totem-icon-s.webp 460w, ../website/img/marks/totem-icon.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div>
+    <div class="card" style="background:var(--white)"><img class="lg" src="../website/img/marks/eye-horiz-s.webp" srcset="../website/img/marks/eye-horiz-s.webp 460w, ../website/img/marks/eye-horiz.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div>
+    <div class="card" style="background:var(--canvas)"><img class="lg" src="../website/img/marks/totem-stamp-s.webp" srcset="../website/img/marks/totem-stamp-s.webp 460w, ../website/img/marks/totem-stamp.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div>
+    <div class="card" style="background:var(--white)"><img class="lg" src="../website/img/marks/eye-stamp-s.webp" srcset="../website/img/marks/eye-stamp-s.webp 460w, ../website/img/marks/eye-stamp.webp 900w" sizes="300px" alt="" loading="lazy" decoding="async"></div>
   </div>
 </section>
 
@@ -630,7 +640,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
     </ol>
   </div>
   <div class="browser" id="webBrowser">
-    <div class="chrome"><i></i><i></i><i></i><span class="url">yassindraws.com</span></div>
+    <div class="chrome"><i></i><i></i><i></i><span class="url">yassindraw.com</span></div>
     <div class="vp" id="webVp">
       <div class="site" id="webSite">
         <div class="s-nav"><div class="lg"><svg class="mk" data-k="IMG_1002" data-c="#1C1C1C"></svg>YASSIN</div><nav><span>Works</span><span>Story</span><span>Studio</span><span>Press</span><span>Contact</span><span class="ar">عربي</span></nav></div>
@@ -647,7 +657,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
           </div>
         </div>
         <div class="s-studio"><img src="img/st3.jpg" alt="Studio page: Yassin on a stool in his studio, holding a brush toward the camera"><div class="tx"><small>Studio</small><h3>Where every painting starts.</h3><p>Green walls, my paintings all around, paint on everything.</p><span class="btn">Visit the studio →</span></div></div>
-        <div class="s-foot"><b>YASSIN</b><span>@yassindraws · yassindraws.com</span></div>
+        <div class="s-foot"><b>YASSIN</b><span>@yassindraws · yassindraw.com</span></div>
       </div>
     </div>
   </div>
@@ -660,7 +670,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
     <h2>Every painting gets its own room on the site.</h2>
     <p class="lede">Big, straight, true colour. Move over the painting to see the brush up close. Next to it: the facts, one line of its story, and two buttons.</p>
     <div class="browser" id="ppBrowser">
-      <div class="chrome"><i></i><i></i><i></i><span class="url">yassindraws.com/works/hands-and-flowers</span></div>
+      <div class="chrome"><i></i><i></i><i></i><span class="url">yassindraw.com/works/hands-and-flowers</span></div>
       <div class="vp" id="ppVp">
         <div class="site" id="ppSite">
           <div class="s-nav"><div class="lg"><svg class="mk" data-k="IMG_1002" data-c="#1C1C1C"></svg>YASSIN</div><nav><span>Works</span><span>Story</span><span>Studio</span><span>Press</span><span>Contact</span><span class="ar">عربي</span></nav></div>
@@ -849,10 +859,11 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
 
 <section class="name" data-ch="16">
   <div class="wrap"><p class="kicker">One name everywhere</p></div>
-  <div class="mq" id="mq" aria-label="yassindraws"><span>yassindraws</span><span class="o">yassindraws</span><span>yassindraws</span><span class="o">yassindraws</span><span>yassindraws</span><span class="o">yassindraws</span><span>yassindraws</span><span class="o">yassindraws</span></div>
+  <div class="mq" id="mq" aria-label="yassindraw"><span>yassindraw</span><span class="o">yassindraw</span><span>yassindraw</span><span class="o">yassindraw</span><span>yassindraw</span><span class="o">yassindraw</span><span>yassindraw</span><span class="o">yassindraw</span></div>
   <div class="wrap"><div class="ids">
-    <div><small>Instagram · TikTok</small><b>@yassindraws</b></div>
-    <div><small>Website</small><b>yassindraws.com</b></div>
+    <div><small>Instagram · YouTube · X</small><b>@yassindraws</b></div>
+    <div><small>TikTok</small><b>@yassindraw</b></div>
+    <div><small>Website</small><b>yassindraw.com</b></div>
     <div><small>Mark</small><b>YASSIN · <span class="ar">ياسين</span></b></div>
     <div><small>Press</small><b>Yassin Mohamed</b></div>
   </div></div>
@@ -863,7 +874,7 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
   <div class="close-in">
     <svg class="mk" id="closeMk" data-k="IMG_1002" role="img" aria-label="The YASSIN mark"></svg>
     <h2>The paintings lead. <em>The identity makes room.</em></h2>
-    <p>YASSIN · yassindraws</p>
+    <p>YASSIN · yassindraw</p>
   </div>
 </section>
 </main>
@@ -903,8 +914,8 @@ footer{background:var(--ink);color:#B5AD9F;font-size:14px;padding-block:24px}
   document.querySelectorAll('svg.mk[data-c]').forEach(staticMark);
 
   /* stamp: mark inside a ring of text */
-  (function(){var s=document.getElementById('stamp'),v=V.IMG_1002,sc=200/v.h;
-    s.innerHTML='<defs><path id="ringP" d="M200,200 m-150,0 a150,150 0 1,1 300,0 a150,150 0 1,1 -300,0"/></defs><circle cx="200" cy="200" r="186" fill="none" stroke="#1C1C1C" stroke-width="3"/><circle cx="200" cy="200" r="118" fill="none" stroke="#1C1C1C" stroke-width="1.5"/><text font-family="Playfair Display, Georgia, serif" font-size="36" letter-spacing="7" fill="#1C1C1C"><textPath href="#ringP">YASSINDRAWS · ORIGINAL · YASSINDRAWS · ORIGINAL ·</textPath></text><g transform="translate('+(200-v.w*sc/2)+','+(200-v.h*sc/2)+') scale('+sc+')"><path d="'+v.paths.join(' ')+'" fill="#1C1C1C" fill-rule="evenodd"/></g>';})();
+  (function(){var s=document.getElementById('stamp'),v=V.IMG_1002,sc=200/v.h;if(!s)return;
+    s.innerHTML='<defs><path id="ringP" d="M200,200 m-150,0 a150,150 0 1,1 300,0 a150,150 0 1,1 -300,0"/></defs><circle cx="200" cy="200" r="186" fill="none" stroke="#1C1C1C" stroke-width="3"/><circle cx="200" cy="200" r="118" fill="none" stroke="#1C1C1C" stroke-width="1.5"/><text font-family="Playfair Display, Georgia, serif" font-size="36" letter-spacing="7" fill="#1C1C1C"><textPath href="#ringP">YASSINDRAW · ORIGINAL · YASSINDRAW · ORIGINAL ·</textPath></text><g transform="translate('+(200-v.w*sc/2)+','+(200-v.h*sc/2)+') scale('+sc+')"><path d="'+v.paths.join(' ')+'" fill="#1C1C1C" fill-rule="evenodd"/></g>';})();
 
   var hero=drawMark(document.getElementById('heroMk'),'#1C1C1C',26);
   var markD=drawMark(document.getElementById('markMk'),'#1C1C1C',26);

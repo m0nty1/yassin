@@ -1,6 +1,7 @@
 /* home: the whole page lives inside the film of seven paintings */
 (function () {
-  const small = Math.min(innerWidth, innerHeight) < 700 && (devicePixelRatio || 1) < 2.5 && innerWidth < 900;
+  // same rule as the preload in the page head, so the first frame is fetched once
+  const small = matchMedia('(max-width:699px) and (max-resolution:2.49dppx)').matches;
   const DIR = 'film/seven/' + (small ? 'm/' : 'd/'), N = 60;
   // frame where each painting starts; each one carries one part of the page
   const CH = [0, 10, 26, 32, 37, 45, 52, N - 1];

@@ -57,3 +57,42 @@ function lightbox(items) {
     lb.classList.add('open'); lenis && lenis.stop();
   };
 }
+
+/* marks: the scene logo drifts a little toward the pointer and fades in when it arrives */
+(() => {
+  // the menu logo never repeats the icon of the scene on screen
+  const lg = document.querySelector('.nav .lg'), scenes = [...document.querySelectorAll('[data-mk]')];
+  if (lg && scenes.length) {
+    const cuts = [...lg.children];
+    const sync = () => {
+      let el = document.querySelector('.pn.on [data-mk], .pn.on[data-mk]');
+      if (!el && !document.querySelector('.film .pn')) el = scenes.find(s => { const r = s.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; });
+      const k = el ? el.dataset.mk : '';
+      if ((lg.dataset.skip || '') === k) return;
+      if (!k) { delete lg.dataset.skip; cuts.forEach(c => c.classList.remove('a', 'b', 'x')); return; }
+      lg.dataset.skip = k; let n = 0;
+      cuts.forEach(c => { const x = c.classList.contains(k); c.classList.remove('a', 'b', 'x'); c.classList.add(x ? 'x' : (n++ ? 'b' : 'a')); });
+    };
+    sync(); setInterval(sync, 300);
+  }
+  const duos = document.querySelectorAll('.duo.big');
+  if (duos.length) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .3 });
+    duos.forEach(d => io.observe(d));
+  }
+  const marks = [...document.querySelectorAll('.duo.big .ic')];
+  if (!marks.length || reduce || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  let px = 0, py = 0, queued = false;
+  const lean = () => {
+    queued = false;
+    for (const t of marks) {
+      const r = t.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) continue;
+      const dx = (px - (r.left + r.width / 2)) / innerWidth, dy = (py - (r.top + r.height / 2)) / innerHeight;
+      t.style.setProperty('--mx', (dx * 14).toFixed(1) + 'px');
+      t.style.setProperty('--my', (dy * 14).toFixed(1) + 'px');
+      t.style.setProperty('--mr', (dx * 3).toFixed(2) + 'deg');
+    }
+  };
+  addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; if (!queued) { queued = true; requestAnimationFrame(lean); } }, { passive: true });
+})();
