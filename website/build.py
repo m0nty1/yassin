@@ -234,6 +234,8 @@ def page_index():
 </html>
 '''
 
+# the small shared database behind the live museum visitors, the visitor numbers and the game board (public key, safe in the page)
+NET = '<script>window.YNET = { url: "https://ghrdgnwveywfqmthozso.supabase.co", key: "sb_publishable_zpkP-JrkZpOqAVbIe_W-Tg_ssC1iQHe" };</script>\n'
 SCRIPTS = '''<script src="../identity/js/gsap.min.js"></script>
 <script src="../identity/js/ScrollTrigger.min.js"></script>
 <script src="../identity/js/lenis.min.js"></script>
@@ -294,6 +296,7 @@ def product_view(kind):
       <div class="opt"><span>Quantity</span><div class="qty"><button type="button" data-d="-1" aria-label="Less">−</button><b id="qty">1</b><button type="button" data-d="1" aria-label="More">+</button></div></div>
       <button class="btn fill add" id="addCart" type="button">Add to cart</button>
       <p class="msg" id="addMsg" role="status"></p>
+      <button class="btn pv-share" id="pvShare" type="button">Share this piece</button>
       <p class="cod">Cash on delivery across Egypt. We call you to confirm the price and delivery before anything ships.</p>
     </div>'''
     return f'''<div class="pv" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
@@ -333,7 +336,8 @@ def page_works():
       {pduo('works')}
       <h1 class="wh-t" id="whT">Works</h1>
       <div class="wh-sub"><p class="wh-l">Original paintings by Yassin, made in Cairo. Open one. If it speaks to you, ask for it.</p>
-      <a class="wh-link" href="studio.html">Walk through the museum <span aria-hidden="true">→</span></a></div>
+      <a class="wh-link" href="studio.html">Walk through the museum <span aria-hidden="true">→</span></a>
+      <a class="wh-link" href="#find">Which painting is you? <span aria-hidden="true">→</span></a></div>
     </div>
     <div class="wh-3d" id="wh3d" aria-hidden="true"><div class="s3">{stack}</div></div>
   </div>
@@ -343,10 +347,21 @@ def page_works():
   <span class="wh-n" aria-live="polite"><b id="whN">{n}</b> paintings</span>
 </div></div>
 ''' + f'''<main class="wrap"><div class="grid g4" id="grid">{cards}</div></main>
+<section class="fd" id="find"><div class="wrap">
+  <div class="kicker">Three questions</div>
+  <h2>Which painting <em>is you?</em></h2>
+  <div class="fd-box">
+    <p class="fd-p">Answer three small questions and one of Yassin’s paintings will be yours to keep on a card.</p>
+    <div class="fd-a"><button class="btn fill" id="fdStart" type="button">Find mine</button></div>
+  </div>
+</div></section>
 ''' + contact_band('works') + footer() + product_view('painting') + SCRIPTS + f'''<script>
-products({json.dumps(items)});
+window.FIND_WORKS = {json.dumps([{'id': w['id'], 'pid': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'name': w['en'], 'cat': w['cat']} for w in WORKS_DATA if not w.get('sens') and w.get('en')], ensure_ascii=False)};
+window.worksPv = products({json.dumps(items)});
 </script>
 <script src="assets/works.js"></script>
+<script src="assets/share.js"></script>
+<script src="assets/play.js"></script>
 </body>
 </html>
 '''
@@ -372,12 +387,13 @@ def page_studio():
       <ul class="st-how mouse-only"><li><b>W A S D</b> walk</li><li><b>Mouse</b> look around</li><li><b>Click</b> a painting to see it closer</li><li><b>Esc</b> free the mouse</li></ul>
       <ul class="st-how touch-only"><li><b>Left thumb</b> walk</li><li><b>Right thumb</b> look around</li><li><b>Tap</b> the floor to walk there, or a painting to see it</li></ul>
       <div class="st-load"><i id="stBar"></i><span>Hanging the paintings</span></div>
-      <div class="btns"><button class="btn fill" id="stEnter" type="button">Walk in</button><a class="btn ghost" href="works.html">See the works as a list</a></div>
+      <div class="btns"><button class="btn fill" id="stEnter" type="button">Walk in</button><button class="btn ghost" id="stInvite0" type="button">Invite a friend</button><a class="btn ghost" href="works.html">See the works as a list</a></div>
     </div>
   </div>
   <div class="st-aim" id="stAim" aria-hidden="true"></div>
   <div class="st-hud">
     <button class="st-pill" id="stTour" type="button">Next painting</button>
+    <button class="st-pill" id="stInvite" type="button">Invite a friend</button>
     <button class="st-pill mouse-only" id="stLook" type="button">Mouse look</button>
   </div>
   <p class="st-hint" id="stHint"><span class="mouse-only">W A S D to walk · mouse to look · click a painting</span><span class="touch-only">Left thumb to walk · right thumb to look · tap a painting</span></p>
@@ -388,6 +404,7 @@ def page_studio():
     <p id="stFacts"></p>
     <div class="st-acts">
       <button class="btn fill" id="stAsk" type="button">Ask about this painting</button>
+      <button class="btn" id="stSnap" type="button">Souvenir photo</button>
       <div class="st-nav"><button id="stPrev" type="button" aria-label="Previous painting">‹</button><button id="stNext" type="button" aria-label="Next painting">›</button><button id="stBack" type="button">Keep walking</button></div>
     </div>
   </section>
@@ -396,7 +413,8 @@ def page_studio():
 ''' + product_view('painting') + SCRIPTS + f'''<script>
 window.studioPv = products({json.dumps(items)});
 </script>
-<script>window.STUDIO_NET = {{ url: "https://ghrdgnwveywfqmthozso.supabase.co", key: "sb_publishable_zpkP-JrkZpOqAVbIe_W-Tg_ssC1iQHe" }};</script>
+<script>window.STUDIO_NOSHARE = {json.dumps(sorted(w['id'] for w in WORKS_DATA if w.get('sens')))};</script>
+{NET}<script src="assets/share.js"></script>
 <script type="module" src="assets/studio.js"></script>
 </body>
 </html>
@@ -422,9 +440,21 @@ def page_clothing():
   </div>
 </section>
 <main class="wrap">{filters(CCAT)}<div class="wear" id="grid">{''.join(cards)}</div></main>
+<section class="lk" id="look"><div class="wrap">
+  <div class="kicker">Play with it</div>
+  <h2>Put a look <em>together.</em></h2>
+  <p class="lk-l">Flip through the tops and the bottoms until the two belong together. Then keep it on a card.</p>
+  <div class="lk-rows">
+    {''.join(f'<div class="lk-row" data-row="{k}"><button type="button" data-d="-1" aria-label="Previous {k}">‹</button><figure><img alt="" decoding="async"><figcaption><small>{lab}</small><b></b></figcaption></figure><button type="button" data-d="1" aria-label="Next {k}">›</button></div>' for k, lab in (('top', 'Top'), ('bottom', 'Bottom')))}
+  </div>
+  <div class="btns"><button class="btn" id="lkMix" type="button">Surprise me</button><button class="btn fill" id="lkShare" type="button">Share my look</button></div>
+</div></section>
 ''' + contact_band('clothing') + footer() + product_view('clothing') + SCRIPTS + f'''<script>
-products({json.dumps(items)});
+window.LOOK = {json.dumps({g: [{'id': f, 'pid': 'c-' + slug(t), 'src': big(C+f+'.jpg'), 'name': t} for f, b, t, c in CLOTHES if c in cs] for g, cs in (('top', ('jackets', 'hoodies', 'tees')), ('bottom', ('denim', 'trousers')))})};
+window.wearPv = products({json.dumps(items)});
 </script>
+<script src="assets/share.js"></script>
+<script src="assets/play.js"></script>
 </body>
 </html>
 '''
@@ -625,11 +655,22 @@ def page_game():
       <h2>The grey took <em>the colour.</em></h2>
       <p>Paint it back. Wipe the grey blots. Catch a sunflower for a bigger brush.</p>
       <button class="btn fill" type="button">Start painting</button>
-      <small>3 paintings · bring back 80% before the time runs out</small>
+      <button class="btn g-share" id="gShare" type="button" hidden>Share your painting</button>
+      <form class="g-join" id="gJoin" hidden><input type="text" maxlength="16" placeholder="Your name" aria-label="Your name"><button type="submit">Join this week's board</button></form>
+      <small>3 paintings, different every time · bring back 80% before the time runs out</small>
+      <small class="g-rank" id="gRank" aria-live="polite"></small>
     </div></div>
   </div></div>
+  <section class="g-board wrap" id="gBoard">
+    <div class="kicker">This week</div>
+    <h2>The fastest <em>hands.</em></h2>
+    <p>Ten names for each round. The board starts again every Monday.</p>
+    <div class="g-cols" id="gCols"></div>
+  </section>
 </main>
-''' + SCRIPTS + '''<script src="assets/game.js"></script>
+''' + SCRIPTS + NET + '<script>window.GAME_WORKS = ' + json.dumps([{'id': w['id'], 'src': big(w['src']), 'name': w['en']} for w in WORKS_DATA if not w.get('sens') and not w.get('lowres') and w.get('en')], ensure_ascii=False) + ''';</script>
+<script src="assets/share.js"></script>
+<script src="assets/game.js"></script>
 </body>
 </html>
 '''
@@ -704,7 +745,10 @@ def filters(cats):
     b = '<button class="on" data-f="all">All</button>' + ''.join(f'<button data-f="{k}">{v}</button>' for k, v in cats.items())
     return f'<div class="filters rv" id="filters">{b}</div>'
 
+import seo  # titles, share cards and search data live in seo.py
 for name, fn in [('index.html', page_index), ('works.html', page_works), ('studio.html', page_studio), ('clothing.html', page_clothing),
                  ('story.html', page_story), ('press.html', page_press), ('contact.html', page_contact), ('checkout.html', page_checkout), ('game.html', page_game)]:
-    (HERE / name).write_text(fn(), encoding='utf-8')
+    (HERE / name).write_text(seo.apply(name, fn()), encoding='utf-8')
     print('wrote', name)
+seo.write_site_files()
+print('wrote robots.txt, sitemap.xml')
