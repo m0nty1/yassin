@@ -299,11 +299,27 @@ def page_works():
         return r + [['Edition', 'One of one']]
     items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w)} for w in WORKS_DATA]
     cards = ''.join(f'<figure class="card paint" data-c="{c}" data-i="{i}"><div class="pic">{thumb(s, GRIDW, t)}</div><figcaption><b>{t}</b><span>{WCAT[c]}</span></figcaption></figure>' for i, (s, t, c) in enumerate(WORKS))
-    return head('Works · YASSIN', 'Original paintings by YASSIN.') + nav('Works') + phead(
-        'Works', 'Every painting on <em>its own wall.</em>', 'Open a painting. If it speaks to you, ask for it.', 'IMG_1003', '<a class="more st-link" href="studio.html">Or walk through the studio and see them on the wall</a>' + filters(WCAT)) + f'''
-<main class="wrap"><div class="grid g4" id="grid">{cards}</div></main>
+    n = len(WORKS_DATA); cnt = {k: sum(w['cat'] == k for w in WORKS_DATA) for k in WCAT}
+    tabs = f'<button class="on" data-f="all" data-n="{n}">All<sup>{n}</sup></button>' + ''.join(
+        f'<button data-f="{k}" data-n="{cnt[k]}">{v}<sup>{cnt[k]}</sup></button>' for k, v in WCAT.items() if cnt[k])
+    return head('Works · YASSIN', 'Original paintings by YASSIN.') + nav('Works') + f'''
+<header class="wh"><div class="wrap">
+  <div class="wh-top">
+    <h1 class="wh-t">Works</h1>
+    <div class="wh-side">
+      <p class="wh-l">Original paintings by Yassin, made in Cairo. Open one. If it speaks to you, ask for it.</p>
+      <a class="wh-link" href="studio.html">Walk through the studio <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</div></header>
+<div class="wh-bar"><div class="wrap wh-bar-in">
+  <div class="wh-tabs" id="filters">{tabs}</div>
+  <span class="wh-n" aria-live="polite"><b id="whN">{n}</b> paintings</span>
+</div></div>
+''' + f'''<main class="wrap"><div class="grid g4" id="grid">{cards}</div></main>
 ''' + contact_band() + footer() + product_view('painting') + SCRIPTS + f'''<script>
 products({json.dumps(items)});
+document.getElementById('filters').addEventListener('click', e => {{ const b = e.target.closest('button'); if (b) document.getElementById('whN').textContent = b.dataset.n; }});
 </script>
 </body>
 </html>
