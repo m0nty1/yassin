@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Studio wall in daylight. Four people pinned to one wall, each sheet hangs like a label next to a canvas. One sunflower accent; the cursor is a small sun. */
+/* Studio wall in daylight. Sheets pinned to one wall, each sheet hangs like a label next to a canvas. One sunflower accent; the cursor is a small sun. */
 :root{
   --canvas:#FAF7F0; --linen:#F2ECDF; --paper:#FFFDF8; --ink:#1C1C1C; --ink-soft:#3B3731; --grey:#6B645A; --rule:#DCD4C4;
   --sun:#F2B705; --sun-soft:#FCEAA8; --sun-deep:#946B00;
@@ -212,8 +212,8 @@ h2 em,h1 em{font-style:italic;color:var(--sun-deep)}
   <div class="wrap">
     <div>
       <div class="brand"><i></i>YASSIN</div>
-      <h1><span class="ln"><span>Four people.</span></span><span class="ln"><span>One <em>painter.</em></span></span></h1>
-      <p class="lede">What each of us does to bring work and money to Yassin. One sheet per person: your tasks for the first 90 days, what you own, what you do every week, and how your work turns into sales.</p>
+      <h1><span class="ln"><span>Three people.</span></span><span class="ln"><span>One <em>painter.</em></span></span></h1>
+      <p class="lede">What each of us does to bring work and money to Yassin. One sheet per person, and one for the content: your tasks for the first 90 days, what you own, what you do every week, and how your work turns into sales.</p>
     </div>
     <div class="stack" id="stack">
       <figure class="f1"><img src="img/a107.jpg" alt="Painting by Yassin"><figcaption>Original</figcaption></figure>
@@ -253,17 +253,17 @@ h2 em,h1 em{font-style:italic;color:var(--sun-deep)}
 <section class="flow" id="flow">
   <div class="wrap">
     <p class="kicker">How a sale happens</p>
-    <h2 class="rv">Every sale passes through <em>all four of us.</em></h2>
+    <h2 class="rv">Every sale passes through <em>every one of us.</em></h2>
     <div class="flowbox">
       <div class="flowgrid" id="flowgrid">
-        <div class="step" data-p="ahmed"><p class="who" style="color:var(--teal)">Ahmed</p><h4>Films and photographs</h4><p>The painting, the details, Yassin at work.</p></div>
+        <div class="step" data-p="content"><p class="who" style="color:var(--teal)">Content</p><h4>Filmed and photographed</h4><p>The painting, the details, Yassin at work.</p></div>
         <div class="step" data-p="ayman"><p class="who" style="color:var(--sun-deep)">Ayman</p><h4>Publishes and points</h4><p>Every post and every bio leads to the website.</p></div>
         <div class="step" data-p="liza"><p class="who" style="color:var(--verm)">Liza</p><h4>Opens doors</h4><p>Press, galleries and festivals add trust and new buyers.</p></div>
         <div class="step" data-p="michael"><p class="who" style="color:var(--cobalt)">Michael</p><h4>Closes the deal</h4><p>Answers the buyer, agrees the terms, delivers.</p></div>
         <div class="step" data-p="ayman"><p class="who" style="color:var(--sun-deep)">Sunday</p><h4>We look back</h4><p>What sold, what brought people, what we change.</p></div>
       </div>
     </div>
-    <p class="flownote">Hover a step to see who owns it. Move down to read each person's sheet.</p>
+    <p class="flownote">Hover a step to see who owns it. Move down to read each sheet.</p>
   </div>
 </section>
 
@@ -272,7 +272,7 @@ h2 em,h1 em{font-style:italic;color:var(--sun-deep)}
     <p class="kicker">The sheets</p>
     <h2 class="rv">Pick a name. <em>That's your job.</em></h2>
     <p class="daynote" id="daynote"></p>
-    <div class="prog" id="prog" aria-label="Tasks done, per person"></div>
+    <div class="prog" id="prog" aria-label="Tasks done, per sheet"></div>
     <div class="picker" role="tablist" aria-label="Team members" id="picker"></div>
     <article class="sheet" id="sheet" role="tabpanel" aria-live="polite"></article>
   </div>
@@ -283,12 +283,12 @@ h2 em,h1 em{font-style:italic;color:var(--sun-deep)}
     <p class="kicker">The week</p>
     <h2 class="rv">Two studio days. <em>One half hour on Sunday.</em></h2>
     <div class="week">
-      <div class="day studio rv"><p class="d">Sat</p><p class="t">Studio day. Ahmed films, Yassin paints and talks. Michael keeps the day clear.</p></div>
-      <div class="day rev rv"><p class="d">Sun</p><p class="t">Half hour, all four: last week's inquiries, press and posts. Next week's topics.</p></div>
-      <div class="day rv"><p class="d">Mon</p><p class="t">Ahmed delivers Saturday's edits. Liza sends pitches.</p></div>
+      <div class="day studio rv"><p class="d">Sat</p><p class="t">Studio day. Yassin paints, talks and films it, or a freelancer films. Michael keeps the day clear.</p></div>
+      <div class="day rev rv"><p class="d">Sun</p><p class="t">Half hour, all three: last week's inquiries, press and posts. Next week's topics.</p></div>
+      <div class="day rv"><p class="d">Mon</p><p class="t">Saturday's edits are in. Liza sends pitches.</p></div>
       <div class="day studio rv"><p class="d">Tue</p><p class="t">Studio day. Painting photos for the website and voice notes.</p></div>
       <div class="day rv"><p class="d">Wed</p><p class="t">Ayman approves next posts. Michael follows up open buyers.</p></div>
-      <div class="day rv"><p class="d">Thu</p><p class="t">Ahmed delivers Tuesday's edits. Liza follows up galleries.</p></div>
+      <div class="day rv"><p class="d">Thu</p><p class="t">Tuesday's edits are in. Liza follows up galleries.</p></div>
       <div class="day rv"><p class="d">Fri</p><p class="t">Day off in Egypt and the Gulf. Long video goes out at 6 PM, every two weeks.</p></div>
     </div>
   </div>
@@ -296,7 +296,7 @@ h2 em,h1 em{font-style:italic;color:var(--sun-deep)}
 
 <section class="rules" id="rules">
   <div class="wrap">
-    <p class="kicker">For all four of us</p>
+    <p class="kicker">For all of us</p>
     <h2 class="rv">The rules that <em>protect the price.</em></h2>
     <ol class="rlist">
       <li><span>1</span>Anything that goes public is approved by Ayman first: posts, articles, interviews, prices, collaborations.</li>
@@ -322,9 +322,9 @@ const TEAM = {
   ayman:{name:"Ayman",ini:"A",color:"var(--sun-deep)",title:"Creative Director & Marketing Director",
     why:"Decides how YASSIN looks, sounds and sells, and turns people who watch into people who ask to buy.",
     own:["The YASSIN identity: logo, colors, type, photography style, voice","The 90-day plan and the content calendar","The website: paintings, clothes and press pages","Which paintings are shown, and how","The clothing brand: name, pieces, waiting list, first drop","Ads, posting times and the numbers behind them","<b>Final approval</b> on everything public"],
-    week:["Runs the Sunday half hour","Writes the shot list for each studio day with Ahmed","Approves every post the day before it goes out","Reviews new inquiries with Michael and the press list with Liza","Checks what brought people to the website and what didn't"],
+    week:["Runs the Sunday half hour","Writes the shot list for each studio day","Decides for each shoot: Yassin films it himself, or we bring in a freelancer","Approves every post the day before it goes out","Reviews new inquiries with Michael and the press list with Liza","Checks what brought people to the website and what didn't"],
     money:["Every post, bio and story points to the website and WhatsApp","Each painting page tells its story, so the price makes sense","Small ad tests that send people to the paintings","A waiting list for the clothes before anything is made","Collaborations chosen for the new audience they bring","One clear brand, so buyers recognise YASSIN anywhere"],
-    gets:"Footage and photos from Ahmed. Press, gallery and festival leads from Liza. Inquiries and Yassin's schedule from Michael.",
+    gets:"Footage and photos from every shoot. Press, gallery and festival leads from Liza. Inquiries and Yassin's schedule from Michael.",
     gives:"Briefs, shot lists, approvals and the posting calendar to everyone.",
     yassin:["Two studio days a week","A voice note for every painting and every detail photo","The real story behind each painting, in Yassin's own words"],
     well:["More people reach the website each month, and more of them ask about a painting","The clothes waiting list grows before the first drop","Every channel looks and sounds like one brand"],
@@ -334,33 +334,33 @@ const TEAM = {
     own:["The press kit, in English and Arabic, and the press page on the website","The press record. It starts from what is already out: Monte Carlo Doualiya, Youm7, the film 141 at Girona, PriMed and the Lebanon Short Film Festival, then HYA TV, Al Shams TV, Masr Dayman and Super Saturday","The media list, in Egypt and abroad","The list of galleries, festivals and art fairs, in Egypt and abroad","Open calls, residencies and exhibition applications","Interviews and appearances","The X account, used only for news"],
     week:["Sends new pitches to press, galleries and festivals","Follows up every open conversation","Keeps the press list up to date: who, where, status, next step","Prepares talking points before any interview and sends them to Ayman","Sends every article or quote to Ayman before it is published"],
     money:["Exhibitions where paintings are seen and sold","Gallery relationships that can represent Yassin","Festival and art fair spots, in Egypt and abroad","Press features that make collectors trust the price","Introductions to collectors and brands, passed straight to Michael"],
-    gets:"Approved bio, story and photos from Ayman. Press photos and video from Ahmed. Yassin's free dates from Michael.",
+    gets:"Approved bio, story and photos from Ayman. Press photos and video from the content folder. Yassin's free dates from Michael.",
     gives:"Every warm lead to Michael. Every article, link and press result to Ayman.",
     yassin:["Time for interviews and gallery visits","Answers for the press kit, within what Ayman approved"],
     well:["There is always a live list of conversations with galleries and festivals","Yassin appears in places collectors and curators read","Every feature or show leads to inquiries Michael can follow up"],
     never:["Shares anything about Yassin's personal life beyond what Ayman approved in writing","Answers or argues with anyone in public","Promises a painting, a price or a date"]},
   michael:{name:"Michael",ini:"M",color:"var(--cobalt)",title:"Talent Manager",
     why:"Looks after Yassin and turns interest into signed deals. Every serious buyer ends up talking to Michael.",
-    own:["Yassin's calendar: studio days, painting time, trips, interviews","Painting sales: WhatsApp inquiries, viewings, payment, delivery, certificate","Commission requests for new paintings","Collaborations with singers, artists and brands: terms, contracts, dates","Terms with galleries and festivals once Liza opens the door","The sales record: painting number, buyer, date, status"],
-    week:["Answers every inquiry within a day","Brings the list of inquiries and sales to the Sunday half hour","Confirms studio days with Yassin and Ahmed","Follows up every lead that comes from Liza","Keeps painting time in Yassin's week free"],
+    own:["Yassin's calendar: studio days, painting time, trips, interviews","Painting sales: WhatsApp inquiries, viewings, payment, delivery, certificate","Commission requests for new paintings","Collaborations with singers, artists and brands: terms, contracts, dates","Freelancers for a shoot: who, which day, on what terms","Terms with galleries and festivals once Liza opens the door","The sales record: painting number, buyer, date, status"],
+    week:["Answers every inquiry within a day","Brings the list of inquiries and sales to the Sunday half hour","Confirms studio days with Yassin, and books a freelancer when the shoot needs one","Follows up every lead that comes from Liza","Keeps painting time in Yassin's week free"],
     money:["Closes painting sales, from first message to delivery","Books paid collaborations","Agrees exhibition and gallery terms","Handles commissions, so they don't block Yassin's own work","Protects Yassin's painting time, because the paintings are the product"],
     gets:"Inquiries from the website and WhatsApp. Gallery and press leads from Liza. The approved price list from Ayman.",
     gives:"Yassin's schedule to everyone. A weekly inquiries and sales list to Ayman.",
     yassin:["An honest calendar: when painting, when free","A yes or no on each commission and collaboration"],
     well:["No inquiry waits more than a day","Every sale is written down with its painting number","Yassin has protected painting time every week"],
     never:["Quotes a price outside the approved list","Offers a sensitive painting without Ayman's written decision","Signs a public collaboration before Ayman approves it"]},
-  ahmed:{name:"Ahmed",ini:"Ah",color:"var(--teal)",title:"Photographer & Videographer",
-    why:"Makes sure people see the paintings as they really are, and see Yassin making them.",
-    own:["Studio days: timelapse, close-ups, painted clothes videos, painting stories","Painting photos for the website: the full painting plus 6 to 10 details each","Recording Yassin's voice notes on the detail photos","Painting trips and podcasts, shot cinematic","Edits in both formats: vertical for social, wide for YouTube and the website","Covers, clothes photos and press photos"],
-    week:["Two studio days, Saturday and Tuesday","Delivers edits within 48 hours","Files everything by painting number in the Drive","Shoots from Ayman's shot list, plus anything good that happens"],
+  content:{name:"Content",ini:"C",color:"var(--teal)",title:"Photo & Video",role:"Yassin, or a freelancer",tt:"The content sheet",th:"Content tasks for the 90 days",yh:"On a shoot day",
+    why:"Yassin films his own work, or we bring in a freelancer for the day. Either way, people see the paintings as they really are, and see Yassin making them.",
+    own:["Studio days: timelapse, close-ups, painted clothes videos, painting stories","Painting photos for the website: the full painting plus 6 to 10 details each","Yassin's voice notes on the detail photos","Painting trips and podcasts, shot cinematic","Edits in both formats: vertical for social, wide for YouTube and the website","Covers, clothes photos and press photos"],
+    week:["Two studio days, Saturday and Tuesday","Edits delivered within 48 hours","Everything filed by painting number in the Drive","Shot from Ayman's shot list, plus anything good that happens"],
     money:["Website photos good enough that a buyer trusts a painting before seeing it in person","Videos that show the art in the first second and bring people to the website","Clothes photos that fill the waiting list","Press photos ready when Liza or a gallery asks"],
-    gets:"Shot lists and approvals from Ayman. Dates and locations from Michael.",
+    gets:"Shot lists and approvals from Ayman. Dates, locations and the freelancer booking from Michael.",
     gives:"Edits and covers to Ayman. Press photos to Liza. Every painting's photos to the website folder.",
     yassin:["On time on studio days","Wearing the painted clothes in clothes videos","A plain dark top when the painting is the star"],
     well:["Every painting on the website has a full photo and its details","The first three seconds of every video show the art","Colors on screen match the canvas"],
     never:["Uses a filter that changes a painting's colors","Uses sad music or editing that plays on the pain","Films people on a trip without their consent"]}
 };
-const ORDER=["ayman","liza","michael","ahmed"];
+const ORDER=["ayman","liza","michael","content"];
 const sheet=document.getElementById("sheet");
 
 /* ---------- the 90 days, as tasks ---------- */
@@ -368,7 +368,7 @@ const START=new Date(2026,11,12);            /* day 1: Saturday 12 December 2026
 const STAGES=[["Week 1","The website",0,7],["Weeks 2 to 4","Start the rhythm",7,28],["Weeks 5 to 8","Sell and go abroad",28,56],["Weeks 9 to 12","Measure and decide",56,90]];
 const PLAN={
  ayman:[
-  [["domain","Book the yassindraw.com domain"],["pick30","Pick the 30 paintings that open the website"],["build","Build the pages in the YASSIN identity, one page per painting"],["words","Each painting's story on its page, in Arabic and English"],["shotlist","Write the shot list for the studio day with Ahmed"],["test","Test the site on every phone size, and every WhatsApp button"],["pixel","Set up analytics and the Meta Pixel"],["live","Put the site live on day 7"],["bios","Put the website link in every bio"],["launch","Post the launch reel and a story with a direct link"]],
+  [["domain","Book the yassindraw.com domain"],["pick30","Pick the 30 paintings that open the website"],["build","Build the pages in the YASSIN identity, one page per painting"],["words","Each painting's story on its page, in Arabic and English"],["shotlist","Write the shot list for the studio day"],["test","Test the site on every phone size, and every WhatsApp button"],["pixel","Set up analytics and the Meta Pixel"],["live","Put the site live on day 7"],["bios","Put the website link in every bio"],["launch","Post the launch reel and a story with a direct link"]],
   [["calendar","Set the weekly calendar from the five kinds of video"],["tiktest","TikTok test: two weeks of posts at 7:30 AM"],["igtest","Instagram test: one reel a week at 11 AM"],["ad1","First small ad test: the best painting-story reel to the website, Egypt and the Gulf"],["wait","Open the clothes waiting list on the website"],["names","Choose the singers and artists we reach out to, with Michael"],["pod1","Approve and post the first podcast episode"]],
   [["lock","Lock the posting times from the test results"],["collab","Post the first collaboration"],["kitok","Approve the press kit and the gallery list before Liza sends them"],["ad2","Second ad test, in English, for art audiences in Europe and the US"],["run","Decide on a first small run of clothes from the waiting list number"]],
   [["cut","Drop what doesn't work, double what does"],["report","Write the 90-day report"],["next","Plan the next quarter"],["more30","Put 30 more paintings on the site"]]],
@@ -378,11 +378,11 @@ const PLAN={
   [["send","Send the press kit to the galleries and festivals on the list"],["carry","Every pitch carries the 141 festivals and two press links"],["follow","Follow up every pitch, and write the status on the list"],["leads","Pass every warm lead to Michael"]],
   [["res","Press, gallery and festival results for the 90-day report"],["rec","Add every new piece to the press record"],["nextl","List of who we contact next quarter"]]],
  michael:[
-  [["day","Confirm the first studio day with Yassin and Ahmed"],["voice","Yassin's voice note for each of the 30 paintings"],["wa","Confirm the WhatsApp number behind the website buttons, and who answers it"],["rec","Start the sales record: painting number, buyer, date, status"]],
+  [["day","Confirm the first studio day with Yassin, and book a freelancer if the shoot needs one"],["voice","Yassin's voice note for each of the 30 paintings"],["wa","Confirm the WhatsApp number behind the website buttons, and who answers it"],["rec","Start the sales record: painting number, buyer, date, status"]],
   [["cal","Lock Saturday and Tuesday as studio days in Yassin's calendar"],["count","Count the WhatsApp messages about paintings, from day 7"],["reach","Reach out to the singers and artists Ayman approved"],["pod","Book the first podcast episode"]],
   [["terms","Agree the terms and the date of the first collaboration"],["trip","Plan the first painting trip: place, date, permissions"],["list","Bring the clothes waiting list number to Ayman"],["lz","Follow up every lead from Liza's pitches"]],
   [["num","Inquiries and sales numbers for the 90-day report"],["voice2","Yassin's voice notes for the 30 new paintings"],["calq","Yassin's calendar for the next quarter"]]],
- ahmed:[
+ content:[
   [["files","Pull the best painting files from the Drive"],["photo","Studio day: photograph each of the 30 paintings whole, plus 6 to 10 close details"],["vn","Record Yassin's voice note on every detail"],["tl","Film the timelapse for the home page"],["match","Match the voice notes to the details"],["tlcut","Cut the timelapse, wide and vertical"],["reel","Film and cut the launch reel: the last painting goes up on the wall"],["portrait","Press portrait: calm, centred, a painting behind him"]],
   [["two","Two studio days a week, Saturday and Tuesday, up and running"],["v48","Edits within 48 hours, one version per platform: Arabic on screen, English for Instagram and YouTube"],["pod","Film and cut the first podcast episode"],["drive","Everything filed by painting number in the Drive"]],
   [["collab","Film the first collaboration"],["trip","Film the first painting trip, cinematic"],["clothes","Clothes photos for the waiting list"],["en","English cut of the best painting-story reel for the second ad test"]],
@@ -407,7 +407,7 @@ function tasksHTML(k){const p=TEAM[k],[d,t]=counts(k),now=stageNow(),n=dayNo();
   const stages=PLAN[k].map((st,si)=>{const S=STAGES[si],dd=st.filter(x=>isDone(tid(k,si,x[0]))).length;
     const open=si===now||(si<now&&dd<st.length);
     return `<div class="stage${si===now&&n>=0&&n<90?' now':''}${open?' open':''}"><button type="button" aria-expanded="${open}"><span class="sn">${S[0]}: ${S[1]}<small>${dm(plus(S[2]))} to ${dm(plus(S[3]-1))}</small></span><span class="sc">${dd} of ${st.length}</span></button><ul>${st.map(x=>row(tid(k,si,x[0]),x[1],true)).join('')}</ul></div>`}).join('');
-  return `<div class="tasks" id="tasks"><div class="thead"><h4>${p.name}'s tasks for the 90 days</h4><p class="cnt"><b>${d}</b> of ${t} done</p></div><div class="bar"><i style="width:${t?d/t*100:0}%"></i></div>${KEY?'':'<p class="lock">You can read everything here. To tick tasks, open the page from the team link Ayman sent you.</p>'}${stages}</div>`}
+  return `<div class="tasks" id="tasks"><div class="thead"><h4>${p.th||p.name+"'s tasks for the 90 days"}</h4><p class="cnt"><b>${d}</b> of ${t} done</p></div><div class="bar"><i style="width:${t?d/t*100:0}%"></i></div>${KEY?'':'<p class="lock">You can read everything here. To tick tasks, open the page from the team link Ayman sent you.</p>'}${stages}</div>`}
 function weekHTML(k){const w=weekKey(),e=new Date(w);e.setDate(e.getDate()+6);
   return `<div class="blk wk"><h4>This week <small>${dm(w)} to ${dm(e)}. Starts fresh every Saturday.</small></h4><ul>${TEAM[k].week.map((x,i)=>row(wid(k,i),x,false)).join('')}</ul></div>`}
 function paintProgress(){const el=document.getElementById('prog');if(!el)return;
@@ -432,19 +432,19 @@ pull();setInterval(()=>{if(!document.hidden)pull()},45000);document.addEventList
 const picker=document.getElementById('picker');
 const li=a=>a.map(x=>`<li>${x}</li>`).join('');
 ORDER.forEach(k=>{const p=TEAM[k];const b=document.createElement('button');b.className='pick';b.id='tab-'+k;b.setAttribute('role','tab');b.dataset.k=k;
-  b.innerHTML=`<span class="ini" style="background:${p.color}">${p.ini}</span><p class="nm">${p.name}</p><p class="rl">${p.title}</p>`;
+  b.innerHTML=`<span class="ini" style="background:${p.color}">${p.ini}</span><p class="nm">${p.name}</p><p class="rl">${p.role||p.title}</p>`;
   b.addEventListener('click',()=>{show(k,true)});picker.appendChild(b);});
 function show(k,user){
   const p=TEAM[k]; if(!p) return; current=k;
   document.querySelectorAll('.pick').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));
-  sheet.innerHTML=`<div class="shead"><div><p class="tt" style="color:${p.color}">${p.name}'s sheet</p><h3>${p.title}</h3><p class="why">${p.why}</p></div><button class="copy" id="copybtn" type="button">Copy link to this sheet</button></div>
+  sheet.innerHTML=`<div class="shead"><div><p class="tt" style="color:${p.color}">${p.tt||p.name+"'s sheet"}</p><h3>${p.title}</h3><p class="why">${p.why}</p></div><button class="copy" id="copybtn" type="button">Copy link to this sheet</button></div>
   <div class="sgrid">
    ${tasksHTML(k)}
    ${weekHTML(k)}
    <div class="blk"><h4>You own</h4><ul>${li(p.own)}</ul></div>
    <div class="blk money"><h4>How your work brings in money</h4><ul>${li(p.money)}</ul></div>
    <div class="hand"><div><h5>You get from the team</h5><p>${p.gets}</p></div><div><h5>You hand to the team</h5><p>${p.gives}</p></div></div>
-   <div class="blk"><h4>What you need from Yassin</h4><ul>${li(p.yassin)}</ul></div>
+   <div class="blk"><h4>${p.yh||'What you need from Yassin'}</h4><ul>${li(p.yassin)}</ul></div>
    <div class="blk"><h4>You're doing it well when</h4><ul>${li(p.well)}</ul></div>
    <div class="blk never"><h4>You never</h4><ul>${li(p.never)}</ul></div>
   </div>`;
