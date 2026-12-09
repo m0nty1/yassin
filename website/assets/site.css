@@ -980,3 +980,50 @@ footer .ft-word{padding-top:90px}
 .cur.type + .cur-halo::after,.cur.type + .cur-halo::before{display:none}
 .cur.hide + .cur-halo{opacity:0}
 @media (pointer:coarse),(prefers-reduced-motion:reduce){.cur-halo{display:none}}
+
+/* ---- contact page: title beside its logo, the ways to reach him under it, the form on a sheet of paper ---- */
+.formband.first.ct{padding-top:clamp(128px,17vh,180px);padding-bottom:9vh;min-height:0}
+.ct-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(30px,5vw,90px);align-items:stretch}
+.ct-l{display:flex;flex-direction:column;position:relative}
+.ct-top{display:flex;align-items:flex-end;gap:clamp(18px,2.4vw,40px)}
+.ct-top .duo{--h:clamp(170px,19vw,270px);margin:0;flex:none}
+.ct-top h1.page{margin:.12em 0 0;max-width:none;font-size:clamp(46px,6.2vw,104px);line-height:.98}
+.ct-top h1.page em{display:block}
+.ct-l .lede{margin-top:26px}
+.ct-ways{list-style:none;margin:auto 0 0;padding:34px 0 0}
+.ct-ways a{display:grid;grid-template-columns:112px 1fr auto;align-items:baseline;gap:14px;padding:17px 2px;border-top:1px solid rgba(28,28,28,.22);text-decoration:none;transition:padding .45s cubic-bezier(.2,.8,.2,1),color .3s}
+.ct-ways li:last-child a{border-bottom:1px solid rgba(28,28,28,.22)}
+.ct-ways small{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--grey)}
+.ct-ways b{font-family:var(--display);font-weight:400;font-size:clamp(22px,2vw,30px)}
+.ct-ways b{direction:ltr;unicode-bidi:isolate}[dir=rtl] .ct-ways b{text-align:right}
+.ct-ways i{font-style:normal;font-size:18px;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.ct-ways a:hover{padding-left:14px;color:#8A5E00}
+.ct-ways a:hover i{transform:translate(4px,-4px)}
+.ct-card{background:var(--white);padding:clamp(24px,3vw,46px);box-shadow:0 30px 60px -40px rgba(60,40,0,.45),0 0 0 1px rgba(28,28,28,.06);display:flex;flex-direction:column;rotate:.35deg}
+.ct-h{font-family:var(--display);font-size:clamp(22px,2vw,30px);margin-bottom:22px}
+.ct-card .inq{display:flex;flex-direction:column;flex:1}
+.ct-card .inq .fields{flex:1;grid-template-rows:auto auto 1fr;gap:20px 22px}
+.ct-card .inq label.full{display:flex}
+.ct-card .inq textarea{flex:1;min-height:150px;resize:vertical}
+.ct-card .inq button{align-self:flex-start}
+@media(max-width:900px){.ct-grid{grid-template-columns:1fr}.ct-ways{margin-top:6px}.ct-card{rotate:none}}
+@media(max-width:560px){.ct-top{flex-direction:column;align-items:flex-start}.ct-top .duo{--h:150px}.ct-ways a{grid-template-columns:92px 1fr auto}}
+/* footer: links only */
+footer{padding:0 0 46px}
+footer .wrap{border-top:0;padding-top:34px}
+/* home: bigger pictures in the film panels, and room between the two links */
+.pn .th{gap:12px}
+.pn .th img{width:104px;height:136px}
+.pn .more + .more{margin-left:26px}
+@media(max-width:760px){.pn .th img{width:72px;height:94px}.pn .more + .more{margin-left:18px}}
+/* game: score, brushes left, one board */
+.g-score{display:flex;align-items:baseline;gap:6px}
+.g-score b{font-family:var(--display);font-size:22px;color:var(--ink);font-weight:500;min-width:2.4em;text-align:right;font-variant-numeric:tabular-nums}
+.g-score small{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.g-lives{display:flex;gap:5px}
+.g-lives i{width:9px;height:9px;border-radius:50%;background:var(--sun);transition:background .4s,transform .4s}
+.g-lives i.off{background:var(--rule);transform:scale(.7)}
+.g-cols{grid-template-columns:repeat(2,1fr);max-width:860px}
+.g-col li small{font-size:12px;color:var(--grey);letter-spacing:.06em}
+.g-cols .g-none{grid-column:1/-1;font-size:15px;color:var(--grey)}
+@media(max-width:760px){.g-cols{grid-template-columns:1fr;gap:0}.g-hud{gap:10px;flex-wrap:wrap}.g-score small{display:none}}

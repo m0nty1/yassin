@@ -37,7 +37,7 @@ def mpic(name, cls=''):
 def solo(name, cls=''):  # one logo per scene, as it was drawn, no frame; the menu logo is the second one and never repeats its family
     fam, tq = name.split('-')
     body = cut(name) if ('sc' in cls.split() and tq != 'inverted') else mpic(name)
-    return f'<div class="duo {cls}" data-mk="{fam}" data-tq="{tq}" aria-hidden="true">{body}</div>'
+    return f'<div class="duo {cls}" data-mk="{fam if fam != "sign" else ""}" data-tq="{tq}" aria-hidden="true">{body}</div>'
 def logo_loop():
     return '<span class="lg" aria-hidden="true">' + cut('profile-icon', 'profile', True) + cut('eye-icon', 'eye', True) + cut('totem-icon', 'totem', True) + '</span>'
 DUOS = {  # every logo of the family is used once; each scene is set in the technique of its logo
@@ -85,7 +85,7 @@ def nav(active):
 
 def footer():
     links = ''.join(f'<a href="{f}">{n}</a>' for f, n in PAGES[1:])
-    return f'''<footer><div class="ft-word">YASSINDRAW</div><div class="wrap"><nav>{links}</nav><span>© YASSIN · Cairo</span></div></footer>
+    return f'''<footer><div class="wrap"><nav>{links}</nav><span>© YASSIN · Cairo</span></div></footer>
 '''
 
 
@@ -204,22 +204,22 @@ def fresh(html):
 
 def page_index():
     thumbs = lambda pics: '<div class="th">' + ''.join(f'<img src="{H(p)}" alt="" loading="lazy" decoding="async">' for p in pics) + '</div>'
-    H = lambda p: ('img/home/' + p.rsplit('/', 1)[1][:-4] + '.webp') if ('identity/img/' in p or 'img/clothes/' in p) else variants(p)[0][0][0]
+    H = lambda p: ('img/home/' + p.rsplit('/', 1)[1][:-4] + '.webp') if ('identity/img/' in p or 'img/clothes/' in p or 'img/works/' in p) else variants(p)[0][0][0]
     def panel(i, side, kicker, title, text, href=None, pics=None, extra=''):
         k = solo(ICONS[i][0], ('sc ' + ICONS[i][1]).strip()) + (f'<div class="k">{kicker}</div>' if kicker else '')
         t = f'<p class="t">{text}</p>' if text else ''
         m = f'<a class="more" href="{href}">Open</a>' if href else ''
         return f'<article class="pn {side}" data-i="{i}">{k}<h2>{title}</h2>{t}{thumbs(pics) if pics else ""}{m}{extra}</article>\n'
-    ICONS = {1: ('eye-oneline', 'v-o'), 2: ('totem-inverted', 'v-up'), 3: ('profile-oneline', 'v-o'), 4: ('eye-horiz', 'v-h'), 5: ('totem-oneline', 'v-t')}
+    ICONS = {1: ('eye-oneline', 'v-o'), 2: ('totem-inverted', 'v-up'), 3: ('profile-oneline', 'v-o'), 4: ('sign-horiz', 'v-h'), 5: ('totem-oneline', 'v-t')}
     panels = (
         '<article class="pn c hero" data-i="0">' + solo('profile-inverted', 'sc') +
         '<h1>Every painting holds a <em>true story.</em></h1>'
         '<div class="cue">Scroll to step inside<i></i></div></article>\n'
         + panel(1, 'l', 'Who I am', 'The Egyptian artist who turned pain into <em>colour.</em>', '',
                 extra='<p class="ar">ياسين هو الفنان المصري اللي حوّل الوجع لألوان، وكل لوحة عنده حكاية حقيقية.</p>')
-        + panel(2, 'r', '01 · Works', 'Every painting on <em>its own wall.</em>', 'Flowers, stone heads, streets and faces. Open any painting and look closer.', 'works.html', [P+'p0118.jpg', P+'p0105.jpg', P+'p0121.jpg'])
+        + panel(2, 'r', '01 · Works', 'Every painting on <em>its own wall.</em>', 'Flowers, stone heads, streets and faces. Open any painting and look closer.', 'works.html', ['img/works/ART-0007.jpg', 'img/works/ART-0060.jpg', 'img/works/ART-0005.jpg'])
         + panel(3, 'l', '02 · Clothing', 'Paintings you can <em>wear.</em>', 'Jackets, hoodies, tees and denim, painted with the same hand.', 'clothing.html', [C+'6287.jpg', C+'6316.jpg', C+'6577.jpg'])
-        + panel(4, 'r', '03 · Story &amp; Studio', 'I paint what <em>I lived.</em>', 'Where the paintings come from, and the room where they start.', 'story.html', [P+'st2.jpg', P+'st5.jpg', P+'st6.jpg'], extra='<a class="more" href="studio.html">Walk through the museum</a>')
+        + panel(4, 'r', '03 · Story &amp; Studio', 'I paint what <em>I lived.</em>', 'Where the paintings come from, and the room where they start.', 'story.html', [P+'st4.jpg', P+'st3.jpg', P+'st7.jpg'], extra='<a class="more" href="studio.html">Walk through the museum</a>')
         + panel(5, 'l', '04 · Press', 'Already <em>on air.</em>', 'Festivals, TV, radio and the papers.', 'press.html', ['../press/girona.jpg', '../press/youm7.jpg', '../press/mcd.jpg'])
         + '<article class="pn c end" data-i="6">' + solo('profile-stamp', 'sc v-spin') + '<div class="k">Contact</div><h2>Ask about a painting, or <em>a commission.</em></h2>'
           '<div class="btns"><a class="btn light" href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Instagram · @yassindraws</a>'
@@ -659,7 +659,7 @@ def page_game():
 <main class="game">
   <div class="g-bar wrap">
     <div class="g-title"><span class="kicker">Play</span><b>Bring the colour <em>back</em></b></div>
-    <div class="g-hud" aria-live="polite"><span id="gLvl">1 / 3</span><span class="g-pct"><b id="gPct">0%</b><span id="gBar"><i></i></span></span><b id="gTime">40s</b></div>
+    <div class="g-hud" aria-live="polite"><span id="gLvl">1 / 20</span><span class="g-lives" id="gLives" role="img" aria-label="Brushes left"></span><span class="g-score"><b id="gScore">0</b><small>points</small></span><span class="g-pct"><b id="gPct">0%</b><span id="gBar"><i></i></span></span><b id="gTime">40s</b></div>
   </div>
   <div class="g-stage wrap"><div class="g-box" id="gBox"><canvas id="gCv"></canvas>
     <div class="g-screen" id="gScreen"><div class="g-card">
@@ -669,14 +669,14 @@ def page_game():
       <button class="btn fill" type="button">Start painting</button>
       <button class="btn g-share" id="gShare" type="button" hidden>Share your painting</button>
       <form class="g-join" id="gJoin" hidden><input type="text" maxlength="16" placeholder="Your name" aria-label="Your name"><button type="submit">Join this week's board</button></form>
-      <small>3 paintings, different every time · bring back 80% before the time runs out</small>
+      <small>20 paintings, each one harder than the last · three brushes · bring back 80% before the time runs out</small>
       <small class="g-rank" id="gRank" aria-live="polite"></small>
     </div></div>
   </div></div>
   <section class="g-board wrap" id="gBoard">
     <div class="kicker">This week</div>
-    <h2>The fastest <em>hands.</em></h2>
-    <p>Ten names for each round. The board starts again every Monday.</p>
+    <h2>The highest <em>scores.</em></h2>
+    <p>Ten names. The board starts again every Monday.</p>
     <div class="g-cols" id="gCols"></div>
   </section>
 </main>
@@ -692,20 +692,22 @@ def page_contact():
                                                      field('about', 'About', 'select', True, ['A painting', 'Clothing', 'A commission', 'Press or collaboration', 'Something else']),
                                                      field('message', 'Your message', 'area')])
     return head('Contact · YASSIN', 'Ask about a painting, a piece of clothing or a commission.') + nav('Contact') + f'''
-<section class="formband first"><div class="wrap fb-grid">
-  <div>
-    {pduo('contact')}
-    <div class="kicker rv">Contact</div>
-    <h1 class="page split">Write <em>to me.</em></h1>
+<section class="formband first ct"><div class="wrap ct-grid">
+  <div class="ct-l">
+    <div class="ct-top">
+      {pduo('contact')}
+      <div><div class="kicker rv">Contact</div>
+      <h1 class="page split">Write <em>to me.</em></h1></div>
+    </div>
     <p class="lede rv">About a painting, a piece, or a commission.</p>
     <p class="lede ship rv">I paint on order too, and ship to Egypt and the Gulf.</p>
-    <div class="socials rv">
-      <a href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Instagram</a>
-      <a href="https://www.tiktok.com/@yassindraw" target="_blank" rel="noopener">TikTok</a>
-      <a href="https://facebook.com/yassin1911" target="_blank" rel="noopener">Facebook</a>
-    </div>
+    <ul class="ct-ways rv">
+      <li><a href="https://instagram.com/yassindraws" target="_blank" rel="noopener"><small>Instagram</small><b>@yassindraws</b><i aria-hidden="true">↗</i></a></li>
+      <li><a href="https://www.tiktok.com/@yassindraw" target="_blank" rel="noopener"><small>TikTok</small><b>@yassindraw</b><i aria-hidden="true">↗</i></a></li>
+      <li><a href="https://facebook.com/yassin1911" target="_blank" rel="noopener"><small>Facebook</small><b>yassin1911</b><i aria-hidden="true">↗</i></a></li>
+    </ul>
   </div>
-  {f}
+  <div class="ct-card rv"><div class="ct-h">Send a message</div>{f}</div>
 </div></section>
 ''' + footer() + SCRIPTS + '''</body>
 </html>
