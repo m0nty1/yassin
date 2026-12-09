@@ -46,27 +46,51 @@ function canvasTex(w, h, draw, repeat) {
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
   return t;
 }
-// oak floor: long boards laid down the length of the hall, each a slightly different tone, with fine grain
-const wood = canvasTex(1024, 1024, (g, w, h) => {
+// oak floor: narrow boards laid down the length of the hall, close in tone, with fine grain and the odd knot
+const wood = canvasTex(2048, 2048, (g, w, h) => {
   let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const n = 8, bw = w / n;
+  const n = 12, bw = w / n;
   for (let i = 0; i < n; i++) {
-    let y = -rnd() * h * .6;
+    let y = -rnd() * h * .5;
     while (y < h) {
-      const len = h * (.45 + rnd() * .4), v = rnd(), L = 68 + v * 5;
-      g.fillStyle = `hsl(${31 + rnd() * 3},${36 + rnd() * 5}%,${L}%)`; g.fillRect(i * bw, y, bw, len);
-      for (let k = 0; k < 26; k++) {  // grain, running along the board
-        const gx = i * bw + rnd() * bw, a = .03 + rnd() * .07;
-        g.strokeStyle = rnd() < .7 ? `rgba(96,62,30,${a})` : `rgba(255,240,215,${a})`; g.lineWidth = .6 + rnd() * 1.6;
-        g.beginPath(); g.moveTo(gx, y); g.bezierCurveTo(gx + (rnd() - .5) * 10, y + len * .3, gx + (rnd() - .5) * 10, y + len * .7, gx + (rnd() - .5) * 6, y + len); g.stroke();
+      const len = h * (.3 + rnd() * .3), L = 67 + rnd() * 4.5, hue = 30 + rnd() * 3;
+      g.fillStyle = `hsl(${hue},36%,${L}%)`; g.fillRect(i * bw, y, bw, len);
+      const sh = g.createLinearGradient(i * bw, 0, i * bw + bw, 0); sh.addColorStop(0, 'rgba(70,44,20,.10)'); sh.addColorStop(.12, 'rgba(70,44,20,0)'); sh.addColorStop(.9, 'rgba(255,240,215,0)'); sh.addColorStop(1, 'rgba(255,240,215,.08)');
+      g.fillStyle = sh; g.fillRect(i * bw, y, bw, len);
+      for (let k = 0; k < 70; k++) {  // grain, running along the board
+        const gx = i * bw + rnd() * bw, a = .02 + rnd() * .055, y0 = y + rnd() * len * .5, l2 = len * (.25 + rnd() * .75);
+        g.strokeStyle = rnd() < .72 ? `rgba(92,58,28,${a})` : `rgba(255,238,210,${a})`; g.lineWidth = .7 + rnd() * 1.8;
+        g.beginPath(); g.moveTo(gx, y0); g.bezierCurveTo(gx + (rnd() - .5) * 9, y0 + l2 * .3, gx + (rnd() - .5) * 9, y0 + l2 * .7, gx + (rnd() - .5) * 5, y0 + l2); g.stroke();
       }
-      g.fillStyle = 'rgba(60,38,18,.42)'; g.fillRect(i * bw, y + len - 1.5, bw, 2);   // where two boards meet end to end
+      if (rnd() < .22) { const kx = i * bw + bw * (.25 + rnd() * .5), ky = y + len * (.2 + rnd() * .6); for (let r = 9; r > 1; r -= 2) { g.strokeStyle = `rgba(80,48,22,${.09 + (9 - r) * .02})`; g.lineWidth = 1.2; g.beginPath(); g.ellipse(kx, ky, r * .7, r * 1.5, 0, 0, 7); g.stroke(); } }
+      g.fillStyle = 'rgba(52,32,14,.5)'; g.fillRect(i * bw, y + len - 1.5, bw, 2.5);
       y += len;
     }
-    g.fillStyle = 'rgba(60,38,18,.38)'; g.fillRect(i * bw - 1, 0, 2, h);
+    g.fillStyle = 'rgba(52,32,14,.45)'; g.fillRect(i * bw - 1, 0, 2.5, h);
   }
 }, true);
 wood.anisotropy = 8;
+// the textures of everything else: trowelled plaster, mown grass, gravel, slow water
+const speck = (seed, base, dots, n = 9000) => canvasTex(512, 512, (g, w, h) => {
+  let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = base; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < n; i++) { const d = dots[i % dots.length], x = rnd() * w, y = rnd() * h, r = d[2] + rnd() * d[3]; g.fillStyle = `rgba(${d[0]},${d[1] * (.4 + rnd() * .6)})`; g.beginPath(); g.ellipse(x, y, r * (d[4] || 1), r, rnd() * 3, 0, 7); g.fill(); if (x < 8 || y < 8) { g.beginPath(); g.ellipse(x + (x < 8 ? w : 0), y + (y < 8 ? h : 0), r * (d[4] || 1), r, 0, 0, 7); g.fill(); } }
+}, true);
+const plasterTex = speck(3, '#FBFAF7', [['150,144,134', .05, .5, 1.1], ['255,255,255', .6, .7, 1.6], ['170,164,154', .04, .6, 1.3, 3]], 9000);
+const grassTex = speck(9, '#66744E', [['48,62,36', .35, .8, 2.2], ['128,142,92', .3, .7, 1.8], ['84,100,60', .2, 8, 26]], 12000);
+const gravelTex = speck(13, '#CBC4B6', [['120,112,100', .4, .8, 1.8], ['238,234,226', .5, .8, 1.8], ['160,152,140', .3, 1.5, 3]], 12000);
+const waterTex = speck(17, '#61747D', [['214,224,230', .16, .5, 1, 18], ['40,56,66', .2, .6, 1.2, 22], ['96,116,126', .2, 6, 14, 4]], 5000);
+// lets one texture run across every wall at the same size, whatever the shape of the wall, by placing it in the world rather than on the surface
+function worldTex(mat, tex, scale) {
+  mat.map = tex;
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = mat3(modelMatrix) * normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;')
+      .replace('#include <map_fragment>', `vec3 wn = abs(normalize(vWN)); vec2 wuv = wn.y > .6 ? vWP.xz : (wn.x > .6 ? vWP.zy : vWP.xy); diffuseColor *= texture2D(map, wuv * ${scale.toFixed(3)});`);
+  };
+  return mat;
+}
 // soft shade that sits where a wall meets the floor, and behind a hanging work
 const edgeTex = canvasTex(8, 64, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, 'rgba(52,46,40,.42)'); l.addColorStop(1, 'rgba(70,64,56,0)'); g.fillStyle = l; g.fillRect(0, 0, w, h); });
 const dropTex = canvasTex(256, 256, (g, w, h) => { g.shadowColor = 'rgba(50,44,36,.5)'; g.shadowBlur = 34; g.fillStyle = 'rgba(50,44,36,.5)'; g.fillRect(52, 52, w - 104, h - 104); });
@@ -129,8 +153,10 @@ const works = [], clickables = [];
 const CATS = { egypt: 'Ancient Egypt', people: 'People', places: 'Places', flowers: 'Flowers', animals: 'Animals', dreams: 'Dreams', stories: 'Stories' };
 let floorMesh, COLL = [], spawn, logoTick = null;
 const PACK = window.STUDIO_PACK || null;
-const WHITE = new THREE.MeshLambertMaterial({ color: '#FBF9F5' });
-const SOFFIT = new THREE.MeshLambertMaterial({ color: '#FFFFFF' });
+const WHITE = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9' }), plasterTex, .42);
+const SOFFIT = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFFFF' }), plasterTex, .42);
+const WALL2 = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', side: THREE.DoubleSide }), plasterTex, .42);
+const PEBBLE = new THREE.MeshStandardMaterial({ color: '#F3F0EA', roughness: .28 });
 const GLASS = new THREE.MeshBasicMaterial({ color: '#DCE8EE', transparent: true, opacity: .1, depthWrite: false, side: THREE.DoubleSide });
 const OAK = new THREE.MeshLambertMaterial({ color: '#B88D5E' }), DARK = new THREE.MeshLambertMaterial({ color: '#2B2A28' });
 const blobMat = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false });
@@ -161,33 +187,43 @@ function foot(x0, z0, x1, z1, nx, nz, d = 1.1) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
   const m = new THREE.Mesh(g, edgeMat); m.material.side = THREE.DoubleSide; m.renderOrder = 1; scene.add(m);
 }
-// a wall that runs along z at x = x0..x1, cut by doorways that narrow towards the top and by tall windows
-function portalWall(x0, x1, zA, zB, H, ops, tw, dh) {
-  // ops: { c: z centre, w: width, win: [sill, head] for a window }
-  let z = zA; const dir = zB < zA ? -1 : 1, xm = (x0 + x1) / 2;
-  ops.slice().sort((p, q) => dir * (p.c - q.c)).forEach(o => {
-    const c = o.c, bw = o.w, a = c - dir * bw / 2, b = c + dir * bw / 2;
-    box(x0, x1, 0, H, z, a);
-    if (o.win) {
-      const [y0, y1] = o.win;
-      box(x0, x1, 0, y0, a, b); box(x0, x1, y1, H, a, b, WHITE, false);
-      const gl = new THREE.Mesh(new THREE.PlaneGeometry(bw, y1 - y0), GLASS); gl.rotation.y = Math.PI / 2; gl.position.set(xm, (y0 + y1) / 2, c); scene.add(gl);
-      box(xm - .025, xm + .025, y0, y1, c - .025, c + .025, DARK, false);
-      for (let y = y0 + 2.3; y < y1 - .6; y += 2.3) box(xm - .02, xm + .02, y - .02, y + .02, a, b, DARK, false);
-    } else {
-      box(x0, x1, dh, H, a, b, WHITE, false);
-      [-1, 1].forEach(sd => {  // the two leaning jambs
-        const zb = c + sd * bw / 2, zt = c + sd * tw / 2, v = [];
-        [x0, x1].forEach(x => v.push([x, 0, zb], [x, dh, zb], [x, dh, zt]));
-        const P = [], T = (i, j, k) => P.push(...v[i], ...v[j], ...v[k]);
-        T(0, 1, 2); T(3, 5, 4); T(0, 2, 5); T(0, 5, 3); T(1, 4, 5); T(1, 5, 2);
-        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals();
-        const m = new THREE.Mesh(g, WHITE); m.material.side = THREE.DoubleSide; m.castShadow = m.receiveShadow = true; scene.add(m);
-      });
-    }
+// move a shape drawn flat into its place in the building
+function place(geo, f, mat, shadow = true) {
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const v = f(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, v[0], v[1], v[2]); }
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = shadow; scene.add(m); return m;
+}
+// a wall that runs along z, cut in one sweep by doorways that swell and close like a pod, and by tall round-ended windows
+function curvedWall(xin, xout, zA, zB, H, ops, dh) {
+  const sh = new THREE.Shape(), x0 = Math.min(xin, xout), t = Math.abs(xout - xin), xm = (xin + xout) / 2;
+  let z = zA; sh.moveTo(zA, 0);
+  ops.filter(o => !o.win).sort((p, q) => q.c - p.c).forEach(o => {
+    const c = o.c, hw = o.w / 2, a = c + hw, b = c - hw;
+    solidRect(xin, z, xout, a);
+    sh.lineTo(a, 0); sh.bezierCurveTo(a + .6, dh * .6, c + hw * .66, dh, c, dh); sh.bezierCurveTo(c - hw * .66, dh, b - .6, dh * .6, b, 0);
     z = b;
   });
-  box(x0, x1, 0, H, z, zB);
+  solidRect(xin, z, xout, zB);
+  sh.lineTo(zB, 0); sh.lineTo(zB, H); sh.lineTo(zA, H); sh.closePath();
+  ops.filter(o => o.win).forEach(o => {
+    const c = o.c, r = o.w / 2, [y0, y1] = o.win, path = () => { const q = new THREE.Path(); q.moveTo(c - r, y0 + r); q.lineTo(c - r, y1 - r); q.absarc(c, y1 - r, r, Math.PI, 0, true); q.lineTo(c + r, y0 + r); q.absarc(c, y0 + r, r, 0, Math.PI, true); return q; };
+    sh.holes.push(path());
+    const gs = new THREE.Shape(path().getPoints(20));
+    place(new THREE.ShapeGeometry(gs, 20), (u, v) => [xm, v, u], GLASS, false);
+  });
+  place(new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false, curveSegments: 28 }), (u, v, w) => [x0 + w, v, u], WALL2);
+}
+// a wall bent round part of a circle: centre (cx, cz), from angle a0 to a1, measured from +z towards +x
+function arcWall(cx, cz, r, a0, a1, H, mat, ur = 1, vr = 1, solid = true) {
+  const n = Math.max(8, Math.ceil(Math.abs(a1 - a0) * 14)), P = [], U = [], I = [];
+  for (let i = 0; i <= n; i++) {
+    const a = a0 + (a1 - a0) * i / n, x = cx + r * Math.sin(a), z = cz + r * Math.cos(a);
+    P.push(x, 0, z, x, H, z); U.push(i / n * ur, 0, i / n * ur, vr);
+    if (i) { const k = i * 2; I.push(k - 2, k, k - 1, k - 1, k, k + 1); if (solid) { const b = a0 + (a1 - a0) * (i - 1) / n; COLL.push([cx + r * Math.sin(b), cz + r * Math.cos(b), x, z]); } }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; scene.add(m); return m;
 }
 
 // ---------- outside: a wide garden on the bank of the Nile, old Cairo across the water, under cloud ----------
@@ -196,10 +232,12 @@ function garden(S, X1, zc) {
   const dome = new THREE.Mesh(new THREE.SphereGeometry(520, 32, 16), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false }));
   dome.position.set(0, -20, zc); dome.renderOrder = -2; scene.add(dome);
   const flat = (w, d, x, y, z, mat) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); scene.add(m); return m; };
-  flat(1100, 1100, 0, -.06, zc, new THREE.MeshLambertMaterial({ color: '#67754F' }));                 // lawn
-  flat(190, 1100, 62 + 95, -.04, zc, new THREE.MeshStandardMaterial({ color: '#61747D', roughness: .28, metalness: .1 }));  // the river
-  flat(6, 70, 0, -.03, N.lobby + 36, new THREE.MeshLambertMaterial({ color: '#CFC8BA' }));           // the path to the door
-  flat(3.5, 1100, 58, -.03, zc, new THREE.MeshLambertMaterial({ color: '#CFC8BA' }));               // the walk along the water
+  grassTex.repeat.set(160, 160); gravelTex.repeat.set(2, 24); waterTex.repeat.set(10, 60);
+  flat(1100, 1100, 0, -.06, zc, new THREE.MeshLambertMaterial({ map: grassTex }));                 // lawn
+  flat(190, 1100, 62 + 95, -.04, zc, new THREE.MeshStandardMaterial({ map: waterTex, roughness: .22, metalness: .15 }));  // the river
+  const gv = new THREE.MeshLambertMaterial({ map: gravelTex }), gv2 = new THREE.MeshLambertMaterial({ map: gravelTex.clone() }); gv2.map.repeat.set(1.2, 360); gv2.map.needsUpdate = true;
+  flat(6, 70, 0, -.03, N.lobby + 36, gv);           // the path to the door
+  flat(3.5, 1100, 58, -.03, zc, gv2);               // the walk along the water
   cityTex.repeat.set(3, 1);
   const city = new THREE.Mesh(new THREE.PlaneGeometry(1100, 46), new THREE.MeshBasicMaterial({ map: cityTex, transparent: true, fog: false, opacity: .85 }));
   city.rotation.y = -Math.PI / 2; city.position.set(256, 21, zc); scene.add(city);
@@ -243,8 +281,8 @@ async function build() {
 
   // floor: oak boards under everything
   const fw = (X1 + 2) * 2, fl = L + N.lobby + 4, zc = (N.lobby - L) / 2;
-  const fg = new THREE.PlaneGeometry(fw, fl); wood.repeat.set(fw / 1.52, fl / 4.2);
-  floorMesh = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: wood, roughness: .58, metalness: 0 }));
+  const fg = new THREE.PlaneGeometry(fw, fl); wood.repeat.set(fw / 2.2, fl / 5.2);
+  floorMesh = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: wood, roughness: .5, metalness: 0 }));
   floorMesh.rotation.x = -Math.PI / 2; floorMesh.position.set(0, 0, zc); floorMesh.receiveShadow = true; scene.add(floorMesh);
 
   // daylight comes down through the hall roof at a slant; one shadow map covers the whole building
@@ -265,11 +303,14 @@ async function build() {
       if (ww > .9) for (let i = 0; i < n; i++) ops.push({ c: a - .6 - len * (i + .5) / n, w: ww, win: [.45, 7.5] });
       z = r.z0 - RM.l - T;
     });
-    portalWall(s * W, s * (W + T), N.lobby, -L, N.h, ops, 4.4, 5.3);
+    curvedWall(s * W, s * (W + T), N.lobby, -L, N.h, ops, 5.35);
     foot(s * W, N.lobby, s * W, -L, -s, 0);
   });
-  const end = box(-W - T, W + T, 0, N.h, -L - T, -L, new THREE.MeshLambertMaterial({ map: triTex }));
-  triTex.repeat.set(2, 1.8); foot(-W, -L, W, -L, 0, 1, 1.6);
+  // the far wall bends away from you in one long curve
+  const AR = 9, ad = Math.sqrt(AR * AR - W * W), aa = Math.asin(W / AR);
+  triTex.repeat.set(1, 1);
+  arcWall(0, -L + ad, AR, Math.PI - aa, Math.PI + aa, N.h, new THREE.MeshLambertMaterial({ map: triTex, side: THREE.DoubleSide }), 2.3, 1.8);
+  box(-W - T, -W, 0, N.h, -L - T, -L, WHITE, false); box(W, W + T, 0, N.h, -L - T, -L, WHITE, false);
   // the way in: a wall of glass on to the garden
   const ez = N.lobby, gw = 3.7, gh = 3.25;
   box(-W - T, -gw, 0, N.h, ez, ez + T); box(gw, W + T, 0, N.h, ez, ez + T); box(-gw, gw, gh, N.h, ez, ez + T, WHITE, false);
@@ -279,9 +320,16 @@ async function build() {
   COLL.push([-gw, ez + .1, gw, ez + .1]);
   box(-W, W, 3.7, N.h, -.35, 0, WHITE, false);                           // the lobby is low, then the hall opens up
   box(-W, W, 3.7, 3.95, 0, N.lobby, SOFFIT, false);
-  // hall roof: open to the sky between deep white fins
-  const finGeo = new THREE.BoxGeometry(W * 2, 1.5, .14), fins = new THREE.InstancedMesh(finGeo, new THREE.MeshLambertMaterial({ color: '#ECE9E2' }), Math.floor(L / 1.6));
-  const M4 = new THREE.Matrix4(); for (let i = 0; i < fins.count; i++) { M4.makeTranslation(0, N.h - .75, -.8 - i * 1.6); fins.setMatrixAt(i, M4); } fins.castShadow = fins.receiveShadow = true; scene.add(fins);
+  // hall roof: open to the sky between deep white ribs; each rib is an arch, and the arches rise and fall in a slow wave down the hall
+  const ribM = worldTex(new THREE.MeshLambertMaterial({ color: '#F4F1EA' }), plasterTex, .42);
+  for (let i = 0, n = Math.floor(L / 1.6); i < n; i++) {
+    const z = -.8 - i * 1.6, sh = new THREE.Shape(), top = N.h + .25, K = 36;
+    sh.moveTo(-W, top);
+    for (let k = 0; k <= K; k++) { const x = -W + 2 * W * k / K, u = x / W; sh.lineTo(x, N.h - (.95 + 1.75 * Math.pow(Math.abs(u), 2.2) + .6 * Math.sin(z * .19 + u * 1.7))); }
+    sh.lineTo(W, top); sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: .14, bevelEnabled: false }); g.translate(0, 0, z - .07);
+    const m = new THREE.Mesh(g, ribM); m.castShadow = m.receiveShadow = true; scene.add(m);
+  }
 
   // the galleries: closed rooms, lit from a ceiling panel and by a lamp on every painting
   S.rooms.forEach(r => {
@@ -289,24 +337,28 @@ async function build() {
     box(xb, xb + s * T, 0, RM.h, za + T, zb - T);                         // back wall
     box(xa, xb, 0, RM.h, za, za + T); box(xa, xb, 0, RM.h, zb - T, zb);   // side walls
     foot(xb, za, xb, zb, -s, 0); foot(xa, za, xb, za, 0, -1); foot(xa, zb, xb, zb, 0, 1); foot(xa, za, xa, zb, s, 0, .8);
-    // the roof, with a long skylight cut in it
-    const hx = 1.5, hz = 3.4, R0 = RM.h, R1 = RM.h + .3;
-    box(xa, xm - s * hx, R0, R1, za + T, zb - T, SOFFIT, false); box(xm + s * hx, xb + s * T, R0, R1, za + T, zb - T, SOFFIT, false);
-    box(xm - hx, xm + hx, R0, R1, za + T, zm + hz, SOFFIT, false); box(xm - hx, xm + hx, R0, R1, zm - hz, zb - T, SOFFIT, false);
-    [-1.7, 0, 1.7].forEach(o => box(xm - hx, xm + hx, R0 + .02, R1, zm + o - .04, zm + o + .04, DARK, false));
+    // the roof, with an oval skylight cut in it
+    const rs = new THREE.Shape(); rs.moveTo(xa, zb - T); rs.lineTo(xb + s * T, zb - T); rs.lineTo(xb + s * T, za + T); rs.lineTo(xa, za + T); rs.closePath();
+    const ov = new THREE.Path(); ov.absellipse(xm, zm, 1.75, 3.7, 0, Math.PI * 2, true); rs.holes.push(ov);
+    place(new THREE.ExtrudeGeometry(rs, { depth: .3, bevelEnabled: false, curveSegments: 40 }), (u, v, w) => [u, RM.h + w, v], WALL2);
+    // the two far corners are rounded off
+    const fr = .62, q = Math.PI / 2;
+    arcWall(xb - s * fr, za - fr, fr, s > 0 ? 0 : -q, s > 0 ? q : 0, RM.h, WALL2);
+    arcWall(xb - s * fr, zb + fr, fr, s > 0 ? q : Math.PI, s > 0 ? Math.PI : Math.PI + q, RM.h, WALL2);
     // a track for the lamps, a little way out from the walls
     const tr = 1.25, ty = RM.h - .1;
     box(xb - s * tr - .02, xb - s * tr + .02, ty, ty + .04, za - tr, zb + tr, DARK, false);
     box(xa + s * .6, xb - s * tr, ty, ty + .04, za - tr - .02, za - tr + .02, DARK, false);
     box(xa + s * .6, xb - s * tr, ty, ty + .04, zb + tr - .02, zb + tr + .02, DARK, false);
-    // an oak bench on two dark feet
-    box(xm - .36, xm + .36, .38, .46, zm - 1.4, zm + 1.4, OAK, false);
-    [-1, 1].forEach(e => box(xm - .3, xm + .3, 0, .38, zm + e * 1.05 - .06, zm + e * 1.05 + .06, DARK, false));
+    // a bench like a river pebble
+    const pb = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), PEBBLE); pb.scale.set(.46, .27, 1.5); pb.position.set(xm, .22, zm); pb.castShadow = pb.receiveShadow = true; scene.add(pb);
     solidRect(xm - .36, zm - 1.4, xm + .36, zm + 1.4); blob(xm, zm, 1.5, 3.6);
   });
 
   // a few plain things that make it a place: a desk by the door, plants, a rope before the far wall
-  box(-W + .5, -W + 1.35, 0, 1.02, N.lobby - 6.2, N.lobby - 3.6); box(-W + .44, -W + 1.41, 1.02, 1.07, N.lobby - 6.26, N.lobby - 3.54, OAK, false);
+  const dk = new THREE.Mesh(new THREE.CylinderGeometry(1, .86, 1.02, 40), PEBBLE); dk.scale.set(.5, 1, 1.35); dk.position.set(-W + 1, .51, N.lobby - 4.9); dk.castShadow = dk.receiveShadow = true; scene.add(dk);
+  const dt = new THREE.Mesh(new THREE.CylinderGeometry(1.04, 1.04, .05, 40), OAK); dt.scale.set(.5, 1, 1.35); dt.position.set(-W + 1, 1.045, N.lobby - 4.9); dt.castShadow = true; scene.add(dt);
+  solidRect(-W + .5, N.lobby - 6.2, -W + 1.5, N.lobby - 3.6);
   blob(-W + .95, N.lobby - 4.9, 1.9, 3.6);
   const potG = new THREE.CylinderGeometry(.27, .19, .52, 20), leafM = new THREE.MeshLambertMaterial({ color: '#6E7E52', flatShading: true }), trunkM = new THREE.MeshLambertMaterial({ color: '#7A5A3C' });
   const plant = (x, z, h) => {
@@ -336,7 +388,7 @@ async function build() {
     const g = cvs.getContext('2d'), tex = new THREE.CanvasTexture(cvs); tex.colorSpace = THREE.SRGBColorSpace;
     const marks = ['IMG_1002', 'IMG_1003', 'IMG_1004'].filter(k => M[k]).map(k => ({ w: M[k].w, h: M[k].h, paths: M[k].paths.map(d => new Path2D(d)) }));
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
-    plane.position.set(0, 4.6, -L + .014); scene.add(plane);
+    plane.position.set(0, 4.6, -L - .9); scene.add(plane);
     const DRAW = 2600, HOLD = 2400, FADE = 700, ALL = DRAW + HOLD + FADE;
     let lastDraw = -1;
     logoTick = t => {
