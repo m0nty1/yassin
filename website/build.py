@@ -217,6 +217,8 @@ def page_index():
 </html>
 '''
 
+# the small shared database behind the live museum visitors, the visitor numbers and the game board (public key, safe in the page)
+NET = '<script>window.YNET = { url: "https://ghrdgnwveywfqmthozso.supabase.co", key: "sb_publishable_zpkP-JrkZpOqAVbIe_W-Tg_ssC1iQHe" };</script>\n'
 SCRIPTS = '''<script src="../identity/js/gsap.min.js"></script>
 <script src="../identity/js/ScrollTrigger.min.js"></script>
 <script src="../identity/js/lenis.min.js"></script>
@@ -354,12 +356,13 @@ def page_studio():
       <ul class="st-how mouse-only"><li><b>W A S D</b> walk</li><li><b>Mouse</b> look around</li><li><b>Click</b> a painting to see it closer</li><li><b>Esc</b> free the mouse</li></ul>
       <ul class="st-how touch-only"><li><b>Left thumb</b> walk</li><li><b>Right thumb</b> look around</li><li><b>Tap</b> the floor to walk there, or a painting to see it</li></ul>
       <div class="st-load"><i id="stBar"></i><span>Hanging the paintings</span></div>
-      <div class="btns"><button class="btn fill" id="stEnter" type="button">Walk in</button><a class="btn ghost" href="works.html">See the works as a list</a></div>
+      <div class="btns"><button class="btn fill" id="stEnter" type="button">Walk in</button><button class="btn ghost" id="stInvite0" type="button">Invite a friend</button><a class="btn ghost" href="works.html">See the works as a list</a></div>
     </div>
   </div>
   <div class="st-aim" id="stAim" aria-hidden="true"></div>
   <div class="st-hud">
     <button class="st-pill" id="stTour" type="button">Next painting</button>
+    <button class="st-pill" id="stInvite" type="button">Invite a friend</button>
     <button class="st-pill mouse-only" id="stLook" type="button">Mouse look</button>
   </div>
   <p class="st-hint" id="stHint"><span class="mouse-only">W A S D to walk · mouse to look · click a painting</span><span class="touch-only">Left thumb to walk · right thumb to look · tap a painting</span></p>
@@ -370,6 +373,7 @@ def page_studio():
     <p id="stFacts"></p>
     <div class="st-acts">
       <button class="btn fill" id="stAsk" type="button">Ask about this painting</button>
+      <button class="btn" id="stSnap" type="button">Souvenir photo</button>
       <div class="st-nav"><button id="stPrev" type="button" aria-label="Previous painting">‹</button><button id="stNext" type="button" aria-label="Next painting">›</button><button id="stBack" type="button">Keep walking</button></div>
     </div>
   </section>
@@ -378,7 +382,8 @@ def page_studio():
 ''' + product_view('painting') + SCRIPTS + f'''<script>
 window.studioPv = products({json.dumps(items)});
 </script>
-<script>window.STUDIO_NET = {{ url: "https://ghrdgnwveywfqmthozso.supabase.co", key: "sb_publishable_zpkP-JrkZpOqAVbIe_W-Tg_ssC1iQHe" }};</script>
+<script>window.STUDIO_NOSHARE = {json.dumps(sorted(w['id'] for w in WORKS_DATA if w.get('sens')))};</script>
+{NET}<script src="assets/share.js"></script>
 <script type="module" src="assets/studio.js"></script>
 </body>
 </html>
@@ -606,11 +611,22 @@ def page_game():
       <h2>The grey took <em>the colour.</em></h2>
       <p>Paint it back. Wipe the grey blots. Catch a sunflower for a bigger brush.</p>
       <button class="btn fill" type="button">Start painting</button>
-      <small>3 paintings · bring back 80% before the time runs out</small>
+      <button class="btn g-share" id="gShare" type="button" hidden>Share your painting</button>
+      <form class="g-join" id="gJoin" hidden><input type="text" maxlength="16" placeholder="Your name" aria-label="Your name"><button type="submit">Join this week's board</button></form>
+      <small>3 paintings, different every time · bring back 80% before the time runs out</small>
+      <small class="g-rank" id="gRank" aria-live="polite"></small>
     </div></div>
   </div></div>
+  <section class="g-board wrap" id="gBoard">
+    <div class="kicker">This week</div>
+    <h2>The fastest <em>hands.</em></h2>
+    <p>Ten names for each round. The board starts again every Monday.</p>
+    <div class="g-cols" id="gCols"></div>
+  </section>
 </main>
-''' + SCRIPTS + '''<script src="assets/game.js"></script>
+''' + SCRIPTS + NET + '<script>window.GAME_WORKS = ' + json.dumps([{'id': w['id'], 'src': big(w['src']), 'name': w['en']} for w in WORKS_DATA if not w.get('sens') and not w.get('lowres') and w.get('en')], ensure_ascii=False) + ''';</script>
+<script src="assets/share.js"></script>
+<script src="assets/game.js"></script>
 </body>
 </html>
 '''
