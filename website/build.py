@@ -9,6 +9,8 @@ for _m in MARKS.values(): _m['paths'] = [_rn(p) for p in _m['paths']]
 MARK = MARKS['IMG_1002']  # the Pharaonic profile = the logo
 MW, MH, MD = MARK['w'], MARK['h'], ' '.join(MARK['paths'])
 SYMBOL = (f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mk" viewBox="0 0 {MW} {MH}"><path d="{MD}" fill-rule="evenodd"/></symbol>'
+          + '<filter id="fRough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>'
+          + '<filter id="fPrint" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="8"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>'
           + '<defs>' + ''.join(f'<path id="mf-{k}" d="{" ".join(m["paths"])}" fill-rule="evenodd"/>' for k, m in MARKS.items()) + '</defs></svg>\n')
 def mark(cls='mk'):
     return f'<svg class="{cls}" viewBox="0 0 {MW} {MH}" aria-hidden="true"><use href="#mk"/></svg>'
@@ -34,17 +36,17 @@ def tile(name, cls=''):
         return f'<span class="ic tile nt {cls}">{night(name)}</span>'
     return (f'<span class="ic tile {cls}"><img src="img/marks/{name}-s.webp" srcset="img/marks/{name}-s.webp 480w, img/marks/{name}.webp 900w" '
             f'sizes="(max-width:760px) 30vw, 220px" width="900" height="900" alt="" loading="lazy" decoding="async"></span>')
-def duo(a, b, cls=''):
-    return f'<div class="duo {cls}" aria-hidden="true">{a}{b}</div>'
+def solo(name, cls=''):  # one icon per scene; the menu logo is the second one and never repeats it
+    body = night(name) if 'sc' in cls.split() else tile(name)
+    return f'<div class="duo {cls}" data-mk="{name.split("-")[0]}" data-tq="{name.split("-")[1]}" aria-hidden="true">{body}</div>'
 def logo_loop():
-    return '<span class="lg" aria-hidden="true">' + cut('profile-line') + cut('eye-line') + cut('totem-line') + '</span>'
-DUOS = {  # two different icons per scene, technique chosen by what the page is about
-    'works': ('eye-paint', 'profile-line'), 'clothing': ('profile-linocut', 'totem-line'), 'press': ('profile-cutout', 'eye-line'),
-    'contact': ('totem-paint', 'profile-oneline'), 'museum': ('profile-paint', 'totem-line'), 'band': ('profile-charcoal', 'eye-oneline'),
-    'done': ('eye-paint', 'totem-line'), 'collab': ('profile-dark', 'eye-line'), 'cart': ('profile-linocut', 'eye-oneline')}
+    return '<span class="lg" aria-hidden="true">' + cut('profile-line', 'profile') + cut('eye-line', 'eye') + cut('totem-line', 'totem') + '</span>'
+DUOS = {  # technique chosen by what the page is about; each scene places its icon differently
+    'works': ('eye-paint', ''), 'clothing': ('profile-linocut', 'v-t'), 'press': ('profile-cutout', 'v-r'), 'contact': ('totem-paint', 'v-t2'),
+    'museum': ('profile-paint', ''), 'band': ('profile-charcoal', 'v-t2'), 'done': ('profile-linocut', ''), 'collab': ('profile-dark', 'v-c'), 'cart': ('profile-linocut', 'v-k')}
 def pduo(key, cls='big'):
-    a, b = DUOS[key]
-    return duo(tile(a), cut(b), cls)
+    name, v = DUOS[key]
+    return solo(name, f'{cls} {v}'.strip())
 def stamp():
     sc = 200 / MH
     return (f'<svg class="stamp" viewBox="0 0 400 400" aria-hidden="true"><defs><path id="ringP" d="M200,200 m-150,0 a150,150 0 1,1 300,0 a150,150 0 1,1 -300,0"/></defs>'
@@ -202,13 +204,13 @@ def page_index():
     thumbs = lambda pics: '<div class="th">' + ''.join(f'<img src="{H(p)}" alt="" loading="lazy" decoding="async">' for p in pics) + '</div>'
     H = lambda p: ('img/home/' + p.rsplit('/', 1)[1][:-4] + '.webp') if ('identity/img/' in p or 'img/clothes/' in p) else variants(p)[0][0][0]
     def panel(i, side, kicker, title, text, href=None, pics=None, extra=''):
-        k = duo(night(ICONS[i][0]), cut(ICONS[i][1]), 'sc') + (f'<div class="k">{kicker}</div>' if kicker else '')
+        k = solo(ICONS[i][0], ('sc ' + ICONS[i][1]).strip()) + (f'<div class="k">{kicker}</div>' if kicker else '')
         t = f'<p class="t">{text}</p>' if text else ''
         m = f'<a class="more" href="{href}">Open</a>' if href else ''
         return f'<article class="pn {side}" data-i="{i}">{k}<h2>{title}</h2>{t}{thumbs(pics) if pics else ""}{m}{extra}</article>\n'
-    ICONS = {1: ('eye-dark', 'totem-line'), 2: ('totem-dark', 'profile-oneline'), 3: ('profile-dark', 'eye-line'), 4: ('eye-dark', 'profile-line'), 5: ('totem-dark', 'eye-oneline')}
+    ICONS = {1: ('eye-dark', 'v-o'), 2: ('totem-dark', ''), 3: ('profile-dark', 'v-k'), 4: ('eye-dark', 'v-o'), 5: ('totem-dark', 'v-t')}
     panels = (
-        '<article class="pn c hero" data-i="0">' + duo(night('profile-dark'), cut('eye-oneline'), 'sc') +
+        '<article class="pn c hero" data-i="0">' + solo('profile-dark', 'sc') +
         '<h1>Every painting holds a <em>true story.</em></h1>'
         '<div class="cue">Scroll to step inside<i></i></div></article>\n'
         + panel(1, 'l', 'Who I am', 'The Egyptian artist who turned pain into <em>colour.</em>', '',
@@ -217,7 +219,7 @@ def page_index():
         + panel(3, 'l', '02 · Clothing', 'Paintings you can <em>wear.</em>', 'Jackets, hoodies, tees and denim, painted with the same hand.', 'clothing.html', [C+'6287.jpg', C+'6316.jpg', C+'6577.jpg'])
         + panel(4, 'r', '03 · Story &amp; Studio', 'I paint what <em>I lived.</em>', 'Where the paintings come from, and the room where they start.', 'story.html', [P+'st2.jpg', P+'st5.jpg', P+'st6.jpg'], extra='<a class="more" href="studio.html">Walk through the museum</a>')
         + panel(5, 'l', '04 · Press', 'Already <em>on air.</em>', 'Festivals, TV, radio and the papers.', 'press.html', ['../press/girona.jpg', '../press/youm7.jpg', '../press/mcd.jpg'])
-        + '<article class="pn c end" data-i="6">' + duo(night('profile-dark'), cut('totem-line'), 'sc') + '<div class="k">Contact</div><h2>Ask about a painting, or <em>a commission.</em></h2>'
+        + '<article class="pn c end" data-i="6">' + solo('profile-dark', 'sc') + '<div class="k">Contact</div><h2>Ask about a painting, or <em>a commission.</em></h2>'
           '<div class="btns"><a class="btn light" href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Instagram · @yassindraws</a>'
           '<a class="btn ghost" href="contact.html">All the ways to reach me</a></div></article>\n'
     )
@@ -485,7 +487,7 @@ def page_story():
 <section class="s-intro">
   <div class="s-bg"><img src="film/story/intro.jpg" onerror="this.src='{big(P+'st5.jpg')}'" alt="" fetchpriority="high"></div>
   <div class="s-in">
-    {duo(night('profile-dark'), cut('eye-oneline'), 'sc s-mk')}
+    {solo('profile-dark', 'sc s-mk')}
     <div class="kicker">The story</div>
     <h1 class="s-title"><span class="pain">From pain,</span> <span class="col" style="background-image:url({big(P+'p0118.jpg')})">colour.</span></h1>
     <p class="ar s-tag">حوّل الوجع لألوان</p>

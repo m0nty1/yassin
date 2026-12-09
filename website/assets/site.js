@@ -60,6 +60,21 @@ function lightbox(items) {
 
 /* marks: canvases catch the light from the pointer and lean toward it; pairs fade in when they arrive */
 (() => {
+  // the menu logo never repeats the icon of the scene on screen
+  const lg = document.querySelector('.nav .lg'), scenes = [...document.querySelectorAll('[data-mk]')];
+  if (lg && scenes.length) {
+    const cuts = [...lg.children];
+    const sync = () => {
+      let el = document.querySelector('.pn.on [data-mk], .pn.on[data-mk]');
+      if (!el && !document.querySelector('.film .pn')) el = scenes.find(s => { const r = s.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; });
+      const k = el ? el.dataset.mk : '';
+      if ((lg.dataset.skip || '') === k) return;
+      if (!k) { delete lg.dataset.skip; cuts.forEach(c => c.classList.remove('a', 'b', 'x')); return; }
+      lg.dataset.skip = k; let n = 0;
+      cuts.forEach(c => { const x = c.classList.contains(k); c.classList.remove('a', 'b', 'x'); c.classList.add(x ? 'x' : (n++ ? 'b' : 'a')); });
+    };
+    sync(); setInterval(sync, 300);
+  }
   const duos = document.querySelectorAll('.duo.big');
   if (duos.length) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .3 });
