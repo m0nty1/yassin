@@ -484,6 +484,7 @@ async function build() {
   pos.set(spawn.x, EYE, spawn.z); yaw = 0; pitch = 0;
   const at = (new URLSearchParams(location.search).get('at') || '').split(',').map(Number);  // ?at=x,z,degrees starts you somewhere else
   if (at.length >= 2 && at.every(isFinite)) { pos.set(at[0], EYE, at[1]); yaw = (at[2] || 0) * Math.PI / 180; }
+  if (at.length >= 2 && at.every(isFinite) && new URLSearchParams(location.search).get('with')) { const a = pos.clone(); pos.x -= Math.sin(yaw) * 1.8; pos.z -= Math.cos(yaw) * 1.8; if (crosses(a, pos)) pos.copy(a); else yaw += Math.PI; collide(pos); }   // a few steps in front of the friend who invited you, facing them
   pump(); progress();
 }
 
@@ -577,8 +578,9 @@ function peopleTick(dt, t) {
 }
 
 // ---------- other visitors: anyone walking the museum at the same moment, drawn as plain figures (never as Yassin) ----------
-const NET = window.STUDIO_NET || null, others = new Map();
+const NET = window.YNET || window.STUDIO_NET || null, others = new Map();
 const me = { id: Math.random().toString(36).slice(2, 10), c: Math.floor(Math.random() * 6) };
+let friendIn = 0;
 let netSend = null, lastSent = 0, lastMoved = 0, sentX = 0, sentZ = 0, sentR = 0, liveEl = null;
 const TOPS = ['#B5553C', '#3F6E8C', '#C29A3B', '#5E7D5A', '#7A5C8E', '#C7C2B8'], HAIRS = ['#2A211B', '#4A3526', '#17130F', '#6B4A2E', '#8A8378', '#2A211B'];
 let vG = null;
@@ -604,7 +606,12 @@ function netIn(m) {
   if (!m || m.id === me.id || typeof m.x !== 'number' || typeof m.z !== 'number') return;
   if (m.bye) { const o = others.get(m.id); if (o) { scene.remove(o.G); others.delete(m.id); } return; }
   let o = others.get(m.id);
-  if (!o) { if (others.size >= 8) return; o = visitor(m.c | 0); o.x = m.x; o.z = m.z; o.ry = m.r || 0; o.ph = 0; o.sw = 0; others.set(m.id, o); }
+  if (!o) {
+    if (others.size >= 8) return; o = visitor(m.c | 0); o.x = m.x; o.z = m.z; o.ry = m.r || 0; o.ph = 0; o.sw = 0; others.set(m.id, o);
+    // the friend who sent the link, or the friend who came through yours, gets a small name over the head
+    if (invite && m.id === invite.id) o.G.add(nameTag(invite.by || 'Your friend'));
+    else if (m.w === me.id) { o.G.add(nameTag('Your friend')); friendIn = performance.now(); }
+  }
   o.tx = Math.max(-40, Math.min(40, m.x)); o.tz = Math.max(-120, Math.min(40, m.z)); o.tr = +m.r || 0; o.seen = performance.now();
 }
 function netStart() {
@@ -633,7 +640,7 @@ function netTick(dt, t) {
   // say where you are: a few times a second while someone else is here and you are moving, otherwise only now and then
   const moved = Math.hypot(pos.x - sentX, pos.z - sentZ) > .04 || Math.abs(yaw - sentR) > .05;
   const gap = others.size && moved ? 240 : others.size ? 1500 : 2500;
-  if (entered && t - lastSent > gap) { lastSent = t; sentX = pos.x; sentZ = pos.z; sentR = yaw; netSend({ id: me.id, c: me.c, x: +pos.x.toFixed(2), z: +pos.z.toFixed(2), r: +(yaw + Math.PI).toFixed(2) }); }
+  if (entered && t - lastSent > gap) { lastSent = t; sentX = pos.x; sentZ = pos.z; sentR = yaw; const m = { id: me.id, c: me.c, x: +pos.x.toFixed(2), z: +pos.z.toFixed(2), r: +(yaw + Math.PI).toFixed(2) }; if (invite) m.w = invite.id; netSend(m); }
   for (const [id, o] of others) {
     if (t - o.seen > 9000) { scene.remove(o.G); others.delete(id); continue; }
     const dx = o.tx - o.x, dz = o.tz - o.z, d = Math.hypot(dx, dz), k = Math.min(1, dt * 6);
@@ -648,7 +655,7 @@ function netTick(dt, t) {
   }
   if (frameNo % 30 === 0) {
     if (!liveEl) { liveEl = document.createElement('p'); liveEl.className = 'st-live'; liveEl.setAttribute('aria-live', 'polite'); root.appendChild(liveEl); }
-    const n = others.size; liveEl.textContent = n ? (n === 1 ? '1 other visitor is here now' : n + ' other visitors are here now') : ''; liveEl.classList.toggle('on', !!n);
+    const n = others.size; liveEl.textContent = friendIn && performance.now() - friendIn < 9000 ? 'Your friend just walked in' : n ? (n === 1 ? '1 other visitor is here now' : n + ' other visitors are here now') : ''; liveEl.classList.toggle('on', !!n);
   }
 }
 
@@ -784,6 +791,7 @@ function open(w) {
   focus = w; walkTo = null;
   if (locked) document.exitPointerLock();
   ui.title.textContent = w.name || 'Untitled'; ui.title.dir = 'auto'; ui.cat.textContent = CATS[w.cat] || 'Gallery ' + (w.room + 1); ui.facts.textContent = w.facts || 'Original painting'; ui.card.hidden = false;
+  const sb = document.getElementById('stSnap'); if (sb) sb.hidden = !window.YShare || (window.STUDIO_NOSHARE || []).includes(w.id);
   const v = viewFor(w);
   let dy = v.yaw - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); v.yaw = yaw + dy;
   tween(v, 1100);
@@ -807,6 +815,87 @@ ui.next.onclick = () => step(1);
 ui.back.onclick = () => unfocus();
 ui.tour.onclick = () => { if (!entered) start(); open(focus ? works[(focus.i + 1) % works.length] : nearest()); };
 ui.ask.onclick = () => { if (focus && window.studioPv) { window.studioPv(focus.id); if (PACK) document.getElementById('pvImg').src = PACK.s[focus.tex]; } };
+
+// ---------- a souvenir: you, from behind, standing in front of the painting, on a card with your visitor number ----------
+const SH = window.YShare, NOSHARE = new Set(window.STUDIO_NOSHARE || []);
+const snapBtn = document.getElementById('stSnap'), inviteBtn = document.getElementById('stInvite');
+function visitorNo() {
+  let n = 0; try { n = +localStorage.getItem('yassin-visitor') || 0; } catch (e) {}
+  if (n || !NET || !NET.url) return Promise.resolve(n);
+  return fetch(NET.url + '/rest/v1/museum_visitors?select=id', { method: 'POST', headers: { apikey: NET.key, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: '{}' })
+    .then(r => r.ok ? r.json() : []).then(r => { n = r && r[0] && r[0].id || 0; try { if (n) localStorage.setItem('yassin-visitor', n); } catch (e) {} return n; }).catch(() => 0);
+}
+function photo(w) {
+  const PW = 1080, PH = 1215, n = new THREE.Vector3(Math.sin(w.rot), 0, Math.cos(w.rot)), s = new THREE.Vector3(n.z, 0, -n.x);
+  // the visitor stands a step to the side, looking at the painting
+  const side = w.w / 2 + .42, fx = w.x + n.x * 1.15 + s.x * side, fz = w.z + n.z * 1.15 + s.z * side;
+  const fig = visitor(me.c); fig.G.position.set(fx, 0, fz); fig.G.rotation.y = Math.atan2(w.x - s.x * w.w * .2 - fx, w.z - s.z * w.w * .2 - fz);
+  fig.arms[0].rotation.x = .08; fig.arms[1].rotation.x = -.05;
+  const top = w.y + w.h / 2 + .45, midX = side * .42, needV = Math.max(top, 2.3) / 2 + .1, needH = (w.w + side + .9) / 2;
+  const cam = new THREE.PerspectiveCamera(50, PW / PH, .05, 600), from = new THREE.Vector3(w.x + n.x * .15, 1.5, w.z + n.z * .15);
+  let d = Math.max(needV, needH / cam.aspect) / Math.tan(THREE.MathUtils.degToRad(21)), p;
+  for (let k = 0; k < 14; k++) {   // stay inside the room
+    p = new THREE.Vector3(w.x + n.x * d + s.x * (midX - d * .16), 1.5, w.z + n.z * d + s.z * (midX - d * .16));
+    if (!crosses(from, p) && !crosses(new THREE.Vector3(fx, 0, fz), p)) break; d *= .86;
+  }
+  d = Math.max(d - .25, 1.7);
+  p = new THREE.Vector3(w.x + n.x * d + s.x * (midX - d * .16), 1.5, w.z + n.z * d + s.z * (midX - d * .16));
+  cam.fov = Math.min(96, Math.max(36, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.max(needV / d, needH / cam.aspect / d, (needV + .12) / Math.max(.6, d - 1.15)))) + 3));
+  cam.position.copy(p); cam.lookAt(w.x + s.x * midX, needV - .1, w.z + s.z * midX); cam.updateProjectionMatrix();
+  const hid = []; for (const o of others.values()) if (o.G.visible) { o.G.visible = false; hid.push(o.G); }
+  npcs.forEach(q => { if (q.G.visible && Math.hypot(q.x - w.x, q.z - w.z) < d + 2) { q.G.visible = false; hid.push(q.G); } });
+  renderer.setPixelRatio(1); renderer.setSize(PW, PH, false); renderer.render(scene, cam);
+  const c = document.createElement('canvas'); c.width = PW; c.height = PH; c.getContext('2d').drawImage(renderer.domElement, 0, 0);
+  hid.forEach(g => { g.visible = true; }); scene.remove(fig.G);
+  renderer.setPixelRatio(PR); resize(); renderer.render(scene, camera);
+  return c;
+}
+if (snapBtn) snapBtn.onclick = () => {
+  const w = focus; if (!w || !SH) return;
+  snapBtn.disabled = true;
+  Promise.all([visitorNo(), SH.ready()]).then(([no]) => {
+    snapBtn.disabled = false; if (focus !== w) return;
+    const art = photo(w), title = w.title || 'a painting', day = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    SH.open({
+      title: 'A souvenir from <em>the museum.</em>', lede: 'That is you, in front of the painting you stopped at. Keep it, or send it to someone who should see this place.',
+      kicker: 'The museum', art, fit: 'cover',
+      head: [{ t: 'I walked through' }, { t: 'the museum.', i: 1 }],
+      sub: n => `${n || 'One visitor'}, in front of “${title}”.`,
+      facts: n => [['Admit one', n || 'Visitor'], no ? ['Visitor no.', String(no).padStart(5, '0')] : null, ['Date', day]],
+      foot: 'Come and walk in.',
+      url: () => new URL('studio.html?w=' + encodeURIComponent(w.id), location.href).href,
+      text: () => `I walked through YASSIN's museum and stopped at "${title}". Come and see it.`,
+      file: 'yassin-museum.png'
+    });
+  });
+};
+// ---------- walk it together: a link that drops a friend beside you ----------
+const invite = (() => { const q = new URLSearchParams(location.search), id = (q.get('with') || '').replace(/[^a-z0-9]/g, '').slice(0, 10); return id ? { id, by: SH ? SH.cleanName(q.get('by')) : '' } : null; })();
+if (invite) {
+  const k = ui.intro.querySelector('.kicker'), h = ui.intro.querySelector('h1'), l = ui.intro.querySelector('.lede');
+  if (k) k.textContent = 'You are invited';
+  if (h) h.innerHTML = 'Walk it <em>together.</em>';
+  if (l) l.textContent = `${invite.by || 'Your friend'} is inside the museum right now. Walk in and you will find them near where you start.`;
+}
+if (inviteBtn) inviteBtn.onclick = () => {
+  if (!SH) return;
+  if (locked) document.exitPointerLock();
+  const deg = Math.round(yaw * 180 / Math.PI);
+  SH.open({
+    title: 'Walk it <em>together.</em>', lede: 'Send this link to a friend. If they open it while you are still inside, they walk in right beside you and you see each other.',
+    go: 'Send the link',
+    url: n => new URL(`studio.html?at=${pos.x.toFixed(1)},${pos.z.toFixed(1)},${deg}&with=${me.id}${n ? '&by=' + encodeURIComponent(n) : ''}`, location.href).href,
+    text: n => `${n ? n + ' is' : 'I am'} inside YASSIN's museum right now. Come and walk through it with me.`
+  });
+};
+function nameTag(text) {
+  const t = canvasTex(512, 128, (c, cw, ch) => {
+    c.clearRect(0, 0, cw, ch); c.font = '500 52px Inter, Arial, sans-serif'; const tw = Math.min(cw - 60, c.measureText(text).width), bw = tw + 60;
+    c.fillStyle = 'rgba(255,253,248,.94)'; c.beginPath(); c.roundRect((cw - bw) / 2, 20, bw, 88, 44); c.fill();
+    c.fillStyle = '#1C1C1C'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, cw / 2, 66, cw - 60);
+  });
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); sp.scale.set(1.1, .275, 1); sp.position.y = 2.08; return sp;
+}
 function nearest() {
   let best = works[0], bd = 1e9;
   works.forEach(w => { const d = Math.hypot(w.x - pos.x, w.z - pos.z) + (crosses(pos, w) ? 4 : 0); if (d < bd) { bd = d; best = w; } });
@@ -911,6 +1000,6 @@ function frame(t) {
 build().then(() => {
   requestAnimationFrame(frame); netStart();
   // a painting link (studio.html?w=the-whale) takes you straight to it
-  const q = new URLSearchParams(location.search).get('w'), k = works.findIndex(w => w.id === 'w-' + q);
+  const q = new URLSearchParams(location.search).get('w'), k = works.findIndex(w => w.id === q || w.id === 'w-' + q);
   if (k >= 0) { start(); open(works[k]); }
 }).catch(err => { console.error(err); root.classList.add('nogl'); });

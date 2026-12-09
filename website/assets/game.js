@@ -13,6 +13,14 @@
   let lvl = 0, img = null, grey = null, cover = null, cg = null, W = 0, H = 0, dpr = 1, grid = null, left = 0, state = 'menu';
   let blots = [], flower = null, big = 0, tStart = 0, tLeft = 0, last = 0, pointer = null, lx = -1, ly = -1;
   const best = JSON.parse(localStorage.getItem('yassin-game') || '{}');
+  const shareBtn = document.getElementById('gShare'), join = document.getElementById('gJoin'), rank = document.getElementById('gRank'), small = scr.querySelector('small');
+  const S = window.YShare, NET = window.YNET || null;
+  // a friend's link: game.html?p=2&t=23&by=Sara opens that painting with their time to beat
+  const qs = new URLSearchParams(location.search), dare = (() => {
+    const p = parseInt(qs.get('p'), 10) - 1, t = parseInt(qs.get('t'), 10);
+    return p >= 0 && p < LEVELS.length && t >= 5 && t <= LEVELS[p].time ? { p, t, by: S ? S.cleanName(qs.get('by')) : '' } : null;
+  })();
+  let shot = null, lastWin = null;
 
   function load(i) {
     return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.src = LEVELS[i].src; });
@@ -72,12 +80,24 @@
   function end(win) {
     state = 'end'; scr.hidden = false;
     const pct = Math.round((1 - left / (GW * GH)) * 100), used = Math.round(LEVELS[lvl].time - tLeft);
+    shareBtn.hidden = join.hidden = true; rank.textContent = ''; small.hidden = true;
     if (win) {
       const key = LEVELS[lvl].name; if (!best[key] || used < best[key]) { best[key] = used; localStorage.setItem('yassin-game', JSON.stringify(best)); }
       const lastLvl = lvl === LEVELS.length - 1;
       scrH.innerHTML = lastLvl ? 'All three are back <em>in colour.</em>' : 'The colour is <em>back.</em>';
       scrP.textContent = `${LEVELS[lvl].name} in ${used} seconds. Your best: ${best[key]} s.`;
+      if (dare && dare.p === lvl) {
+        const who = dare.by || 'your friend', d = dare.t - used;
+        scrP.textContent = d > 0 ? `${used} seconds. You beat ${who} by ${d}.` : d < 0 ? `${used} seconds. ${who[0].toUpperCase() + who.slice(1)} is still ${-d} ahead.` : `${used} seconds. A tie with ${who}.`;
+      }
       scrBtn.textContent = lastLvl ? 'Play again' : 'Next painting'; scrBtn.onclick = () => start(lastLvl ? 0 : lvl + 1);
+      // keep the painting as the player left it, strokes and all
+      const sc = Math.max(1, Math.min(img.naturalWidth, 1400) / cv.width);
+      shot = document.createElement('canvas'); shot.width = Math.round(cv.width * sc); shot.height = Math.round(cv.height * sc);
+      const sg = shot.getContext('2d'); sg.drawImage(img, 0, 0, shot.width, shot.height); sg.drawImage(cover, 0, 0, shot.width, shot.height);
+      lastWin = { lvl, used };
+      if (S) shareBtn.hidden = false;
+      if (NET) { if (S && S.getName()) post(lvl, used); else join.hidden = false; }
     } else {
       scrH.innerHTML = 'Almost <em>there.</em>'; scrP.textContent = `You brought back ${pct}%. The grey won this time.`;
       scrBtn.textContent = 'Try again'; scrBtn.onclick = () => start(lvl);
@@ -142,8 +162,69 @@
     if (pct >= GOAL) end(true); else if (tLeft <= 0) end(false);
   }
   requestAnimationFrame(frame);
-  scrBtn.onclick = () => start(0);
+  scrBtn.onclick = () => start(dare ? dare.p : 0);
+  if (dare) {
+    scrH.innerHTML = `${dare.by || 'A friend'} did it in <em>${dare.t} seconds.</em>`;
+    scrP.textContent = `${LEVELS[dare.p].name} was grey, and they painted the colour back. Can you do it faster?`;
+    scrBtn.textContent = 'Take the challenge';
+  }
+  const first = dare ? dare.p : 0;
+
+  // ---------- share: the painting as you left it, your time, and a link that dares a friend ----------
+  if (S) shareBtn.onclick = () => {
+    const w = lastWin; if (!w || !shot) return;
+    const L = LEVELS[w.lvl];
+    S.open({
+      title: 'Your painting, <em>your time.</em>', lede: 'Send it to a friend. The link opens the same painting with your time to beat.',
+      kicker: 'Bring the colour back', art: shot, fit: 'contain',
+      head: [{ t: 'I brought the colour' }, { t: 'back.', i: 1 }],
+      sub: n => `${L.name}, painted back in ${w.used} seconds${n ? ' by ' + n : ''}.`,
+      facts: n => [['Painting', L.name], ['Time', w.used + ' s'], n ? ['Painted by', n] : null],
+      foot: 'Can you beat it?',
+      url: n => new URL(`game.html?p=${w.lvl + 1}&t=${w.used}${n ? '&by=' + encodeURIComponent(n) : ''}`, location.href).href,
+      text: () => `I brought the colour back to "${L.name}" in ${w.used} seconds. Can you beat it?`,
+      file: 'yassin-' + L.name.toLowerCase().replace(/[^a-z]+/g, '-') + '.png',
+      onClose: () => { if (NET && S.getName() && !w.sent) post(w.lvl, w.used); }
+    });
+  };
+
+  // ---------- this week's board ----------
+  const cols = document.getElementById('gCols');
+  const api = (path, opt) => fetch(NET.url + '/rest/v1/' + path, Object.assign({}, opt, { headers: Object.assign({ apikey: NET.key, 'Content-Type': 'application/json' }, opt && opt.headers) }));
+  function weekStart() { const d = new Date(); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString(); }
+  function board() {
+    if (!NET || !cols) return Promise.resolve([]);
+    return api(`game_scores?select=name,secs,level&created_at=gte.${weekStart()}&order=secs.asc,created_at.asc&limit=600`).then(r => r.ok ? r.json() : []).then(rows => {
+      const me = S ? S.getName().toLowerCase() : '';
+      const tops = LEVELS.map((L, i) => { const seen = new Set(); return rows.filter(r => r.level === i && !seen.has(r.name.toLowerCase()) && seen.add(r.name.toLowerCase())).slice(0, 10); });
+      cols.textContent = '';
+      LEVELS.forEach((L, i) => {
+        const d = document.createElement('div'); d.className = 'g-col';
+        const h = document.createElement('h3'); h.textContent = L.name; d.appendChild(h);
+        const ol = document.createElement('ol');
+        tops[i].forEach(r => { const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b'); a.textContent = r.name; a.dir = 'auto'; b.textContent = r.secs + ' s'; if (me && r.name.toLowerCase() === me) li.className = 'me'; li.append(a, b); ol.appendChild(li); });
+        if (!tops[i].length) { const p = document.createElement('p'); p.textContent = 'No one yet this week. Be the first name here.'; d.appendChild(p); } else d.appendChild(ol);
+        cols.appendChild(d);
+      });
+      return tops;
+    }).catch(() => []);
+  }
+  function post(l, secs) {
+    const name = S.getName(); if (!name || name.length < 2) return;
+    if (lastWin && lastWin.lvl === l) lastWin.sent = true;
+    join.hidden = true;
+    api('game_scores', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ level: l, secs, name }) }).then(r => r.ok ? board() : []).then(tops => {
+      const k = (tops[l] || []).findIndex(r => r.name.toLowerCase() === name.toLowerCase());
+      if (k >= 0 && state === 'end') rank.textContent = `You are number ${k + 1} on this week's board.`;
+    }).catch(() => {});
+  }
+  if (join) join.addEventListener('submit', e => {
+    e.preventDefault();
+    const n = S.cleanName(join.querySelector('input').value); if (n.length < 2) { join.querySelector('input').focus(); return; }
+    S.setName(n); if (lastWin) post(lastWin.lvl, lastWin.used);
+  });
+  board();
   // show the first painting, grey, behind the start card
-  load(0).then(im => { if (state !== 'menu') return; img = im; layout(); g.drawImage(img, 0, 0, cv.width, cv.height); g.drawImage(cover, 0, 0); hudLvl.textContent = `1 / ${LEVELS.length} · ${LEVELS[0].name}`; });
+  load(first).then(im => { if (state !== 'menu') return; img = im; layout(); g.drawImage(img, 0, 0, cv.width, cv.height); g.drawImage(cover, 0, 0); hudLvl.textContent = `${first + 1} / ${LEVELS.length} · ${LEVELS[first].name}`; });
   addEventListener('resize', () => { if (state === 'menu' && img) { layout(); g.drawImage(img, 0, 0, cv.width, cv.height); g.drawImage(cover, 0, 0); return; } if (state === 'play' && img) { const keep = cover, kg = grid, kl = left; const ow = cv.width, oh = cv.height; layout(); grid = kg; left = kl; cg.drawImage(keep, 0, 0, ow, oh, 0, 0, cv.width, cv.height); } });
 })();

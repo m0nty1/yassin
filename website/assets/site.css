@@ -722,3 +722,62 @@ html.menu-open,html.menu-open body{overflow:hidden}
 .st-live{position:absolute;left:50%;top:112px;transform:translateX(-50%);margin:0;padding:.5em 1.1em;border-radius:99px;background:rgba(252,250,246,.9);font:500 12.5px/1.2 Inter,system-ui,sans-serif;letter-spacing:.02em;color:#3a3833;opacity:0;transition:opacity .4s;pointer-events:none;z-index:3;white-space:nowrap}
 .st-live.on{opacity:1}
 .studio:not(.in) .st-live,.studio.focused .st-live{opacity:0}
+
+/* ---------- share: the card sheet, the game board, the museum souvenir ---------- */
+.shr{position:fixed;inset:0;z-index:200;background:rgba(28,28,28,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;opacity:0;transition:opacity .25s;overflow:auto}
+.shr[hidden]{display:none}
+.shr.on{opacity:1}
+.shr-in{position:relative;display:grid;grid-template-columns:auto minmax(260px,340px);gap:32px;align-items:center;background:var(--canvas);padding:32px;max-width:760px;width:100%;box-shadow:0 40px 90px -40px rgba(0,0,0,.6);transform:translateY(14px);transition:transform .3s}
+.shr.on .shr-in{transform:none}
+.shr-x{position:absolute;right:10px;top:8px;width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1;color:var(--ink);cursor:pointer}
+.shr-pic{width:min(300px,34vw);aspect-ratio:9/16;background:var(--linen);box-shadow:0 18px 40px -22px rgba(0,0,0,.45)}
+.shr-pic img{width:100%;height:100%;object-fit:cover}
+.shr-pic img:not([src]){visibility:hidden}
+.shr-side h3{font-family:var(--display);font-weight:500;font-size:30px;line-height:1.12;margin:0 0 10px}
+.shr-side h3 em,.g-board h2 em{color:var(--sun-deep)}
+.shr-p{font-size:15px;line-height:1.55;color:var(--grey);margin:0 0 20px}
+.shr-name{display:block;margin-bottom:18px}
+.shr-name span{display:block;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--grey);margin-bottom:6px}
+.shr-name input,.g-join input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--rule);background:var(--white);color:var(--ink);border-radius:0}
+.shr-name input:focus,.g-join input:focus{outline:2px solid var(--sun);outline-offset:1px}
+.shr-btns{display:flex;flex-direction:column;gap:10px}
+.shr-btns .btn{justify-content:center;font:inherit;font-size:15px;font-weight:500;cursor:pointer;background:transparent;color:var(--ink)}
+.shr-btns .btn.fill{background:var(--ink);color:var(--white)}
+.shr-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:13px}
+.shr-links a,.shr-links button{font:inherit;color:var(--grey);background:none;border:0;padding:6px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.shr-links a:hover,.shr-links button:hover{color:var(--ink)}
+.shr-note{display:block;min-height:1.4em;margin-top:8px;font-size:13px;color:var(--sun-deep);word-break:break-all}
+.shr.link .shr-in{grid-template-columns:1fr;max-width:420px}
+.shr.link .shr-pic{display:none}
+@media(max-width:680px){
+  .shr{place-items:end center;padding:0}
+  .shr-in{grid-template-columns:1fr;gap:16px;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));max-height:100svh;overflow:auto}
+  .shr-pic{width:min(46vw,200px);margin:0 auto}
+  .shr-side h3{font-size:24px;margin-bottom:6px}.shr-p{font-size:14px;margin-bottom:14px}.shr-name{margin-bottom:12px}
+}
+.g-card .g-share{display:flex;width:100%;justify-content:center;margin-top:10px;font:inherit;font-size:15px;font-weight:500;background:var(--sun);border-color:var(--sun);color:var(--ink);cursor:pointer}
+.g-card .g-share[hidden],.g-join[hidden],.g-card small[hidden]{display:none}
+.g-join{display:flex;gap:8px;margin-top:14px}
+.g-join input{flex:1;min-width:0;padding:10px 12px;font-size:15px}
+.g-join button{font:inherit;font-size:13px;font-weight:500;padding:0 14px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;cursor:pointer;white-space:nowrap}
+.g-card .g-rank{color:var(--sun-deep);font-weight:500}
+.g-card .g-rank:empty{display:none}
+.g-board{padding-top:56px;padding-bottom:96px}
+.g-board h2{font-size:clamp(32px,4.4vw,56px);margin-top:8px}
+.g-board>p{color:var(--grey);font-size:16px;margin-top:10px}
+.g-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:36px}
+.g-col h3{font-family:var(--display);font-weight:500;font-size:22px;padding-bottom:12px;border-bottom:1px solid var(--ink)}
+.g-col ol{list-style:none;margin:0;padding:0;counter-reset:r}
+.g-col li{counter-increment:r;display:flex;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:16px}
+.g-col li::before{content:counter(r);font-family:var(--display);font-size:15px;color:var(--grey);width:1.4em}
+.g-col li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-col li b{font-family:var(--display);font-weight:500}
+.g-col li.me{color:var(--sun-deep)}
+.g-col p{font-size:14px;color:var(--grey);margin-top:14px}
+@media(max-width:760px){.g-cols{grid-template-columns:1fr;gap:28px}.g-board{padding-top:40px;padding-bottom:72px}}
+.st-acts .btn#stSnap{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.st-acts .btn[hidden]{display:none}
+.game .g-stage{flex:0 0 auto}
+.g-join{flex-wrap:wrap}
+.g-join input{flex:1 1 130px}
+.g-join button{flex:1 1 auto;min-height:44px}

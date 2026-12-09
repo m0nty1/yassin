@@ -31,9 +31,18 @@
       <h2>The grey took <em>the colour.</em></h2>
       <p>Paint it back. Wipe the grey blots. Catch a sunflower for a bigger brush.</p>
       <button class="btn fill" type="button">Start painting</button>
+      <button class="btn g-share" id="gShare" type="button" hidden>Share your painting</button>
+      <form class="g-join" id="gJoin" hidden><input type="text" maxlength="16" placeholder="Your name" aria-label="Your name"><button type="submit">Join this week's board</button></form>
       <small>3 paintings · bring back 80% before the time runs out</small>
+      <small class="g-rank" id="gRank" aria-live="polite"></small>
     </div></div>
   </div></div>
+  <section class="g-board wrap" id="gBoard">
+    <div class="kicker">This week</div>
+    <h2>The fastest <em>hands.</em></h2>
+    <p>Ten names for each painting. The board starts again every Monday.</p>
+    <div class="g-cols" id="gCols"></div>
+  </section>
 </main>
 <script src="../identity/js/gsap.min.js"></script>
 <script src="../identity/js/ScrollTrigger.min.js"></script>
@@ -41,6 +50,8 @@
 <script src="assets/site.js"></script>
 <script src="assets/brush.js"></script>
 <script src="assets/art.js"></script>
+<script>window.YNET = { url: "https://ghrdgnwveywfqmthozso.supabase.co", key: "sb_publishable_zpkP-JrkZpOqAVbIe_W-Tg_ssC1iQHe" };</script>
+<script src="assets/share.js"></script>
 <script src="assets/game.js"></script>
 </body>
 </html>
