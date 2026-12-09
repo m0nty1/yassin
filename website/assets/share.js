@@ -4,7 +4,12 @@
   const INK = '#1C1C1C', GREY = '#6B645A', RULE = '#DCD4C4', SUN = '#F2B705', SUND = '#946B00', BG = '#FAF7F0';
   const SITE = 'yassindraw.com', TAG = '#YassinMuseum';   // one hashtag on every card and in every share text, so the posts gather in one place
   const cleanName = s => (s || '').replace(/[^\p{L} ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
-  const getName = () => { try { return cleanName(localStorage.getItem('yassin-name')); } catch (e) { return ''; } };
+  // names go on a public board and on cards: a short list of insults (Arabic, English, Franco) is refused here and again in the database (public.name_ok)
+  const BAD_W = ["ars", "as", "cock", "cum", "dick", "fag", "fuk", "fuku", "hoe", "kos", "nazi", "nik", "rape", "sex", "tez", "tit", "tits", "tiz", "zeb", "zob", "zobr", "احا", "انيك", "حمار", "خول", "زب", "زبي", "شاذ", "طيز", "طيزك", "عرص", "كس", "كسك", "كلب", "لبوه", "متناك", "منيك", "نيك", "وسخ"], BAD_S = ["ashole", "bastard", "biatch", "bitch", "bolock", "cunt", "ebnelmetnak", "fagot", "fck", "fuck", "hitler", "kahba", "khawal", "kosom", "kosomak", "kosomk", "ksomak", "labwa", "manyok", "metnak", "mitnak", "motherf", "mtnak", "niga", "niger", "penis", "porn", "pusy", "retard", "sharmot", "sharmout", "sharmut", "shit", "slut", "twat", "vagina", "wanker", "whore", "ابنالكلب", "خولات", "زانيه", "شرموط", "طيزك", "عرصه", "قحبه", "كسامك", "كسختك", "كسم", "متناك", "معرص", "منيوك", "نياك", "يلعن"];
+  const norm = s => s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[^\p{L} ]/gu, '').replace(/(.)\1+/gu, '$1');
+  const nameOk = n => { const s = norm(n || ''), t = s.replace(/ /g, ''); return !s.split(' ').some(w => BAD_W.includes(w)) && !BAD_S.some(b => t.includes(b)); };
+  const safeName = s => { const c = cleanName(s); return nameOk(c) ? c : ''; };
+  const getName = () => { try { return safeName(localStorage.getItem('yassin-name')); } catch (e) { return ''; } };
   const setName = n => { try { localStorage.setItem('yassin-name', cleanName(n)); } catch (e) {} };
   let mark = null;
   const markReady = new Promise(res => { const im = new Image(); im.onload = () => { mark = im; res(); }; im.onerror = res; im.src = (window.ROOT || '') + 'assets/mark.svg'; });
@@ -155,5 +160,5 @@
   }
   function close() { if (!el || el.hidden) return; el.classList.remove('on'); setTimeout(() => { el.hidden = true; }, 250); if (cur && cur.onClose) cur.onClose(); }
 
-  window.YShare = { open, close, draw, cleanName, getName, setName, ready: () => Promise.all([markReady, fontsReady()]) };
+  window.YShare = { open, close, draw, cleanName, safeName, nameOk, getName, setName, ready: () => Promise.all([markReady, fontsReady()]) };
 })();

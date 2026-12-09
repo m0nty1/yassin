@@ -117,6 +117,8 @@
   const stage = document.getElementById('stage'), wrap = document.getElementById('cvWrap');
   const curEl = document.getElementById('cur'), bc = document.getElementById('brush'), bx = bc.getContext('2d');
   let mx = 0, my = 0, tx = 0, ty = 0, px = -1, py = -1, cx = -100, cy = -100, kx = -100, ky = -100, inside = false;
+  const halo = document.createElement('div'); halo.className = 'cur-halo'; curEl.after(halo);
+  let hue = 0, idleT = 0, lx = -1, ly = -1;
   function sizeBrush() { const d = Math.min(devicePixelRatio || 1, 2); bc.width = bc.clientWidth * d; bc.height = bc.clientHeight * d; bx.setTransform(d, 0, 0, d, 0, 0); }
   sizeBrush(); addEventListener('resize', sizeBrush);
   const brush = ArtBrush(bx, { bristles: 13 });
@@ -133,6 +135,8 @@
     const r = stage.getBoundingClientRect();
     tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1;
     kx = e.clientX; ky = e.clientY; inside = true; curEl.classList.add('show');
+    if (lx >= 0) { hue += Math.hypot(kx - lx, ky - ly) * .5; curEl.style.setProperty('--h', hue.toFixed(0)); } lx = kx; ly = ky;
+    curEl.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => curEl.classList.add('idle'), 700);
     const x = e.clientX - r.left, y = e.clientY - r.top;
     brush.stroke(x, y, tint(x, y), .85);
     px = x; py = y;
@@ -154,7 +158,7 @@
     mx += (tx - mx) * .05; my += (ty - my) * .05;
     stage.style.setProperty('--mx', mx.toFixed(4)); stage.style.setProperty('--my', my.toFixed(4));
     cx += (kx - cx) * .2; cy += (ky - cy) * .2;
-    curEl.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px)`;
+    halo.style.transform = curEl.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px)`;
     // strokes dry and fade slowly
     brush.tick();
     bx.save(); bx.setTransform(1, 0, 0, 1, 0, 0); bx.globalCompositeOperation = 'destination-out'; bx.fillStyle = 'rgba(0,0,0,.022)'; bx.fillRect(0, 0, bc.width, bc.height); bx.restore();
