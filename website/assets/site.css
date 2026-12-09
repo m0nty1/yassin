@@ -1030,25 +1030,31 @@ footer .wrap{border-top:0;padding-top:34px}
 
 .st-pill.off{opacity:.62;text-decoration:line-through}
 
-/* museum music: track name, credit, next; the YouTube player stays visible while one of its tracks plays */
-.st-player{position:absolute;left:max(18px,env(safe-area-inset-left,0px));top:112px;z-index:6;width:200px;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:16px;border:1px solid rgba(28,28,28,.14);background:rgba(255,253,248,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:13px}
-.st-player[hidden]{display:none}
-.st-yt{display:none;width:200px;height:200px;margin:-10px -10px 0;margin-inline:-10px;border-radius:16px 16px 0 0;overflow:hidden;background:#1c1c1c}
-.st-player.yt .st-yt{display:block}
+/* museum music: the card that opens at the gramophone. The YouTube player sits in it while one of its tracks plays */
+.st-music{display:flex;gap:18px;align-items:flex-start;width:min(820px,calc(100% - 28px))}
+.st-music[hidden]{display:none}
+.st-mb{flex:1;min-width:0}
+.st-music h2{font-size:26px}
+.st-music p a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.st-yt{display:none;flex:none;width:200px;height:200px;border-radius:12px;overflow:hidden;background:#1c1c1c}
+.st-music.yt .st-yt{display:block}
 .st-yt iframe{display:block;width:200px;height:200px;border:0}
-.st-now{display:flex;flex-direction:column;gap:2px;min-width:0}
-.st-now b{font-family:var(--serif,inherit);font-size:16px;font-weight:500;line-height:1.2}
-.st-now span{color:var(--grey)}
-.st-now a{font-size:11px;color:var(--ink-soft);text-decoration:underline;text-underline-offset:2px}
-.st-pc{display:flex;gap:6px}
-.st-pc button{font:inherit;font-size:13px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
-.st-pc button:hover{background:var(--linen)}
-#stMPrev{font-size:20px;line-height:1;padding:0;width:36px}
-#stMNext{flex:1}
+.st-tracks{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:34vh;overflow:auto}
+.st-tracks button{width:100%;text-align:start;font:inherit;display:flex;flex-direction:column;gap:1px;padding:8px 12px;border-radius:12px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+.st-tracks button:hover{background:var(--linen)}
+.st-tracks b{font-size:14px;font-weight:500;line-height:1.25}
+.st-tracks span{font-size:12px;color:var(--grey)}
+.st-tracks button[aria-current=true]{border-color:var(--sun-deep,#B88900);background:rgba(242,183,5,.14)}
+.st-mnote{font-size:12px!important;margin-top:10px!important}
+.st-music.yt .st-mnote{display:none}
+.studio.listening .st-hud,.studio.listening .st-hint{opacity:0;pointer-events:none}
+.studio.listening #stMusic{pointer-events:auto}
 @media (max-width:620px){
-  .st-player{top:76px;width:168px;padding:8px;font-size:12px}
-  .st-now b{font-size:14px}
-  .st-player.yt{width:200px}
-  .st-yt{margin:-8px -8px 0}
-  .studio.focused .st-player:not(.yt){display:none}
+  .st-music{flex-direction:column;gap:10px;align-items:stretch}
+  .st-music.yt .st-yt{align-self:center}
+  .st-music h2{font-size:21px}
+  .st-tracks{max-height:24vh;grid-template-columns:1fr 1fr}
+  .st-music.yt .st-tracks{max-height:15vh}
+  .st-music .st-acts .btn{flex:1 1 auto}
+  .st-music .st-nav{flex:0 0 auto}
 }
