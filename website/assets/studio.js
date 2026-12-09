@@ -576,6 +576,82 @@ function peopleTick(dt, t) {
   }
 }
 
+// ---------- other visitors: anyone walking the museum at the same moment, drawn as plain figures (never as Yassin) ----------
+const NET = window.STUDIO_NET || null, others = new Map();
+const me = { id: Math.random().toString(36).slice(2, 10), c: Math.floor(Math.random() * 6) };
+let netSend = null, lastSent = 0, lastMoved = 0, sentX = 0, sentZ = 0, sentR = 0, liveEl = null;
+const TOPS = ['#B5553C', '#3F6E8C', '#C29A3B', '#5E7D5A', '#7A5C8E', '#C7C2B8'], HAIRS = ['#2A211B', '#4A3526', '#17130F', '#6B4A2E', '#8A8378', '#2A211B'];
+let vG = null;
+function visitor(c) {
+  if (!vG) vG = {
+    leg: new THREE.CylinderGeometry(.078, .066, .8, 10).translate(0, -.4, 0), shoe: new THREE.BoxGeometry(.1, .09, .27).translate(0, -.835, .05),
+    torso: new THREE.CylinderGeometry(.2, .18, .62, 16), arm: new THREE.CylinderGeometry(.058, .042, .62, 10).translate(0, -.3, 0), hand: new THREE.SphereGeometry(.046, 10, 8).translate(0, -.63, 0),
+    neck: new THREE.CylinderGeometry(.052, .056, .1, 10), head: new THREE.SphereGeometry(.108, 18, 14), hair: new THREE.SphereGeometry(.114, 18, 10, 0, Math.PI * 2, 0, Math.PI * .52),
+    skin: new THREE.MeshLambertMaterial({ color: '#C9A07C' }), trouser: new THREE.MeshLambertMaterial({ color: '#3A3D45' }), shoeM: new THREE.MeshLambertMaterial({ color: '#E9E6E0' })
+  };
+  const G = new THREE.Group(), top = new THREE.MeshLambertMaterial({ color: TOPS[c % 6] }), hair = new THREE.MeshLambertMaterial({ color: HAIRS[c % 6] }), P = (g, m) => new THREE.Mesh(g, m);
+  const legs = [-1, 1].map(e => { const l = new THREE.Group(); l.position.set(e * .092, .88, 0); l.add(P(vG.leg, vG.trouser), P(vG.shoe, vG.shoeM)); G.add(l); return l; });
+  const body = new THREE.Group(); G.add(body);
+  const t = P(vG.torso, top); t.position.y = 1.18; t.scale.z = .62; body.add(t);
+  const arms = [-1, 1].map(e => { const a = new THREE.Group(); a.position.set(e * .25, 1.42, 0); a.rotation.z = e * .07; a.add(P(vG.arm, top), P(vG.hand, vG.skin)); body.add(a); return a; });
+  const nk = P(vG.neck, vG.skin); nk.position.y = 1.5; body.add(nk);
+  const hd = P(vG.head, vG.skin); hd.position.y = 1.635; hd.scale.set(.95, 1.12, 1); body.add(hd);
+  const hr = P(vG.hair, hair); hr.position.set(0, 1.645, -.008); hr.scale.set(.97, 1.14, 1.03); body.add(hr);
+  blob(0, 0, 1, 1, G, .75); scene.add(G);
+  return { G, legs, arms, body };
+}
+function netIn(m) {
+  if (!m || m.id === me.id || typeof m.x !== 'number' || typeof m.z !== 'number') return;
+  if (m.bye) { const o = others.get(m.id); if (o) { scene.remove(o.G); others.delete(m.id); } return; }
+  let o = others.get(m.id);
+  if (!o) { if (others.size >= 8) return; o = visitor(m.c | 0); o.x = m.x; o.z = m.z; o.ry = m.r || 0; o.ph = 0; o.sw = 0; others.set(m.id, o); }
+  o.tx = Math.max(-40, Math.min(40, m.x)); o.tz = Math.max(-120, Math.min(40, m.z)); o.tr = +m.r || 0; o.seen = performance.now();
+}
+function netStart() {
+  if (NET && NET.url && NET.key) {
+    let ws, ref = 0, beat, tries = 0;
+    const topic = 'realtime:museum', open = () => {
+      ws = new WebSocket(NET.url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(NET.key) + '&vsn=1.0.0');
+      ws.onopen = () => {
+        tries = 0;
+        ws.send(JSON.stringify({ topic, event: 'phx_join', payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: false } }, ref: String(++ref), join_ref: '1' }));
+        beat = setInterval(() => ws.readyState === 1 && ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++ref) })), 25000);
+      };
+      ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m.event === 'broadcast' && m.payload && m.payload.event === 'p') netIn(m.payload.payload); } catch (err) {} };
+      ws.onclose = () => { clearInterval(beat); if (++tries < 6) setTimeout(open, 3000 * tries); };
+      ws.onerror = () => {};
+    };
+    open();
+    netSend = p => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ topic, event: 'broadcast', payload: { type: 'broadcast', event: 'p', payload: p }, ref: String(++ref), join_ref: '1' })); };
+  } else if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && window.BroadcastChannel) {
+    const bc = new BroadcastChannel('museum'); bc.onmessage = e => netIn(e.data); netSend = p => bc.postMessage(p);   // two tabs on one machine, for testing
+  }
+  if (netSend) addEventListener('pagehide', () => netSend({ id: me.id, x: 0, z: 0, bye: 1 }));
+}
+function netTick(dt, t) {
+  if (!netSend) return;
+  // say where you are: a few times a second while someone else is here and you are moving, otherwise only now and then
+  const moved = Math.hypot(pos.x - sentX, pos.z - sentZ) > .04 || Math.abs(yaw - sentR) > .05;
+  const gap = others.size && moved ? 240 : others.size ? 1500 : 2500;
+  if (entered && t - lastSent > gap) { lastSent = t; sentX = pos.x; sentZ = pos.z; sentR = yaw; netSend({ id: me.id, c: me.c, x: +pos.x.toFixed(2), z: +pos.z.toFixed(2), r: +(yaw + Math.PI).toFixed(2) }); }
+  for (const [id, o] of others) {
+    if (t - o.seen > 9000) { scene.remove(o.G); others.delete(id); continue; }
+    const dx = o.tx - o.x, dz = o.tz - o.z, d = Math.hypot(dx, dz), k = Math.min(1, dt * 6);
+    o.x += dx * k; o.z += dz * k;
+    const want = d > .08 ? Math.atan2(dx, dz) : o.tr; let a = want - o.ry; a = Math.atan2(Math.sin(a), Math.cos(a)); o.ry += a * Math.min(1, dt * 7);
+    const mv = d > .08 ? 1 : 0; o.sw += (mv - o.sw) * Math.min(1, dt * 6); if (mv) o.ph += dt * 6.5;
+    const sw = Math.sin(o.ph) * o.sw;
+    o.legs[0].rotation.x = sw * .45; o.legs[1].rotation.x = -sw * .45; o.arms[0].rotation.x = -sw * .36; o.arms[1].rotation.x = sw * .36;
+    o.body.position.y = Math.abs(Math.cos(o.ph)) * .014 * o.sw;
+    o.G.position.set(o.x, 0, o.z); o.G.rotation.y = o.ry;
+    o.G.visible = !(focus && Math.hypot(focus.x - o.x, focus.z - o.z) < 4.5) && Math.hypot(pos.x - o.x, pos.z - o.z) > .45;
+  }
+  if (frameNo % 30 === 0) {
+    if (!liveEl) { liveEl = document.createElement('p'); liveEl.className = 'st-live'; liveEl.setAttribute('aria-live', 'polite'); root.appendChild(liveEl); }
+    const n = others.size; liveEl.textContent = n ? (n === 1 ? '1 other visitor is here now' : n + ' other visitors are here now') : ''; liveEl.classList.toggle('on', !!n);
+  }
+}
+
 // ---------- movement and collision ----------
 const pos = new THREE.Vector3(), vel = new THREE.Vector2();
 let yaw = 0, pitch = 0;
@@ -807,6 +883,7 @@ function frame(t) {
   }
   if (logoTick) logoTick(t);
   peopleTick(dt, t);
+  netTick(dt, t);
   frameNo++;
   if (frameNo < 4 || frameNo === 90 || (shadowEvery && frameNo % shadowEvery === 0)) renderer.shadowMap.needsUpdate = true;
   if (frameNo % 20 === 0) sharpen();
@@ -832,7 +909,7 @@ function frame(t) {
 }
 
 build().then(() => {
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); netStart();
   // a painting link (studio.html?w=the-whale) takes you straight to it
   const q = new URLSearchParams(location.search).get('w'), k = works.findIndex(w => w.id === 'w-' + q);
   if (k >= 0) { start(); open(works[k]); }
