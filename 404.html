@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>This canvas is still blank · YASSIN</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F2ECDF">
+<link rel="icon" href="/website/assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500&family=Alexandria:wght@400;500&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#F2ECDF;color:#1C1C1C;font-family:Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background-image:repeating-linear-gradient(0deg,rgba(90,70,30,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(90,70,30,.045) 0 1px,transparent 1px 3px)}
+a{color:inherit}
+.top{position:absolute;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(18px,3vw,44px);z-index:3}
+.logo{display:block;width:92px;aspect-ratio:1;background:#1C1C1C;-webkit-mask:url(/website/img/marks/profile-icon-s.webp) center/contain no-repeat;mask:url(/website/img/marks/profile-icon-s.webp) center/contain no-repeat}
+.top nav{display:flex;gap:clamp(14px,2vw,28px);font-size:15px;letter-spacing:.06em}
+.top nav a{text-decoration:none;opacity:.8}.top nav a:hover{opacity:1}
+main{min-height:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,90px);align-items:center;max-width:1280px;margin:0 auto;padding:130px clamp(20px,5vw,60px) 60px}
+.easel{position:relative;justify-self:center;width:min(100%,520px,56vh)}
+.frame{position:relative;aspect-ratio:4/5;background:#FFFDF8;box-shadow:0 0 0 10px #FFFDF8,0 0 0 11px rgba(28,28,28,.12),0 50px 70px -40px rgba(60,40,0,.55);rotate:-1.2deg;touch-action:none;cursor:crosshair}
+.frame canvas{position:absolute;inset:0;width:100%;height:100%}
+.frame .n{position:absolute;inset:0;display:grid;place-items:center;font-family:"Playfair Display",Georgia,serif;font-size:clamp(90px,17vw,210px);color:rgba(28,28,28,.07);letter-spacing:-.02em;pointer-events:none;user-select:none}
+.frame .hint{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#6B645A;pointer-events:none;transition:opacity .6s}
+.frame.used .hint{opacity:0}
+.tag{position:absolute;right:-18px;bottom:-34px;background:#FFFDF8;padding:10px 14px;font-size:11px;letter-spacing:.08em;color:#6B645A;box-shadow:0 10px 20px -12px rgba(0,0,0,.4);rotate:2deg;line-height:1.5}
+.tag b{display:block;color:#1C1C1C;font-family:"Playfair Display",Georgia,serif;font-size:15px;font-weight:500;letter-spacing:0}
+.k{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#946B00;font-weight:500}
+h1{font-family:"Playfair Display",Georgia,serif;font-weight:400;font-size:clamp(42px,5.6vw,88px);line-height:1.02;margin:.25em 0 .3em;letter-spacing:-.01em}
+h1 em{color:#DDA21C;text-shadow:1px 2px 0 rgba(28,28,28,.9)}
+p.l{font-size:19px;line-height:1.55;color:#3B3731;max-width:30em}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.btn{display:inline-flex;align-items:center;padding:16px 28px;border-radius:999px;border:1px solid #1C1C1C;text-decoration:none;font-size:16px;font-weight:500;transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s,color .3s}
+.btn:hover{transform:translateY(-3px)}
+.btn.fill{background:#1C1C1C;color:#FFFDF8}
+.more{margin-top:26px;font-size:15px;color:#6B645A;display:flex;gap:20px;flex-wrap:wrap}
+.more a{text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+[dir=rtl] body,[dir=rtl] .btn,[dir=rtl] p.l{font-family:Alexandria,Tahoma,sans-serif}
+[dir=rtl] h1{font-family:Alexandria,Tahoma,sans-serif;font-weight:500;line-height:1.25}
+[dir=rtl] h1 em{font-family:"Aref Ruqaa",Alexandria,serif;font-style:normal;font-weight:700}
+[dir=rtl] .k,[dir=rtl] .frame .hint,[dir=rtl] .top nav,[dir=rtl] .tag{letter-spacing:0}
+[dir=rtl] .tag{right:auto;left:-18px}
+@media(max-width:860px){main{grid-template-columns:1fr;padding-top:120px;gap:64px}.easel{width:min(78vw,380px)}.logo{width:66px}.top nav a.x{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="/website/index.html" aria-label="YASSIN home" data-h="index.html"></a>
+  <nav><a href="/website/works.html" data-h="works.html" data-t="Works|اللوحات">Works</a><a class="x" href="/website/studio.html" data-h="studio.html" data-t="Museum|المتحف">Museum</a><a class="x" href="/website/story.html" data-h="story.html" data-t="Story|الحكاية">Story</a><a href="/website/contact.html" data-h="contact.html" data-t="Contact|كلمني">Contact</a></nav>
+</header>
+<main>
+  <div class="easel">
+    <div class="frame" id="frame"><span class="n">404</span><canvas id="cv" aria-hidden="true"></canvas><span class="hint" data-t="Paint on it|ارسم عليها">Paint on it</span></div>
+    <div class="tag"><b data-t="Untitled|من غير اسم">Untitled</b><span data-t="Not painted yet|لسه ما اترسمتش">Not painted yet</span></div>
+  </div>
+  <div>
+    <div class="k" data-t="Page not found|الصفحة مش موجودة">Page not found</div>
+    <h1 data-t="This canvas is still <em>blank.</em>|اللوحة دي لسه <em>فاضية.</em>">This canvas is still <em>blank.</em></h1>
+    <p class="l" data-t="The page you asked for is not here. The paintings are, and each one holds a true story.|الصفحة اللي بتدور عليها مش هنا. بس اللوحات موجودة، وكل لوحة وراها حكاية حقيقية.">The page you asked for is not here. The paintings are, and each one holds a true story.</p>
+    <div class="go">
+      <a class="btn fill" href="/website/index.html" data-h="index.html" data-t="Back to the start|ارجع للبداية">Back to the start</a>
+      <a class="btn" href="/website/works.html" data-h="works.html" data-t="See the paintings|شوف اللوحات">See the paintings</a>
+    </div>
+    <div class="more"><a href="/website/studio.html" data-h="studio.html" data-t="Walk through the museum|اتمشى في المتحف">Walk through the museum</a><a href="/website/contact.html" data-h="contact.html" data-t="Write to me|ابعتلي">Write to me</a></div>
+  </div>
+</main>
+<script>
+(function () {
+  // Arabic when the missing page was asked for under /website/ar/
+  var ar = /^\/website\/ar(\/|$)/.test(location.pathname);
+  if (ar) { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; document.title = 'اللوحة دي لسه فاضية · ياسين'; }
+  document.querySelectorAll('[data-t]').forEach(function (e) { e.innerHTML = e.getAttribute('data-t').split('|')[ar ? 1 : 0]; });
+  document.querySelectorAll('[data-h]').forEach(function (e) { e.setAttribute('href', '/website/' + (ar ? 'ar/' : '') + e.getAttribute('data-h')); });
+  // the blank canvas takes paint: a bristly stroke in the colours of the paintings
+  var f = document.getElementById('frame'), c = document.getElementById('cv'), g = c.getContext('2d'), last = null, hue = 0;
+  var COL = ['#F2B705', '#2F5D9E', '#C8372D', '#1F5C5C', '#C2683A', '#1C1C1C'];
+  function size() { var r = f.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2), keep = null; if (c.width) { keep = document.createElement('canvas'); keep.width = c.width; keep.height = c.height; keep.getContext('2d').drawImage(c, 0, 0); } c.width = r.width * d; c.height = r.height * d; g.setTransform(d, 0, 0, d, 0, 0); if (keep) g.drawImage(keep, 0, 0, r.width, r.height); }
+  size(); addEventListener('resize', size);
+  function at(e) { var r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function stroke(a, b) {
+    var d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(d / 4)), w = Math.max(7, 22 - d * .25), col = COL[Math.floor(hue / 90) % COL.length];
+    for (var i = 0; i <= n; i++) { var x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n;
+      for (var k = 0; k < 5; k++) { var q = Math.random() * 6.28, rr = Math.random() * w * .5; g.fillStyle = col; g.globalAlpha = .16 + Math.random() * .3; g.beginPath(); g.ellipse(x + Math.cos(q) * rr, y + Math.sin(q) * rr, w * (.3 + Math.random() * .3), w * (.14 + Math.random() * .16), q, 0, 7); g.fill(); } }
+    g.globalAlpha = 1; hue += d * .5;
+  }
+  f.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse' && !e.buttons && e.pressure === 0) return; var p = at(e); if (last) { stroke(last, p); f.classList.add('used'); } last = p; });
+  f.addEventListener('pointerdown', function (e) { last = at(e); try { f.setPointerCapture(e.pointerId); } catch (x) {} });
+  ['pointerleave', 'pointerup', 'pointercancel'].forEach(function (n) { f.addEventListener(n, function () { last = null; }); });
+})();
+</script>
+</body>
+</html>

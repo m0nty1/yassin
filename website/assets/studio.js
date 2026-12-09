@@ -384,27 +384,51 @@ async function build() {
   });
   COLL.push([-3.3, zr, 3.3, zr]);
 
-  // the far wall: Yassin's three hand-drawn marks, each drawing itself, one after the other
-  fetch('marks.json').then(r => r.json()).then(M => {
-    const SZ = 1024, cvs = document.createElement('canvas'); cvs.width = cvs.height = SZ;
-    const g = cvs.getContext('2d'), tex = new THREE.CanvasTexture(cvs); tex.colorSpace = THREE.SRGBColorSpace;
-    const marks = ['IMG_1002', 'IMG_1003', 'IMG_1004'].filter(k => M[k]).map(k => ({ w: M[k].w, h: M[k].h, paths: M[k].paths.map(d => new Path2D(d)) }));
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
-    plane.position.set(0, 4.6, -L - .9); scene.add(plane);
-    const DRAW = 2600, HOLD = 2400, FADE = 700, ALL = DRAW + HOLD + FADE;
-    let lastDraw = -1;
+  // the far wall: a mobile under the roof light. The same mark in three of its techniques, each on its own material:
+  // cut out of yellow paper (the sun throws the cut on the wall behind), drawn light on a charcoal disc, painted on a strip of raw canvas
+  const pic = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+  Promise.all(['profile-cutout', 'eye-inverted', 'totem-paint'].map(n => pic('img/marks/' + n + '.webp'))).then(([cut, eye, totem]) => {
+    const fit = (g, im, w, h, k, dy = 0) => { const sc = Math.min(w / im.width, h / im.height) * k, iw = im.width * sc, ih = im.height * sc; g.drawImage(im, (w - iw) / 2, (h - ih) / 2 + dy, iw, ih); };
+    const grain = (g, w, h, col, n, a) => { let q = 11; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647; g.fillStyle = col; for (let i = 0; i < n; i++) { g.globalAlpha = rn() * a; g.fillRect(rn() * w, rn() * h, 1 + rn() * 3, 1 + rn() * 3); } g.globalAlpha = 1; };
+    const paper = canvasTex(1024, 1024, (g, w, h) => {
+      g.fillStyle = '#EBB220'; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 26); g.fill();
+      g.globalCompositeOperation = 'source-atop'; grain(g, w, h, '#B37F00', 5000, .16); grain(g, w, h, '#FFE08A', 3000, .2);
+      g.globalCompositeOperation = 'destination-out'; fit(g, cut, w, h, .8); fit(g, cut, w, h, .8);
+      g.globalCompositeOperation = 'source-over';
+    });
+    const disc = canvasTex(1024, 1024, (g, w, h) => {
+      g.fillStyle = '#1B1B1D'; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 6, 0, 7); g.fill();
+      g.globalCompositeOperation = 'source-atop'; grain(g, w, h, '#4A4A50', 7000, .22);
+      g.strokeStyle = 'rgba(244,236,220,.5)'; g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 34, 0, 7); g.stroke();
+      fit(g, eye, w, h, .7);
+      g.globalCompositeOperation = 'source-over';
+    });
+    const linen = canvasTex(640, 1024, (g, w, h) => {
+      g.fillStyle = '#F1E9D8'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = 'rgba(120,100,60,.09)'; g.lineWidth = 1; for (let x = 0; x < w; x += 4) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y < h; y += 4) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+      fit(g, totem, w, h, .78);
+      // a frayed edge top and bottom
+      g.globalCompositeOperation = 'destination-out'; let q = 5; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
+      for (let x = 0; x < w; x += 5) { g.fillRect(x, 0, 3, rn() * 14); g.fillRect(x, h - rn() * 16, 3, 18); }
+      g.globalCompositeOperation = 'source-over';
+    });
+    const wire = new THREE.MeshBasicMaterial({ color: '#2A2925' }), hung = [];
+    const hang = (tex, w, h, x, y, z, both, o) => {
+      const G = new THREE.Group(); G.position.set(x, y, z);
+      const mat = new THREE.MeshLambertMaterial({ map: tex, alphaTest: .5, side: both ? THREE.FrontSide : THREE.DoubleSide });
+      const f = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); f.castShadow = true; G.add(f);
+      if (both) { const b = new THREE.Mesh(f.geometry, mat); b.rotation.y = Math.PI; b.position.z = -.012; f.position.z = .012; b.castShadow = true; G.add(b); }   // reads the right way round from behind too
+      const top = N.h - .25 - y;
+      [-1, 1].forEach(e => { const wr = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, top - h * o.k, 5), wire); wr.position.set(e * w * o.dx, h * o.k + (top - h * o.k) / 2, 0); G.add(wr); });
+      scene.add(G); hung.push(Object.assign({ G, y }, o)); return G;
+    };
+    hang(paper, 3.5, 3.5, 0, 5.05, -L - .25, false, { dx: .4, k: .49, a: .2, sp: .00022, ph: 0 });
+    hang(disc, 2.3, 2.3, -3.05, 3.55, -L + .75, true, { dx: .2, k: .46, a: .34, sp: .00031, ph: 2.1 });
+    hang(linen, 1.55, 2.48, 3.1, 3.85, -L + .7, true, { dx: .38, k: .5, a: .3, sp: .00027, ph: 4.2 });
+    // they turn a little on their wires, each at its own pace
     logoTick = t => {
-      if (pos.z > -L + 60 && Math.abs(pos.x) > W) return;            // not in sight from inside a far gallery
-      if (t - lastDraw < 45) return; lastDraw = t;
-      const k = Math.floor(t / ALL) % marks.length, m = marks[k], u = t % ALL;
-      const q = reduceMotion ? 1 : Math.min(1, u / DRAW), n = Math.ceil(q * m.paths.length);
-      const sc = Math.min(SZ / m.w, SZ / m.h) * .92;
-      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, SZ, SZ);
-      g.globalAlpha = reduceMotion ? 1 : u > DRAW + HOLD ? 1 - (u - DRAW - HOLD) / FADE : 1;
-      g.setTransform(sc, 0, 0, sc, (SZ - m.w * sc) / 2, (SZ - m.h * sc) / 2);
-      const all = new Path2D(); for (let i = 0; i < n; i++) all.addPath(m.paths[i]);
-      g.fillStyle = '#26241F'; g.fill(all, 'evenodd');
-      tex.needsUpdate = true;
+      if (reduceMotion || (pos.z > -L + 60 && Math.abs(pos.x) > W)) return;            // not in sight from inside a far gallery
+      for (const m of hung) { m.G.rotation.y = Math.sin(t * m.sp + m.ph) * m.a; m.G.position.y = m.y + Math.sin(t * m.sp * 1.7 + m.ph) * .03; }
     };
   }).catch(() => {});
 
@@ -488,7 +512,7 @@ async function build() {
   pump(); progress();
 }
 
-// ---------- the people in the rooms: Yassin himself, as he looks in the studio ----------
+// ---------- the people in the rooms: Yassin himself, in his cap and a painted galabiya, two or three in the whole museum ----------
 const capTex = canvasTex(256, 64, (g, w, h) => {
   g.fillStyle = '#EDE6D6'; g.fillRect(0, 0, w, h);
   const cols = ['#E8762B', '#D6336C', '#2E8B57', '#1B1B1B', '#F2B705'], n = 16, a = w / n;
@@ -500,50 +524,96 @@ const capTex = canvasTex(256, 64, (g, w, h) => {
     g.closePath(); g.fill();
   }
 }, true);
-const apronTex = canvasTex(128, 256, (g, w, h) => {
-  let s = 23; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  g.fillStyle = '#1D212B'; g.fillRect(0, 0, w, h);
-  const cols = ['#3F7FBF', '#E9E4D8', '#D9A441', '#2F9C8F', '#C44B3A', '#7C6BB0'];
-  for (let i = 0; i < 150; i++) { g.fillStyle = cols[i % cols.length]; g.globalAlpha = .35 + rnd() * .55; g.beginPath(); g.ellipse(rnd() * w, 40 + rnd() * (h - 40), 1 + rnd() * 7, 1 + rnd() * 4, rnd() * 3, 0, 7); g.fill(); }
+// three galabiyas, each painted like a canvas of his: paint climbing from the hem, a night of stars, sunflowers
+const ROBES = [
+  { base: '#F3ECDD', line: 'rgba(120,96,60,.10)', trim: '#1B1B1B', dabs: ['#3F7FBF', '#F2B705', '#C8372D', '#1F5C5C', '#E8762B', '#1C1C1C'], kind: 'paint' },
+  { base: '#1E2C52', line: 'rgba(255,255,255,.05)', trim: '#F2B705', dabs: ['#F2B705', '#FFF3C4', '#6FA3E0', '#FFFDF8'], kind: 'night' },
+  { base: '#D9A21B', line: 'rgba(90,60,0,.10)', trim: '#1B1B1B', dabs: ['#1C1C1C', '#5A3A1E', '#FFFDF8', '#C8372D'], kind: 'flowers' }
+];
+const robeTex = k => canvasTex(512, 512, (g, w, h) => {
+  const R = ROBES[k]; let s = 31 + k * 17; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = R.base; g.fillRect(0, 0, w, h);
+  g.strokeStyle = R.line; g.lineWidth = 2; for (let x = 0; x < w; x += 9) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }   // the weave, falling straight
+  // the canvas is drawn top = shoulders, bottom = hem; the front of the robe is at both side edges, the back in the middle
+  if (R.kind === 'paint') for (let i = 0; i < 330; i++) {
+    const up = Math.pow(rnd(), 2.2), y = h - up * h * .62; g.save(); g.translate(rnd() * w, y); g.rotate(-1.57 + (rnd() - .5) * 1.1);
+    g.globalAlpha = .55 + rnd() * .45; g.fillStyle = R.dabs[Math.floor(rnd() * R.dabs.length)]; g.beginPath(); g.ellipse(0, 0, 6 + rnd() * 20 * (1 - up * .6), 2 + rnd() * 5, 0, 0, 7); g.fill(); g.restore();
+  }
+  if (R.kind === 'night') {
+    for (let i = 0; i < 9; i++) { const cx = rnd() * w, cy = 90 + rnd() * (h - 150), r0 = 16 + rnd() * 26; g.lineCap = 'round';
+      for (let q = 0; q < 26; q++) { const a = q * .62 + rnd(), r = r0 * (.25 + q / 26); g.strokeStyle = R.dabs[q % R.dabs.length]; g.globalAlpha = .5 + rnd() * .5; g.lineWidth = 2.5 + rnd() * 2.5; g.beginPath(); g.arc(cx, cy, r, a, a + .5 + rnd() * .5); g.stroke(); } }
+    for (let i = 0; i < 240; i++) { g.save(); g.translate(rnd() * w, rnd() * h); g.rotate((rnd() - .5) * .9); g.globalAlpha = .25 + rnd() * .4; g.fillStyle = i % 3 ? '#31508F' : '#6FA3E0'; g.fillRect(-9, -1.5, 18, 3); g.restore(); }
+  }
+  if (R.kind === 'flowers') for (let i = 0; i < 13; i++) {
+    const cx = (i * 97 + rnd() * 40) % w, cy = h - 40 - rnd() * rnd() * h * .7, r = 15 + rnd() * 17; g.globalAlpha = .92;
+    g.strokeStyle = '#3B4A22'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo(cx + (rnd() - .5) * 30, (cy + h) / 2, cx + (rnd() - .5) * 16, h); g.stroke();
+    for (let q = 0; q < 12; q++) { g.save(); g.translate(cx, cy); g.rotate(q * .5236 + rnd() * .2); g.fillStyle = q % 2 ? '#FFFDF8' : '#1C1C1C'; g.beginPath(); g.ellipse(0, -r * .72, r * .2, r * .46, 0, 0, 7); g.fill(); g.restore(); }
+    g.fillStyle = '#5A3A1E'; g.beginPath(); g.arc(cx, cy, r * .36, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
+  // the opening at the chest: a dark slit with three knots, and the band of triangles from his cap on the collar and down the front
+  const cols = ['#E8762B', '#D6336C', '#2E8B57', '#F2B705'];
+  [0, w].forEach(x => {
+    g.fillStyle = R.trim; g.fillRect(x - 12, 0, 24, 150);
+    for (let i = 0; i < 8; i++) { g.fillStyle = cols[i % 4]; g.beginPath(); const y = 6 + i * 18; g.moveTo(x - 10, y + 16); g.lineTo(x, y); g.lineTo(x + 10, y + 16); g.closePath(); g.fill(); }
+    g.fillStyle = '#FFFDF8'; [158, 176, 194].forEach(y => { g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill(); });
+  });
+  g.fillStyle = R.trim; g.fillRect(0, 0, w, 15);
+  for (let i = 0; i < 32; i++) { g.fillStyle = cols[i % 4]; g.beginPath(); g.moveTo(i * 16, 15); g.lineTo(i * 16 + 8, 2); g.lineTo(i * 16 + 16, 15); g.closePath(); g.fill(); }
 });
+const cuffTex = canvasTex(128, 32, (g, w, h) => {
+  g.fillStyle = '#1B1B1B'; g.fillRect(0, 0, w, h); const cols = ['#E8762B', '#D6336C', '#2E8B57', '#F2B705'];
+  for (let i = 0; i < 8; i++) { g.fillStyle = cols[i % 4]; g.beginPath(); g.moveTo(i * 16, h - 3); g.lineTo(i * 16 + 8, 3); g.lineTo(i * 16 + 16, h - 3); g.closePath(); g.fill(); }
+}, true);
 function people(S) {
   const N = S.nave, RM = S.room, L = N.len, P = (g, m) => new THREE.Mesh(g, m);
-  const skin = new THREE.MeshLambertMaterial({ color: '#C4936A' }), tee = new THREE.MeshLambertMaterial({ color: '#F4F1EA' }), jeans = new THREE.MeshLambertMaterial({ color: '#8FACC8' });
-  const shoe = new THREE.MeshLambertMaterial({ color: '#34343A' }), apron = new THREE.MeshLambertMaterial({ map: apronTex }), capS = new THREE.MeshLambertMaterial({ map: capTex }), capT = new THREE.MeshLambertMaterial({ color: '#EDE6D6' });
-  const black = new THREE.MeshLambertMaterial({ color: '#141414' }), yel = new THREE.MeshBasicMaterial({ color: '#F2B705' }), brown = new THREE.MeshBasicMaterial({ color: '#5A3A1E' }), hair = new THREE.MeshLambertMaterial({ color: '#8E6A4C' });
-  const gLeg = new THREE.CylinderGeometry(.078, .066, .8, 12).translate(0, -.4, 0), gShoe = new THREE.BoxGeometry(.1, .09, .27).translate(0, -.835, .05);
-  const gTorso = new THREE.CylinderGeometry(.2, .172, .6, 18), gApron = new THREE.BoxGeometry(.39, .5, .02), gBib = new THREE.BoxGeometry(.25, .24, .02), gStrap = new THREE.TorusGeometry(.105, .011, 6, 20, Math.PI);
-  const gSleeve = new THREE.CylinderGeometry(.062, .056, .22, 10).translate(0, -.1, 0), gArm = new THREE.CylinderGeometry(.044, .038, .42, 10).translate(0, -.4, 0), gHand = new THREE.SphereGeometry(.048, 10, 8).translate(0, -.63, 0);
-  const gNeck = new THREE.CylinderGeometry(.052, .056, .1, 10), gHead = new THREE.SphereGeometry(.108, 20, 16), gCap = new THREE.CylinderGeometry(.112, .115, .075, 24, 1, true), gCapTop = new THREE.SphereGeometry(.112, 20, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+  const skin = new THREE.MeshLambertMaterial({ color: '#C4936A' }), shoe = new THREE.MeshLambertMaterial({ color: '#7A5230' }), capS = new THREE.MeshLambertMaterial({ map: capTex }), capT = new THREE.MeshLambertMaterial({ color: '#EDE6D6' });
+  const black = new THREE.MeshLambertMaterial({ color: '#141414' }), hair = new THREE.MeshLambertMaterial({ color: '#8E6A4C' }), cuff = new THREE.MeshLambertMaterial({ map: cuffTex }), woodM = new THREE.MeshLambertMaterial({ color: '#B98A55' }), ferr = new THREE.MeshLambertMaterial({ color: '#C9C9CF' });
+  // the robe is one turned shape: shoulders, a long fall, a hem that opens a little above the feet
+  const prof = [[.205, .13], [.215, .16], [.2, .5], [.183, .9], [.176, 1.15], [.186, 1.3], [.176, 1.4], [.118, 1.468], [.062, 1.49]].map(p => new THREE.Vector2(p[0], p[1]));
+  const gRobe = new THREE.LatheGeometry(new THREE.SplineCurve(prof).getPoints(26), 30);
+  const gHem = new THREE.TorusGeometry(.207, .011, 6, 30).rotateX(Math.PI / 2);
+  const gFoot = new THREE.CylinderGeometry(.05, .045, .22, 8).translate(0, -.69, 0), gShoe = new THREE.SphereGeometry(.07, 12, 8).scale(1, .55, 1.9).translate(0, -.825, .05);
+  const gSleeve = new THREE.CylinderGeometry(.064, .098, .5, 14, 1, true).translate(0, -.25, 0), gCuff = new THREE.CylinderGeometry(.099, .1, .045, 14, 1, true).translate(0, -.5, 0), gHand = new THREE.SphereGeometry(.047, 10, 8).translate(0, -.56, 0);
+  const gNeck = new THREE.CylinderGeometry(.052, .056, .1, 10), gHead = new THREE.SphereGeometry(.108, 22, 16), gCap = new THREE.CylinderGeometry(.112, .115, .075, 24, 1, true), gCapTop = new THREE.SphereGeometry(.112, 20, 6, 0, Math.PI * 2, 0, Math.PI / 2);
   const gLens = new THREE.CylinderGeometry(.034, .034, .012, 16).rotateX(Math.PI / 2), gBridge = new THREE.BoxGeometry(.03, .008, .008), gBeard = new THREE.SphereGeometry(.11, 16, 10, 0, Math.PI * 2, Math.PI * .58, Math.PI * .42);
-  const gPetal = new THREE.CircleGeometry(.05, 14), gSeed = new THREE.CircleGeometry(.022, 12);
-  const make = () => {
+  const gNose = new THREE.ConeGeometry(.017, .05, 8).rotateX(-.25), gEar = new THREE.SphereGeometry(.024, 8, 6).scale(.5, 1, .8);
+  const gStick = new THREE.CylinderGeometry(.007, .009, .3, 6), gFerr = new THREE.CylinderGeometry(.011, .009, .05, 6), gTip = new THREE.ConeGeometry(.02, .08, 8);
+  const gPal = new THREE.CylinderGeometry(.15, .15, .012, 24).scale(1.25, 1, .9), gDab = new THREE.SphereGeometry(.022, 8, 6).scale(1, .45, 1);
+  const make = k => {
+    const R = ROBES[k], robe = new THREE.MeshLambertMaterial({ map: robeTex(k) }), plain = new THREE.MeshLambertMaterial({ color: R.base, side: THREE.DoubleSide }), trim = new THREE.MeshLambertMaterial({ color: R.trim });
+    robe.map.wrapS = THREE.RepeatWrapping; robe.map.offset.x = .5;   // the opening sits at the front
     const G = new THREE.Group(), add = (m, x, y, z, par = G) => { m.position.set(x, y, z); par.add(m); return m; };
-    const legs = [-1, 1].map(e => { const lg = new THREE.Group(); lg.position.set(e * .092, .88, 0); G.add(lg); lg.add(P(gLeg, jeans), P(gShoe, shoe)); return lg; });
+    // under the robe only the feet show; they step, and the cloth sways with them
+    const legs = [-1, 1].map(e => { const lg = new THREE.Group(); lg.position.set(e * .085, .88, 0); G.add(lg); lg.add(P(gFoot, skin), P(gShoe, shoe)); return lg; });
     const body = new THREE.Group(); G.add(body);
-    add(P(gTorso, tee), 0, 1.17, 0, body).scale.z = .62;
-    add(P(gApron, apron), 0, .98, .128, body); add(P(gBib, apron), 0, 1.33, .128, body);
-    const st = add(P(gStrap, apron), 0, 1.43, .02, body); st.rotation.x = -1.15;
-    add(P(gPetal, yel), -.06, 1.35, .1392, body); add(P(gSeed, brown), -.06, 1.35, .1402, body);
-    const arms = [-1, 1].map(e => { const a = new THREE.Group(); a.position.set(e * .245, 1.41, 0); a.rotation.z = e * .07; body.add(a); a.add(P(gSleeve, tee), P(gArm, skin), P(gHand, skin)); return a; });
-    add(P(gNeck, skin), 0, 1.5, 0, body);
-    const head = new THREE.Group(); head.position.set(0, 1.635, 0); body.add(head);
+    const rb = add(P(gRobe, robe), 0, 0, 0, body); rb.scale.z = .7; rb.rotation.y = Math.PI;
+    add(P(gHem, trim), 0, .135, 0, body).scale.z = .7;
+    const arms = [-1, 1].map(e => { const a = new THREE.Group(); a.position.set(e * .205, 1.43, 0); a.rotation.z = e * .13; body.add(a); a.add(P(gSleeve, plain), P(gCuff, cuff), P(gHand, skin)); return a; });
+    // a brush in the right hand, loaded with the colour of the robe's trim; the first one also carries his palette
+    const br = new THREE.Group(); br.position.set(0, -.58, .03); br.rotation.x = 1.25; arms[1].add(br);
+    add(P(gStick, woodM), 0, .1, 0, br); add(P(gFerr, ferr), 0, .27, 0, br); add(P(gTip, new THREE.MeshLambertMaterial({ color: R.dabs[1] })), 0, .33, 0, br);
+    if (k === 0) { const pl = new THREE.Group(); pl.position.set(.03, -.6, .1); pl.rotation.set(.25, 0, -.2); arms[0].add(pl); add(P(gPal, woodM), 0, 0, 0, pl);
+      ['#F2B705', '#C8372D', '#3F7FBF', '#1F5C5C', '#FFFDF8'].forEach((c, i) => add(P(gDab, new THREE.MeshLambertMaterial({ color: c })), Math.cos(i * 1.05 + .4) * .12, .01, Math.sin(i * 1.05 + .4) * .085, pl)); }
+    add(P(gNeck, skin), 0, 1.52, 0, body);
+    const head = new THREE.Group(); head.position.set(0, 1.655, 0); body.add(head);
     add(P(gHead, skin), 0, 0, 0, head).scale.set(.95, 1.12, 1);
     const bd = add(P(gBeard, hair), 0, -.004, .006, head); bd.scale.set(.97, 1.14, 1.02);
+    add(P(gNose, skin), 0, -.012, .108, head); [-1, 1].forEach(e => add(P(gEar, skin), e * .103, .0, -.005, head));
     add(P(gCap, capS), 0, .085, 0, head); add(P(gCapTop, capT), 0, .122, 0, head).scale.y = .32;
     [-1, 1].forEach(e => add(P(gLens, black), e * .043, .018, .1, head)); add(P(gBridge, black), 0, .022, .104, head);
     if (!touch) G.traverse(o => { if (o.isMesh) o.castShadow = true; });
     blob(0, 0, 1, 1, G, .75);
     scene.add(G);
-    return { G, legs, arms, head, body };
+    return { G, legs, arms, head, body, stride: .2 };
   };
   const stopAt = w => { const nx = Math.sin(w.rot), nz = Math.cos(w.rot); return { x: w.x + nx * 1.75, z: w.z + nz * 1.75, face: Math.atan2(-nx, -nz), w }; };
   const routes = [];
   S.rooms.forEach((r, k) => { const st = S.works.filter(w => w.room === k).map(stopAt); if (st.length > 1) routes.push(st); });
   const hall = x => [{ x, z: -9, face: x > 0 ? -Math.PI / 2 : Math.PI / 2 }, { x: x * .8, z: -L * .5, face: x > 0 ? -Math.PI / 2 : Math.PI / 2 }, { x: x * .6, z: -L + 4.2, face: Math.PI }];
-  const pick = (touch ? [0, 3, 6] : [0, 2, 3, 5, 6]).map(i => routes[i % routes.length]).filter(Boolean);
-  [...new Set(pick)].concat([hall(2.1)], touch ? [] : [hall(-2.3)]).forEach((route, k) => {
-    const n = make(); n.route = route; n.i = (k * 3) % route.length; n.dir = k % 2 ? 1 : -1;
+  const pick = (touch ? [1] : [1, 6]).map(i => routes[i % routes.length]).filter(Boolean);
+  [hall(2.1)].concat([...new Set(pick)]).forEach((route, k) => {
+    const n = make(k % ROBES.length); n.route = route; n.i = (k * 3) % route.length; n.dir = k % 2 ? 1 : -1;
     const s0 = route[n.i]; n.x = s0.x; n.z = s0.z; n.ry = s0.face; n.state = 'look'; n.until = 2000 + k * 1700; n.ph = k * 1.7; n.sw = 0;
     n.G.position.set(n.x, 0, n.z); n.G.rotation.y = n.ry; npcs.push(n);
   });
@@ -568,7 +638,7 @@ function peopleTick(dt, t) {
     }
     n.sw += (want - n.sw) * Math.min(1, dt * 6);
     const sw = Math.sin(n.ph) * n.sw;
-    n.legs[0].rotation.x = sw * .42; n.legs[1].rotation.x = -sw * .42;
+    const sd = n.stride || .42; n.legs[0].rotation.x = sw * sd; n.legs[1].rotation.x = -sw * sd;
     n.arms[0].rotation.x = -sw * .34; n.arms[1].rotation.x = sw * .34;
     n.body.position.y = Math.abs(Math.cos(n.ph)) * .014 * n.sw; n.body.rotation.y = sw * .05;
     n.G.position.set(n.x, 0, n.z); n.G.rotation.y = n.ry;
@@ -1030,7 +1100,7 @@ function frame(t) {
     if (slow > 90 && quality < 2) {
       quality++; slow = 0;
       if (quality === 1) { PR = Math.min(PR, 1); shadowEvery = shadowEvery ? 8 : 0; }
-      else { PR = .75; shadowEvery = 0; npcs.forEach((n, i) => { if (i % 2) { n.G.visible = false; n.off = true; } }); }
+      else { PR = .75; shadowEvery = 0; npcs.forEach((n, i) => { if (i > 1) { n.G.visible = false; n.off = true; } }); }
       renderer.setPixelRatio(PR); resize();
     }
   }
