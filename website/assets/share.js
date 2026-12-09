@@ -2,7 +2,7 @@
 (function () {
   const W = 1080, H = 1920, PAD = 84;
   const INK = '#1C1C1C', GREY = '#6B645A', RULE = '#DCD4C4', SUN = '#F2B705', SUND = '#946B00', BG = '#FAF7F0';
-  const SITE = 'yassindraw.com';
+  const SITE = 'yassindraw.com', TAG = '#YassinMuseum';   // one hashtag on every card and in every share text, so the posts gather in one place
   const cleanName = s => (s || '').replace(/[^\p{L} ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
   const getName = () => { try { return cleanName(localStorage.getItem('yassin-name')); } catch (e) { return ''; } };
   const setName = n => { try { localStorage.setItem('yassin-name', cleanName(n)); } catch (e) {} };
@@ -78,6 +78,7 @@
     g.fillStyle = SUN; g.fillRect(PAD, H - 118, 54, 6);
     g.textBaseline = 'alphabetic'; g.fillStyle = INK; g.font = '500 30px Inter, Arial, sans-serif'; g.textAlign = 'left'; g.fillText(o.foot || '', PAD, H - 62);
     g.font = '600 30px Inter, Arial, sans-serif'; g.textAlign = 'right'; g.fillText(SITE, W - PAD, H - 62);
+    g.fillStyle = SUND; g.font = '600 26px Inter, Arial, sans-serif'; g.fillText(TAG, W - PAD, H - 108);
     return c;
   }
   const toBlob = c => new Promise(res => c.toBlob(res, 'image/png'));
@@ -103,7 +104,7 @@
     addEventListener('keydown', e => { if (e.key === 'Escape' && el && !el.hidden) close(); });
     q('input').addEventListener('input', e => { const v = cleanName(e.target.value); if (v !== e.target.value.trim() && /[^\p{L} ]/u.test(e.target.value)) e.target.value = e.target.value.replace(/[^\p{L} ]/gu, ''); setName(v); clearTimeout(timer); timer = setTimeout(render, 250); });
     q('.shr-go').onclick = async () => {
-      const u = url(), text = (typeof cur.text === 'function' ? cur.text(getName()) : cur.text) || '';
+      const u = url(), text = ((typeof cur.text === 'function' ? cur.text(getName()) : cur.text) || '') + ' ' + TAG;
       try {
         if (blob && navigator.canShare) {
           const f = new File([blob], cur.file || 'yassin.png', { type: 'image/png' });
@@ -113,7 +114,7 @@
       } catch (e) { if (e && e.name === 'AbortError') return; }
       copy();
     };
-    q('.shr-save').onclick = () => { if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = cur.file || 'yassin.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); note('Saved. Post it to your story and add the link.'); done(); };
+    q('.shr-save').onclick = () => { if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = cur.file || 'yassin.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); note('Saved. Post it to your story with ' + TAG + '.'); done(); };
     q('.shr-copy').onclick = copy;
   }
   const url = () => (typeof cur.url === 'function' ? cur.url(getName()) : cur.url) || location.href;
@@ -127,7 +128,7 @@
   }
   async function render() {
     if (!cur) return;
-    const q = s => el.querySelector(s), name = getName(), u = url(), text = (typeof cur.text === 'function' ? cur.text(name) : cur.text) || '';
+    const q = s => el.querySelector(s), name = getName(), u = url(), text = ((typeof cur.text === 'function' ? cur.text(name) : cur.text) || '') + ' ' + TAG;
     q('.shr-wa').href = 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + u);
     q('.shr-x2').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(u);
     q('.shr-fb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u);
