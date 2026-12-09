@@ -98,6 +98,9 @@ function cartBadge() {
     const brush = ArtBrush(bx, { bristles: 12 });
     let px = -1, py = -1, ci = 0, travelled = 0;
     const cur = document.createElement('div'); cur.className = 'cur'; cur.innerHTML = '<span>Open</span>'; document.body.appendChild(cur); document.documentElement.classList.add('art-cur');
+    // a quiet second ring that never blends, so the mouse still shows on a mid-grey backdrop where the inverted ring would vanish
+    const halo = document.createElement('div'); halo.className = 'cur-halo'; cur.after(halo);
+    const NATIVE = 'input:not([type=checkbox],[type=radio],[type=submit],[type=button],[type=range],[type=file]),textarea,select,iframe';
     let cx = -100, cy = -100, kx = -100, ky = -100;
     addEventListener('pointermove', e => {
       kx = e.clientX; ky = e.clientY; cur.classList.add('show');
@@ -110,7 +113,11 @@ function cartBadge() {
     addEventListener('scroll', () => { px = py = -1; brush.lift(); }, { passive: true });
     document.addEventListener('pointerover', e => {
       const a = e.target.closest('a,button,.card,select,input,textarea,label');
-      const typing = e.target.closest('input,textarea,select,label');
+      // typing fields and embedded videos keep the system pointer, everything else gets the ring
+      const typing = e.target.closest(NATIVE);
+      // a modal <dialog> sits in the browser's top layer, above every z-index: the ring moves inside it while it is open
+      const dlg = e.target.closest('dialog'), home = dlg && dlg.matches(':modal') ? dlg : document.body;
+      if (cur.parentNode !== home) { home.appendChild(cur); home.appendChild(halo); }
       cur.classList.toggle('big', !!a && !typing);
       cur.classList.toggle('hide', !!typing);
       cur.querySelector('span').textContent = e.target.closest('.card') ? 'Open' : 'Go';
@@ -118,7 +125,7 @@ function cartBadge() {
     (function loop() {
       requestAnimationFrame(loop);
       cx += (kx - cx) * .22; cy += (ky - cy) * .22;
-      cur.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px)`;
+      halo.style.transform = cur.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px)`;
       brush.tick();
       bx.save(); bx.setTransform(1, 0, 0, 1, 0, 0); bx.globalCompositeOperation = 'destination-out'; bx.fillStyle = 'rgba(0,0,0,.03)'; bx.fillRect(0, 0, bc.width, bc.height); bx.restore();
     })();

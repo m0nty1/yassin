@@ -825,3 +825,17 @@ html.menu-open,html.menu-open body{overflow:hidden}
 }
 .fd{scroll-margin-top:70px;padding-top:150px}
 @media(max-width:760px){.fd{padding-top:120px}}
+
+/* ---------- the mouse ring: above every layer, and always the opposite of what is behind it ---------- */
+.cur{z-index:2147483647;border:1.5px solid #fff;color:#fff;mix-blend-mode:difference}
+.cur.big{background:rgba(255,255,255,.16);backdrop-filter:none;-webkit-backdrop-filter:none}
+.cur-halo{position:fixed;left:0;top:0;z-index:2147483646;pointer-events:none;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;
+  border:1px solid rgba(28,28,28,.34);box-shadow:0 0 0 1px rgba(255,255,255,.4);opacity:0;
+  transition:width .5s cubic-bezier(.2,.8,.2,1),height .5s cubic-bezier(.2,.8,.2,1),margin .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.cur-halo::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(28,28,28,.65);transition:opacity .3s}
+.cur.show + .cur-halo{opacity:1}
+.cur.big + .cur-halo{width:94px;height:94px;margin:-47px 0 0 -47px}
+.cur.big + .cur-halo::after{opacity:0}
+.cur.hide + .cur-halo{opacity:0}
+@media (pointer:fine){html.art-cur :is(input:not([type=checkbox],[type=radio],[type=submit],[type=button],[type=range],[type=file]),textarea,select){cursor:auto!important}}
+@media (pointer:coarse),(prefers-reduced-motion:reduce){.cur-halo{display:none}}
