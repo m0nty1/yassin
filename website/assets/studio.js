@@ -916,7 +916,7 @@ if (snapBtn) snapBtn.onclick = () => {
   });
 };
 // ---------- walk it together: a link that drops a friend beside you ----------
-const invite = (() => { const q = new URLSearchParams(location.search), id = (q.get('with') || '').replace(/[^a-z0-9]/g, '').slice(0, 10); return id ? { id, by: SH ? SH.cleanName(q.get('by')) : '' } : null; })();
+const invite = (() => { const q = new URLSearchParams(location.search), id = (q.get('with') || '').replace(/[^a-z0-9]/g, '').slice(0, 10); return id ? { id, by: SH ? SH.safeName(q.get('by')) : '' } : null; })();
 if (invite) {
   const k = ui.intro.querySelector('.kicker'), h = ui.intro.querySelector('h1'), l = ui.intro.querySelector('.lede');
   if (k) k.textContent = 'You are invited';

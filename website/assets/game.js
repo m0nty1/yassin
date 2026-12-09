@@ -24,7 +24,7 @@
     const p = parseInt(qs.get('r'), 10) - 1, t = parseInt(qs.get('t'), 10), w = POOL.find(x => x.id === qs.get('p'));
     if (!(w && p >= 0 && p < 3 && t >= 5 && t <= ROUNDS[p].time)) return null;
     LEVELS = LEVELS.filter(x => x.id !== w.id).slice(0, 3); LEVELS.splice(p, 0, Object.assign({}, w, ROUNDS[p])); LEVELS = LEVELS.slice(0, 3).map((x, i) => Object.assign(x, ROUNDS[i]));   // the same painting, in the same round
-    return { p, t, by: S ? S.cleanName(qs.get('by')) : '' };
+    return { p, t, by: S ? S.safeName(qs.get('by')) : '' };
   })();
   let shot = null, lastWin = null;
 
@@ -226,7 +226,7 @@
   }
   if (join) join.addEventListener('submit', e => {
     e.preventDefault();
-    const n = S.cleanName(join.querySelector('input').value); if (n.length < 2) { join.querySelector('input').focus(); return; }
+    const n = S.cleanName(join.querySelector('input').value); if (n.length < 2 || !S.nameOk(n)) { rank.textContent = n.length < 2 ? '' : 'Please pick another name.'; join.querySelector('input').focus(); return; }
     S.setName(n); if (lastWin) post(lastWin.lvl, lastWin.used);
   });
   board();
