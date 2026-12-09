@@ -1015,3 +1015,14 @@ footer .wrap{border-top:0;padding-top:34px}
 .pn .th img{width:104px;height:136px}
 .pn .more + .more{margin-left:26px}
 @media(max-width:760px){.pn .th img{width:72px;height:94px}.pn .more + .more{margin-left:18px}}
+/* game: score, brushes left, one board */
+.g-score{display:flex;align-items:baseline;gap:6px}
+.g-score b{font-family:var(--display);font-size:22px;color:var(--ink);font-weight:500;min-width:2.4em;text-align:right;font-variant-numeric:tabular-nums}
+.g-score small{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.g-lives{display:flex;gap:5px}
+.g-lives i{width:9px;height:9px;border-radius:50%;background:var(--sun);transition:background .4s,transform .4s}
+.g-lives i.off{background:var(--rule);transform:scale(.7)}
+.g-cols{grid-template-columns:repeat(2,1fr);max-width:860px}
+.g-col li small{font-size:12px;color:var(--grey);letter-spacing:.06em}
+.g-cols .g-none{grid-column:1/-1;font-size:15px;color:var(--grey)}
+@media(max-width:760px){.g-cols{grid-template-columns:1fr;gap:0}.g-hud{gap:10px;flex-wrap:wrap}.g-score small{display:none}}

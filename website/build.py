@@ -659,7 +659,7 @@ def page_game():
 <main class="game">
   <div class="g-bar wrap">
     <div class="g-title"><span class="kicker">Play</span><b>Bring the colour <em>back</em></b></div>
-    <div class="g-hud" aria-live="polite"><span id="gLvl">1 / 3</span><span class="g-pct"><b id="gPct">0%</b><span id="gBar"><i></i></span></span><b id="gTime">40s</b></div>
+    <div class="g-hud" aria-live="polite"><span id="gLvl">1 / 20</span><span class="g-lives" id="gLives" role="img" aria-label="Brushes left"></span><span class="g-score"><b id="gScore">0</b><small>points</small></span><span class="g-pct"><b id="gPct">0%</b><span id="gBar"><i></i></span></span><b id="gTime">40s</b></div>
   </div>
   <div class="g-stage wrap"><div class="g-box" id="gBox"><canvas id="gCv"></canvas>
     <div class="g-screen" id="gScreen"><div class="g-card">
@@ -669,14 +669,14 @@ def page_game():
       <button class="btn fill" type="button">Start painting</button>
       <button class="btn g-share" id="gShare" type="button" hidden>Share your painting</button>
       <form class="g-join" id="gJoin" hidden><input type="text" maxlength="16" placeholder="Your name" aria-label="Your name"><button type="submit">Join this week's board</button></form>
-      <small>3 paintings, different every time · bring back 80% before the time runs out</small>
+      <small>20 paintings, each one harder than the last · three brushes · bring back 80% before the time runs out</small>
       <small class="g-rank" id="gRank" aria-live="polite"></small>
     </div></div>
   </div></div>
   <section class="g-board wrap" id="gBoard">
     <div class="kicker">This week</div>
-    <h2>The fastest <em>hands.</em></h2>
-    <p>Ten names for each round. The board starts again every Monday.</p>
+    <h2>The highest <em>scores.</em></h2>
+    <p>Ten names. The board starts again every Monday.</p>
     <div class="g-cols" id="gCols"></div>
   </section>
 </main>
