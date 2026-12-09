@@ -20,6 +20,31 @@ def drawn_mark(key='IMG_1002', cls='ld'):
     return (f'<svg class="mk draw {cls}" viewBox="0 0 {w} {h}" aria-hidden="true"><defs><mask id="{mid}" maskUnits="userSpaceOnUse" x="-30" y="-30" width="{w+60}" height="{h+60}">'
             f'<g fill="none" stroke="#fff" stroke-width="64" stroke-linecap="round" stroke-linejoin="round">{strokes}</g></mask></defs>'
             f'<use href="#mf-{key}" mask="url(#{mid})"/></svg>')
+# the marks as Yassin's team picked them: line cuts (take any colour), night cuts (cream + sunflower), and canvases
+from PIL import Image as _PI
+_MS = {f.stem: _PI.open(f).size for f in (HERE / 'img/marks').glob('*.webp')}
+def cut(name, cls=''):
+    w, h = _MS[name]; u = f'url(img/marks/{name}.webp)'
+    return f'<i class="ic cut {cls}" style="aspect-ratio:{w}/{h};-webkit-mask-image:{u};mask-image:{u}"></i>'
+def night(name, cls=''):
+    w, h = _MS[name]
+    return f'<img class="ic col {cls}" src="img/marks/{name}.webp" width="{w}" height="{h}" alt="" decoding="async">'
+def tile(name, cls=''):
+    if name.endswith('-dark'):
+        return f'<span class="ic tile nt {cls}">{night(name)}</span>'
+    return (f'<span class="ic tile {cls}"><img src="img/marks/{name}-s.webp" srcset="img/marks/{name}-s.webp 480w, img/marks/{name}.webp 900w" '
+            f'sizes="(max-width:760px) 30vw, 220px" width="900" height="900" alt="" loading="lazy" decoding="async"></span>')
+def duo(a, b, cls=''):
+    return f'<div class="duo {cls}" aria-hidden="true">{a}{b}</div>'
+def logo_loop():
+    return '<span class="lg" aria-hidden="true">' + cut('profile-line') + cut('eye-line') + cut('totem-line') + '</span>'
+DUOS = {  # two different icons per scene, technique chosen by what the page is about
+    'works': ('eye-paint', 'profile-line'), 'clothing': ('profile-linocut', 'totem-line'), 'press': ('profile-cutout', 'eye-line'),
+    'contact': ('totem-paint', 'profile-oneline'), 'museum': ('profile-paint', 'totem-line'), 'band': ('profile-charcoal', 'eye-oneline'),
+    'done': ('eye-paint', 'totem-line'), 'collab': ('profile-dark', 'eye-line'), 'cart': ('profile-linocut', 'eye-oneline')}
+def pduo(key, cls='big'):
+    a, b = DUOS[key]
+    return duo(tile(a), cut(b), cls)
 def stamp():
     sc = 200 / MH
     return (f'<svg class="stamp" viewBox="0 0 400 400" aria-hidden="true"><defs><path id="ringP" d="M200,200 m-150,0 a150,150 0 1,1 300,0 a150,150 0 1,1 -300,0"/></defs>'
@@ -53,7 +78,7 @@ def nav(active):
         f'<li><a href="{f}"{" class=\"here\"" if n == active else ""}>{n}</a></li>'
         for f, n in PAGES[1:])
     return f'''<nav class="nav" id="nav">
-  <a class="logo" href="index.html" aria-label="YASSIN home">{drawn_mark("IMG_1002", "ld nv")}</a>
+  <a class="logo" href="index.html" aria-label="YASSIN home">{logo_loop()}</a>
   <a class="cartlink" href="checkout.html" aria-label="Cart">Cart <b id="cartN">0</b></a>
   <button class="burger" aria-label="Menu">Menu</button>
   <ul>{items}</ul>
@@ -62,7 +87,7 @@ def nav(active):
 
 def footer():
     links = ''.join(f'<a href="{f}">{n}</a>' for f, n in PAGES[1:])
-    marks = drawn_mark("IMG_1004", "sd") + drawn_mark("IMG_1002", "sd main") + drawn_mark("IMG_1003", "sd")
+    marks = ''.join(tile(n) for n in ('profile-charcoal', 'eye-paint', 'profile-dark', 'profile-linocut', 'totem-paint', 'eye-dark', 'profile-cutout', 'profile-paint'))
     return f'''<footer><div class="ft-marks" aria-hidden="true">{marks}</div><div class="ft-word">YASSINDRAWS</div><div class="wrap"><nav>{links}</nav><span>© YASSIN · Cairo</span></div></footer>
 '''
 
@@ -177,13 +202,13 @@ def page_index():
     thumbs = lambda pics: '<div class="th">' + ''.join(f'<img src="{H(p)}" alt="" loading="lazy" decoding="async">' for p in pics) + '</div>'
     H = lambda p: ('img/home/' + p.rsplit('/', 1)[1][:-4] + '.webp') if ('identity/img/' in p or 'img/clothes/' in p) else variants(p)[0][0][0]
     def panel(i, side, kicker, title, text, href=None, pics=None, extra=''):
-        k = drawn_mark(ICONS[i], 'sc') + (f'<div class="k">{kicker}</div>' if kicker else '')
+        k = duo(night(ICONS[i][0]), cut(ICONS[i][1]), 'sc') + (f'<div class="k">{kicker}</div>' if kicker else '')
         t = f'<p class="t">{text}</p>' if text else ''
         m = f'<a class="more" href="{href}">Open</a>' if href else ''
         return f'<article class="pn {side}" data-i="{i}">{k}<h2>{title}</h2>{t}{thumbs(pics) if pics else ""}{m}{extra}</article>\n'
-    ICONS = {1: 'IMG_1004', 2: 'IMG_1003', 3: 'IMG_1002', 4: 'IMG_1004', 5: 'IMG_1003', 6: 'IMG_1002'}
+    ICONS = {1: ('eye-dark', 'totem-line'), 2: ('totem-dark', 'profile-oneline'), 3: ('profile-dark', 'eye-line'), 4: ('eye-dark', 'profile-line'), 5: ('totem-dark', 'eye-oneline')}
     panels = (
-        '<article class="pn c hero" data-i="0">' + drawn_mark() +
+        '<article class="pn c hero" data-i="0">' + duo(night('profile-dark'), cut('eye-oneline'), 'sc') +
         '<h1>Every painting holds a <em>true story.</em></h1>'
         '<div class="cue">Scroll to step inside<i></i></div></article>\n'
         + panel(1, 'l', 'Who I am', 'The Egyptian artist who turned pain into <em>colour.</em>', '',
@@ -192,7 +217,7 @@ def page_index():
         + panel(3, 'l', '02 · Clothing', 'Paintings you can <em>wear.</em>', 'Jackets, hoodies, tees and denim, painted with the same hand.', 'clothing.html', [C+'6287.jpg', C+'6316.jpg', C+'6577.jpg'])
         + panel(4, 'r', '03 · Story &amp; Studio', 'I paint what <em>I lived.</em>', 'Where the paintings come from, and the room where they start.', 'story.html', [P+'st2.jpg', P+'st5.jpg', P+'st6.jpg'], extra='<a class="more" href="studio.html">Walk through the museum</a>')
         + panel(5, 'l', '04 · Press', 'Already <em>on air.</em>', 'Festivals, TV, radio and the papers.', 'press.html', ['../press/girona.jpg', '../press/youm7.jpg', '../press/mcd.jpg'])
-        + '<article class="pn c end" data-i="6">' + drawn_mark('IMG_1002', 'sc') + '<div class="k">Contact</div><h2>Ask about a painting, or <em>a commission.</em></h2>'
+        + '<article class="pn c end" data-i="6">' + duo(night('profile-dark'), cut('totem-line'), 'sc') + '<div class="k">Contact</div><h2>Ask about a painting, or <em>a commission.</em></h2>'
           '<div class="btns"><a class="btn light" href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Instagram · @yassindraws</a>'
           '<a class="btn ghost" href="contact.html">All the ways to reach me</a></div></article>\n'
     )
@@ -228,7 +253,7 @@ SCRIPTS = '''<script src="../identity/js/gsap.min.js"></script>
 def contact_band():
     return f'''<section class="contact">
   <div class="wrap">
-    {drawn_mark('IMG_1004', 'sd big')}
+    {pduo('band')}
     <h2 class="split">Ask about a painting, or <em>a commission.</em></h2>
     <div class="btns rv">
       <a class="btn fill" href="contact.html">Write to me</a>
@@ -240,7 +265,7 @@ def contact_band():
 
 def phead(kicker, title, lede, icon, extra=''):
     return f'''<header class="phead"><div class="wrap">
-  {drawn_mark(icon, 'sd big')}
+  {pduo(icon)}
   <div class="kicker rv">{kicker}</div>
   <h1 class="page split">{title}</h1>
   <p class="lede rv">{lede}</p>{extra}
@@ -347,7 +372,7 @@ def page_studio():
 <main class="studio" id="studio">
   <div class="st-intro" id="stIntro">
     <div class="st-in">
-      {drawn_mark('IMG_1003', 'sd big')}
+      {pduo('museum')}
       <div class="kicker">The museum</div>
       <h1 class="page">Come <em>inside.</em></h1>
       <p class="lede">A white hall in a garden by the Nile, built for the paintings. Walk through, and stop at any painting you want to see closer.</p>
@@ -397,7 +422,7 @@ def page_clothing():
 <section class="ring-hero">
   <div class="ring-stage" id="ringStage"><div class="ring3d" id="ring3d" style="--n:{len(ring_pics)}">{ring}</div></div>
   <div class="ring-copy">
-    {drawn_mark('IMG_1003', 'sd big')}
+    {pduo('clothing')}
     <div class="kicker rv">Clothing</div>
     <h1 class="page split">It’s not clothes. <em>It’s just art.</em></h1>
     <p class="lede rv">Painted by hand, one by one.</p>
@@ -460,7 +485,7 @@ def page_story():
 <section class="s-intro">
   <div class="s-bg"><img src="film/story/intro.jpg" onerror="this.src='{big(P+'st5.jpg')}'" alt="" fetchpriority="high"></div>
   <div class="s-in">
-    {drawn_mark('IMG_1002', 'ld s-mk')}
+    {duo(night('profile-dark'), cut('eye-oneline'), 'sc s-mk')}
     <div class="kicker">The story</div>
     <h1 class="s-title"><span class="pain">From pain,</span> <span class="col" style="background-image:url({big(P+'p0118.jpg')})">colour.</span></h1>
     <p class="ar s-tag">حوّل الوجع لألوان</p>
@@ -577,14 +602,14 @@ def page_press():
                                                  field('type', 'Kind of collaboration', 'select', True, ['Festival', 'Gallery or exhibition', 'Press or interview', 'Brand', 'Other']),
                                                  field('message', 'Tell me about it', 'area')], 'Send request')
     return head('Press · YASSIN', 'Festivals, exhibitions, TV, radio and press about YASSIN, and collaboration requests.') + nav('Press') + phead(
-        'Press kit', 'Already <em>on air.</em>', f'Festivals, exhibitions, TV, radio and the papers. {len(PRESS_ALL)} so far.', 'IMG_1004') + f'''
+        'Press kit', 'Already <em>on air.</em>', f'Festivals, exhibitions, TV, radio and the papers. {len(PRESS_ALL)} so far.', 'press') + f'''
 {strip}
 <main class="wrap"><section class="wall-h"><div class="kicker rv">On screen and on air</div><h2 class="split">Watch, listen, <em>read.</em></h2></section>
 <div class="wall">{cards}</div>
 <section class="pl-all"><div class="kicker rv">Everything</div><h2 class="split">Every place that <em>told the story.</em></h2>{lists}</section>
 </main>
 <section class="formband" id="collab"><div class="wrap fb-grid">
-  <div>{drawn_mark('IMG_1003', 'sd big')}<div class="kicker rv">Collaborations</div><h2 class="split">Let’s make something <em>together.</em></h2><p class="lede rv">Festivals, galleries, press and brands. My team answers every request.</p></div>
+  <div>{pduo('collab')}<div class="kicker rv">Collaborations</div><h2 class="split">Let’s make something <em>together.</em></h2><p class="lede rv">Festivals, galleries, press and brands. My team answers every request.</p></div>
   {f}
 </div></section>
 <dialog class="yt" id="ytBox"><button class="yt-x" type="button" aria-label="Close">×</button><div class="yt-f"></div><a class="yt-out" target="_blank" rel="noopener">Open on YouTube ↗</a></dialog>
@@ -622,7 +647,7 @@ def page_contact():
     return head('Contact · YASSIN', 'Ask about a painting, a piece of clothing or a commission.') + nav('Contact') + f'''
 <section class="formband first"><div class="wrap fb-grid">
   <div>
-    {drawn_mark('IMG_1002', 'sd big')}
+    {pduo('contact')}
     <div class="kicker rv">Contact</div>
     <h1 class="page split">Write <em>to me.</em></h1>
     <p class="lede rv">About a painting, a piece, or a commission.</p>
@@ -658,7 +683,7 @@ def page_checkout():
     return head('Cart · YASSIN', 'Your YASSIN clothing order.') + nav('Clothing') + f'''
 <section class="formband first checkout"><div class="wrap co-grid">
   <div class="co-cart">
-    {drawn_mark('IMG_1003', 'sd big')}
+    {pduo('cart')}
     <div class="kicker rv">Your cart</div>
     <h1 class="page split">Almost <em>yours.</em></h1>
     <div id="cartList" class="cart-list"></div>
@@ -670,7 +695,7 @@ def page_checkout():
     {f}
   </div>
   <div class="co-done" id="coDone" hidden>
-    {drawn_mark('IMG_1004', 'sd big')}
+    {pduo('done')}
     <h2>Thank you. <em>Your order is in.</em></h2>
     <p class="lede">Order <b id="orderNo"></b>, total <b id="orderTotal"></b>. We will call you to confirm the delivery day.</p>
     <a class="btn" href="clothing.html">Back to clothing</a>
