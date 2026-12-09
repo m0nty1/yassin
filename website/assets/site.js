@@ -13,7 +13,7 @@ const burger = nav.querySelector('.burger');
 const setMenu = o => {
   nav.classList.toggle('open', o);
   document.documentElement.classList.toggle('menu-open', o);
-  burger.textContent = o ? 'Close' : 'Menu';
+  burger.textContent = o ? T('Close') : T('Menu');
   burger.setAttribute('aria-expanded', o);
   o ? lenis && lenis.stop() : lenis && lenis.start();
 };

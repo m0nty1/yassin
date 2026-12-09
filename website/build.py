@@ -64,6 +64,7 @@ def head(title, desc, extra=''):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=Alexandria:wght@400;500&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&text=%D8%B9&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 {extra}</head>
 <body>
@@ -75,6 +76,7 @@ def nav(active):
         for f, n in PAGES[1:])
     return f'''<nav class="nav" id="nav">
   <a class="logo" href="index.html" aria-label="YASSIN home">{logo_loop()}</a>
+  @@LANG@@
   <a class="cartlink" href="checkout.html" aria-label="Cart">Cart <b id="cartN">0</b></a>
   <button class="burger" aria-label="Menu">Menu</button>
   <ul>{items}</ul>
@@ -245,7 +247,8 @@ def page_index():
 
 # the small shared database behind the live museum visitors, the visitor numbers and the game board (public key, safe in the page)
 NET = '<script>window.YNET = { url: "https://ghrdgnwveywfqmthozso.supabase.co", key: "sb_publishable_zpkP-JrkZpOqAVbIe_W-Tg_ssC1iQHe" };</script>\n'
-SCRIPTS = '''<script src="../identity/js/gsap.min.js"></script>
+SCRIPTS = '''<script src="assets/i18n.js"></script>
+<script src="../identity/js/gsap.min.js"></script>
 <script src="../identity/js/ScrollTrigger.min.js"></script>
 <script src="../identity/js/lenis.min.js"></script>
 <script src="assets/site.js"></script>
@@ -279,7 +282,7 @@ def field(name, label, kind='text', req=True, opts=None, full=False):
     r = ' required' if req else ''
     cls = ' class="full"' if full else ''
     if kind == 'select':
-        o = ''.join(f'<option>{x}</option>' for x in opts)
+        o = ''.join(f'<option value="{x}">{x}</option>' for x in opts)
         return f'<label{cls}><span>{label}</span><select name="{name}"{r}>{o}</select></label>'
     if kind == 'area':
         return f'<label class="full"><span>{label}</span><textarea name="{name}" rows="4"{r}></textarea></label>'
@@ -697,6 +700,7 @@ def page_contact():
       <h1 class="page split">Write <em>to me.</em></h1></div>
     </div>
     <p class="lede rv">About a painting, a piece, or a commission.</p>
+    <p class="lede ship rv">I paint on order too, and ship to Egypt and the Gulf.</p>
     <ul class="ct-ways rv">
       <li><a href="https://instagram.com/yassindraws" target="_blank" rel="noopener"><small>Instagram</small><b>@yassindraws</b><i aria-hidden="true">↗</i></a></li>
       <li><a href="https://www.tiktok.com/@yassindraw" target="_blank" rel="noopener"><small>TikTok</small><b>@yassindraw</b><i aria-hidden="true">↗</i></a></li>
@@ -757,9 +761,25 @@ def filters(cats):
     return f'<div class="filters rv" id="filters">{b}</div>'
 
 import seo  # titles, share cards and search data live in seo.py
+import i18n_build  # the Arabic pages, in website/ar/
+RING = '<svg class="lang-o" viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M33 6C18 5 7 16 7 31s11 27 26 27 25-12 25-26C58 17 47 7 31 8c-6 0-11 3-14 6"/></svg>'
+def lang_link(name, to):
+    if to == 'ar':
+        href = 'ar/' + ('' if name == 'index.html' else name)
+        return f'<a class="lang" href="{href}" hreflang="ar" lang="ar" title="اقرا الموقع بالعربي">{RING}<b>ع</b><span>عربي</span></a>'
+    href = '../' + ('' if name == 'index.html' else name)
+    return f'<a class="lang" href="{href}" hreflang="en" lang="en" title="Read the site in English">{RING}<b>En</b><span>English</span></a>'
+KEYS = i18n_build.js_keys()
+(HERE / 'ar').mkdir(exist_ok=True)
 for name, fn in [('index.html', page_index), ('works.html', page_works), ('studio.html', page_studio), ('clothing.html', page_clothing),
                  ('story.html', page_story), ('press.html', page_press), ('contact.html', page_contact), ('checkout.html', page_checkout), ('game.html', page_game)]:
-    (HERE / name).write_text(fresh(seo.apply(name, fn())), encoding='utf-8')
-    print('wrote', name)
+    page = fresh(fn())
+    (HERE / name).write_text(seo.apply(name, page.replace('@@LANG@@', lang_link(name, 'ar'))), encoding='utf-8')
+    ar = i18n_build.ar_page(name, page.replace('@@LANG@@', '@@LANGEN@@'), KEYS).replace('@@LANGEN@@', lang_link(name, 'en'))
+    (HERE / 'ar' / name).write_text(seo.apply(name, ar, 'ar'), encoding='utf-8')
+    print('wrote', name, '+ ar/' + name)
 seo.write_site_files()
 print('wrote robots.txt, sitemap.xml')
+if i18n_build.MISSING:
+    print('no Arabic yet for', len(i18n_build.MISSING), 'lines:')
+    for w, k in sorted(i18n_build.MISSING): print('  ', w, '|', k[:110])

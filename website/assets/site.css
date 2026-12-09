@@ -935,6 +935,21 @@ footer .ft-word{padding-top:90px}
 .pn:has([data-tq=oneline]) h2{font-weight:400;letter-spacing:0}
 .pn:has([data-tq=oneline]) h2 em{padding-bottom:.16em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 22' preserveAspectRatio='none'%3E%3Cpath d='M2 12 C40 2 70 20 110 10 S170 3 200 12 S228 20 222 9 S250 6 298 11' fill='none' stroke='%23F0C04E' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") left bottom/100% .22em no-repeat}
 
+.lede.ship{margin-top:10px}
+/* the language switch: a hand-drawn ring around one letter */
+.nav .lang{order:3;position:relative;display:inline-grid;place-items:center;width:46px;height:46px;margin-left:22px;text-decoration:none;color:inherit;flex:none}
+[dir=rtl] .nav .lang{margin-left:0;margin-right:22px}
+.nav .lang b{font-family:'Aref Ruqaa', var(--arabic);font-weight:700;font-size:27px;line-height:1;transform:translateY(-2px);transition:transform .45s cubic-bezier(.2,.8,.2,1),color .3s}
+.nav .lang[lang=en] b{font-family:'Caveat', cursive;font-size:25px;font-weight:600;transform:translateY(-1px)}
+.nav .lang .lang-o{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:.14;opacity:.7;transition:stroke-dashoffset .7s cubic-bezier(.6,0,.2,1),stroke .3s,stroke-width .3s,opacity .3s,rotate .7s cubic-bezier(.2,.8,.2,1)}
+.nav .lang span{position:absolute;top:calc(100% + 2px);left:50%;translate:-50% 0;white-space:nowrap;font-family:var(--arabic);font-size:11px;letter-spacing:0;opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s;pointer-events:none}
+.nav .lang[lang=en] span{font-family:var(--text);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.nav .lang:hover .lang-o,.nav .lang:focus-visible .lang-o{stroke-dashoffset:0;stroke:var(--sun);stroke-width:2.4;opacity:1;rotate:-200deg}
+.nav .lang:hover b,.nav .lang:focus-visible b{transform:translateY(-2px) rotate(-8deg) scale(1.12)}
+.nav .lang:hover span,.nav .lang:focus-visible span{opacity:.8;transform:none}
+.nav .lang:focus-visible{outline:none}
+@media(max-width:860px){.nav .lang{width:40px;height:40px;margin-left:14px}[dir=rtl] .nav .lang{margin-right:14px}.nav .lang b{font-size:23px}.nav .lang span{display:none}}
+.nav.open .lang{position:relative;z-index:2;color:var(--ink)}
 
 /* ---------- the mouse ring: above every layer, always the opposite of what is behind it, colours that turn as it moves ---------- */
 .cur{z-index:2147483647;border:0;color:#fff;mix-blend-mode:difference;
