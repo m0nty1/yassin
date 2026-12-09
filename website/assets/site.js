@@ -58,7 +58,7 @@ function lightbox(items) {
   };
 }
 
-/* marks: canvases catch the light from the pointer and lean toward it; pairs fade in when they arrive */
+/* marks: the scene logo drifts a little toward the pointer and fades in when it arrives */
 (() => {
   // the menu logo never repeats the icon of the scene on screen
   const lg = document.querySelector('.nav .lg'), scenes = [...document.querySelectorAll('[data-mk]')];
@@ -80,20 +80,19 @@ function lightbox(items) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .3 });
     duos.forEach(d => io.observe(d));
   }
-  const tiles = [...document.querySelectorAll('.ic.tile')];
-  if (!tiles.length || reduce || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  const marks = [...document.querySelectorAll('.duo.big .ic')];
+  if (!marks.length || reduce || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
   let px = 0, py = 0, queued = false;
-  const paint = () => {
+  const lean = () => {
     queued = false;
-    for (const t of tiles) {
+    for (const t of marks) {
       const r = t.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) continue;
       const dx = (px - (r.left + r.width / 2)) / innerWidth, dy = (py - (r.top + r.height / 2)) / innerHeight;
-      t.style.setProperty('--lx', (50 + dx * 160).toFixed(1) + '%');
-      t.style.setProperty('--ly', (50 + dy * 160).toFixed(1) + '%');
-      t.style.setProperty('--ry', (dx * 16).toFixed(2) + 'deg');
-      t.style.setProperty('--rx', (-dy * 16).toFixed(2) + 'deg');
+      t.style.setProperty('--mx', (dx * 14).toFixed(1) + 'px');
+      t.style.setProperty('--my', (dy * 14).toFixed(1) + 'px');
+      t.style.setProperty('--mr', (dx * 3).toFixed(2) + 'deg');
     }
   };
-  addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; if (!queued) { queued = true; requestAnimationFrame(paint); } }, { passive: true });
+  addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; if (!queued) { queued = true; requestAnimationFrame(lean); } }, { passive: true });
 })();
