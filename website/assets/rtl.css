@@ -71,3 +71,12 @@
 [dir=rtl] .surf figcaption{font-style:normal}
 
 [dir=rtl] .inq .hp{left:auto;right:-9999px}
+
+/* home film on a wide screen: the panels swap sides, so the words start from the right like the language does */
+@media(min-width:761px){
+  [dir=rtl] .pn.l{left:auto;right:max(24px,7vw)}
+  [dir=rtl] .pn.r{right:auto;left:max(130px,10vw)}
+  [dir=rtl] .pn.l .duo.sc.v-o{left:auto;right:calc(100% + 8vw)}
+  [dir=rtl] .pn.r .duo.sc.v-o{right:auto;left:calc(100% + 8vw)}
+}
+@media(min-width:761px) and (max-width:1100px){[dir=rtl] .pn.r{right:auto;left:110px}}
