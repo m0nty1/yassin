@@ -406,8 +406,23 @@ def page_studio():
   <div class="st-hud">
     <button class="st-pill" id="stTour" type="button">Next painting</button>
     <button class="st-pill" id="stInvite" type="button">Invite a friend</button>
+    <button class="st-pill" id="stMusic" type="button" aria-pressed="true">Music on</button>
     <button class="st-pill mouse-only" id="stLook" type="button">Mouse look</button>
   </div>
+  <section class="st-card st-music" id="stPlayer" hidden aria-label="Music">
+    <div class="st-yt"><div id="stYT"></div></div>
+    <div class="st-mb">
+      <small>The gramophone</small>
+      <h2 id="stTrack"></h2>
+      <p><span id="stBy"></span> · <a id="stCredit" target="_blank" rel="noopener"></a></p>
+      <ol class="st-tracks" id="stTracks"></ol>
+      <p class="st-mnote">Umm Kulthum and Abdel Halim play here at the gramophone, from their official YouTube uploads.</p>
+      <div class="st-acts">
+        <button class="btn fill" id="stMClose" type="button">Back to the hall</button>
+        <div class="st-nav"><button id="stMPrev" type="button" aria-label="Previous track">&#8249;</button><button id="stMNext" type="button" aria-label="Next track">&#8250;</button></div>
+      </div>
+    </div>
+  </section>
   <p class="st-hint" id="stHint"><span class="mouse-only">W A S D to walk · mouse to look · click a painting</span><span class="touch-only">Left thumb to walk · right thumb to look · tap a painting</span></p>
   {stick}
   <section class="st-card" id="stCard" hidden aria-live="polite">

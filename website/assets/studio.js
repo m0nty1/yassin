@@ -153,7 +153,7 @@ const triTex = canvasTex(1024, 1024, (g, w, h) => {
 // ---------- the building ----------
 const works = [], clickables = [];
 const CATS = { egypt: T('Ancient Egypt'), people: T('People'), places: T('Places'), flowers: T('Flowers'), animals: T('Animals'), dreams: T('Dreams'), stories: T('Stories') };
-let floorMesh, COLL = [], spawn, logoTick = null;
+let floorMesh, COLL = [], spawn, logoTick = null, juke = null;
 const PACK = window.STUDIO_PACK || null;
 const WHITE = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9' }), plasterTex, .42);
 const SOFFIT = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFFFF' }), plasterTex, .42);
@@ -385,6 +385,90 @@ async function build() {
   COLL.push([-3.3, zr, 3.3, zr]);
 
   const ticks = []; logoTick = t => { if (reduceMotion) return; const s = t / 1000; for (const f of ticks) f(s); };
+  // the music: a gramophone on a pebble stand, on the right as you come in. Its horn opens like a sunflower, the record turns
+  // while something plays, notes drift out of the horn, and a small card beside it says what is on. Tap it to choose.
+  {
+    const TR = window.T, G = new THREE.Group(), ry = -.76; G.position.set(3.3, 0, 1.3); G.rotation.y = ry; scene.add(G);
+    const add = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; G.add(o); return o; };
+    const BRASS = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .42, metalness: .3 });
+    const INKM = new THREE.MeshStandardMaterial({ color: '#1E1D1C', roughness: .45 });
+    add(new THREE.CylinderGeometry(.4, .33, .95, 40), PEBBLE, 0, .475, 0);
+    add(new THREE.CylinderGeometry(.43, .43, .04, 40), OAK, 0, .97, 0);
+    add(new THREE.BoxGeometry(.56, .1, .46), INKM, 0, 1.04, 0);
+    add(new THREE.BoxGeometry(.58, .012, .48), BRASS, 0, 1.094, 0);
+    add(new THREE.CylinderGeometry(.2, .2, .016, 48), INKM, .04, 1.108, .02);
+    const recT = canvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#161514'; g.fillRect(0, 0, w, h);
+      for (let r = 46; r < 124; r += 3) { g.strokeStyle = 'rgba(255,255,255,' + (.05 + .07 * Math.abs(Math.sin(r * 1.7))) + ')'; g.lineWidth = 1; g.beginPath(); g.arc(128, 128, r, 0, 7); g.stroke(); }
+      g.fillStyle = '#F2B705'; g.beginPath(); g.arc(128, 128, 42, 0, 7); g.fill();
+      g.fillStyle = '#1E1D1C'; for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; g.beginPath(); g.ellipse(128 + Math.cos(a) * 24, 128 + Math.sin(a) * 24, 9, 4, a, 0, 7); g.fill(); }
+      g.beginPath(); g.arc(128, 128, 11, 0, 7); g.fill(); g.fillStyle = '#FFFDF8'; g.beginPath(); g.arc(128, 128, 3, 0, 7); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.1)'; g.beginPath(); g.moveTo(128, 128); g.arc(128, 128, 124, -.5, -.1); g.fill();
+    });
+    const rec = new THREE.Mesh(new THREE.CircleGeometry(.192, 48), new THREE.MeshStandardMaterial({ map: recT, roughness: .35 }));
+    rec.rotation.x = -Math.PI / 2; rec.position.set(.04, 1.118, .02); G.add(rec);
+    // the arm
+    const arm = new THREE.Group(); arm.position.set(.23, 1.13, -.15); G.add(arm);
+    const ar = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .25, 8), BRASS); ar.rotation.x = Math.PI / 2; ar.position.set(0, .02, .125); arm.add(ar);
+    const hd = new THREE.Mesh(new THREE.BoxGeometry(.03, .022, .045), INKM); hd.position.set(0, .012, .25); arm.add(hd);
+    const pv = new THREE.Mesh(new THREE.CylinderGeometry(.022, .026, .05, 16), BRASS); arm.add(pv);
+    arm.rotation.y = -.95;
+    // the neck and the horn
+    const A = new THREE.Vector3(-.19, 1.09, -.15), B = new THREE.Vector3(-.2, 1.5, -.13), D = new THREE.Vector3(.22, .66, .72).normalize();
+    const neck = new THREE.CatmullRomCurve3([A, new THREE.Vector3(-.23, 1.3, -.19), new THREE.Vector3(-.235, 1.43, -.19), B]);
+    const nk = new THREE.Mesh(new THREE.TubeGeometry(neck, 24, .024, 10), BRASS); nk.castShadow = true; G.add(nk);
+    const HL = .66, pts = []; for (let i = 0; i <= 30; i++) { const t = i / 30; pts.push(new THREE.Vector2(.024 + .36 * Math.pow(t, 2.5), HL * t)); }
+    const hg = new THREE.LatheGeometry(pts, 64), hp = hg.attributes.position;
+    for (let i = 0; i < hp.count; i++) {   // the rim is cut into petals
+      const x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i), t = y / HL, k = 1 + .13 * Math.pow(t, 4) * Math.cos(9 * Math.atan2(z, x));
+      hp.setXYZ(i, x * k, y + .03 * Math.pow(t, 4) * Math.cos(9 * Math.atan2(z, x)), z * k);
+    }
+    hg.computeVertexNormals();
+    const horn = new THREE.Mesh(hg, BRASS); horn.add(new THREE.Mesh(hg, new THREE.MeshStandardMaterial({ color: '#C98A00', roughness: .6, side: THREE.BackSide }))); horn.position.copy(B); horn.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), D); horn.castShadow = true; G.add(horn);
+    const hq = horn.quaternion.clone();
+    // notes out of the horn
+    const noteT = ['♪', '♫'].map((ch, i) => canvasTex(96, 96, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = i ? '#F2B705' : '#1E1D1C'; g.font = '82px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, 48, 52); }));
+    const mouth = B.clone().addScaledVector(D, HL * .9), notes = [];
+    for (let i = 0; i < 7; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: noteT[i % 2], transparent: true, opacity: 0, depthWrite: false })); sp.scale.setScalar(.1); G.add(sp); notes.push(sp); }
+    // the card beside it
+    add(new THREE.CylinderGeometry(.012, .012, 1.0, 10), INKM, .7, .5, .22); add(new THREE.CylinderGeometry(.13, .14, .02, 24), INKM, .7, .01, .22);
+    const cc = document.createElement('canvas'); cc.width = 840; cc.height = 600;
+    const ct = new THREE.CanvasTexture(cc); ct.colorSpace = THREE.SRGBColorSpace; ct.anisotropy = 4;
+    const sign = add(new THREE.BoxGeometry(.62, .443, .012), [INKM, INKM, INKM, INKM, new THREE.MeshBasicMaterial({ map: ct }), INKM], .7, 1.12, .225); sign.rotation.x = -.42;
+    let last = null;
+    const show = tr => {
+      last = tr; const g = cc.getContext('2d'), ar = document.documentElement.lang === 'ar', F = ar ? "'Alexandria', Tahoma, sans-serif" : "'Playfair Display', Georgia, serif";
+      g.fillStyle = '#FFFDF8'; g.fillRect(0, 0, 840, 600); g.textAlign = 'center'; g.direction = ar ? 'rtl' : 'ltr';
+      g.fillStyle = '#B88900'; g.font = "600 38px 'Inter', Arial, sans-serif"; try { g.letterSpacing = ar ? '0px' : '7px'; } catch (e) {}
+      g.fillText(ar ? TR('Now playing') : TR('Now playing').toUpperCase(), 420, 96); try { g.letterSpacing = '0px'; } catch (e) {}
+      g.fillStyle = '#1C1C1C'; let fs = 100; const name = TR(tr.t); do { g.font = '500 ' + fs + 'px ' + F; fs -= 4; } while (g.measureText(name).width > 760 && fs > 30);
+      g.fillText(name, 420, 270);
+      g.fillStyle = '#6B645A'; g.font = '400 54px ' + (ar ? F : "'Inter', Arial, sans-serif"); g.fillText(TR(tr.by), 420, 360);
+      g.fillStyle = '#F2B705'; g.fillRect(370, 416, 100, 6);
+      g.fillStyle = '#3B3731'; g.font = '500 40px ' + (ar ? F : "'Inter', Arial, sans-serif"); g.fillText(TR('Tap to choose the music'), 420, 510);
+      ct.needsUpdate = true;
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => last && show(last));
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.3, 1.1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    hit.position.set(.2, 1.15, .1); hit.userData.music = true; G.add(hit); clickables.push(hit);
+    solidRect(2.75, .8, 3.85, 1.8); solidRect(3.45, 1.75, 4.05, 2.2); blob(3.35, 1.35, 1.9, 1.9);
+    let amt = 0, spin = 0, lt = 0;
+    ticks.push(s => {
+      const dt = Math.min(.1, s - lt); lt = s; const on = entered && music.sounding();
+      amt += ((on ? 1 : 0) - amt) * Math.min(1, dt * 2.5); spin += dt * 3.3 * amt; rec.rotation.z = -spin;
+      arm.rotation.y = -.95 + .3 * amt + Math.sin(s * 1.3) * .008 * amt;
+      const b = music.beat(s * 1000), pu = 1 + .035 * amt * Math.pow(.5 + .5 * Math.cos(b * 6.283), 3);
+      horn.quaternion.copy(hq); horn.rotateY(Math.sin(s * .5) * .05 * amt); horn.scale.set(pu, 1, pu);
+      notes.forEach((n, i) => {
+        const p = (s * .16 + i / notes.length) % 1;
+        n.position.copy(mouth).addScaledVector(D, p * .45); n.position.y += p * 1.25; n.position.x += Math.sin(s * 1.4 + i * 2.1) * .16 * p; n.position.z += Math.cos(s * 1.1 + i * 1.3) * .1 * p;
+        n.material.opacity = Math.sin(Math.PI * p) * amt * .95; n.material.rotation = Math.sin(s * 1.7 + i) * .35; n.scale.setScalar(.09 + .07 * p);
+      });
+    });
+    const f = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry));
+    juke = { show, view: () => { const k = innerWidth < innerHeight ? 3.3 : 2.9, p = new THREE.Vector3(3.42 + f.x * k, EYE, 1.36 + f.z * k); return { p, yaw: Math.atan2(p.x - 3.42, p.z - 1.36), pitch: innerWidth < innerHeight ? -.42 : -.36 }; }, far: () => Math.hypot(pos.x - 3.3, pos.z - 1.3) > 4.6 };
+    music.label();
+  }
   // the far wall: the totem mark, built as a standing sculpture. A sunflower sits in the eye and looks at whoever walks up;
   // its petals open and close, the eye blinks, the sun turns its rays, and now and then a petal lets go and falls.
   {
@@ -761,8 +845,8 @@ function people(S) {
   const pick = (touch ? [1] : [1, 6]).map(i => routes[i % routes.length]).filter(Boolean);
   [hall(2.1)].concat([...new Set(pick)]).forEach((route, k) => {
     const n = make(k % ROBES.length); n.route = route; n.i = (k * 3) % route.length; n.dir = k % 2 ? 1 : -1;
-    const s0 = route[n.i]; n.x = s0.x; n.z = s0.z; n.ry = s0.face; n.state = 'look'; n.until = 2000 + k * 1700; n.ph = k * 1.7; n.sw = 0;
-    n.G.position.set(n.x, 0, n.z); n.G.rotation.y = n.ry; npcs.push(n);
+    const s0 = route[n.i]; n.x = s0.x; n.z = s0.z; n.ry = s0.face; n.state = 'look'; n.until = 16000 + k * 1700; n.ph = k * 1.7; n.sw = 0;
+    n.k = k; n.G.position.set(n.x, 0, n.z); n.G.rotation.y = n.ry; npcs.push(n);
   });
 }
 function peopleTick(dt, t) {
@@ -785,10 +869,25 @@ function peopleTick(dt, t) {
     }
     n.sw += (want - n.sw) * Math.min(1, dt * 6);
     const sw = Math.sin(n.ph) * n.sw;
-    const sd = n.stride || .42; n.legs[0].rotation.x = sw * sd; n.legs[1].rotation.x = -sw * sd;
-    n.arms[0].rotation.x = -sw * .34; n.arms[1].rotation.x = sw * .34;
-    n.body.position.y = Math.abs(Math.cos(n.ph)) * .014 * n.sw; n.body.rotation.y = sw * .05;
-    n.G.position.set(n.x, 0, n.z); n.G.rotation.y = n.ry;
+    const sd = n.stride || .42;
+    // he dances: full out where he stands, and with a bounce in his step when he walks. Three figures, eight beats each
+    const on = entered && !reduceMotion && music.dance;
+    n.dn = (n.dn || 0) + ((on ? (n.state === 'look' ? 1 : .4) : 0) - (n.dn || 0)) * Math.min(1, dt * 3);
+    const k = n.dn, b = music.beat(t) + n.k * 8, bp = b * Math.PI, fig = Math.floor(b / 8) % 3, s1 = Math.sin(bp), up = Math.abs(s1);
+    const full = n.state === 'look' ? k : 0, lerp = Math.min(1, dt * 9);
+    let az = [-.13, .13], ax = [-sw * .34, sw * .34], side = 0, spin = 0, twist = sw * .05;
+    if (full > .02) {
+      if (fig === 0) { az = [-(2.5 + .3 * Math.sin(bp)), 2.5 + .3 * Math.sin(bp + 1.4)]; ax = [.25 * Math.sin(bp * 2), .25 * Math.sin(bp * 2 + 1)]; }
+      else if (fig === 1) { az = [-.55, .55]; ax = [-s1 * .75, s1 * .75]; side = Math.sin(bp / 2) * .17; twist = Math.sin(bp * 2) * .13; }
+      else { const u = (b / 8) % 1, e = u * u * (3 - 2 * u); spin = e * Math.PI * 2; az = [-.75, 2.75 + .15 * s1]; ax = [.55, 0]; }
+    }
+    n.arms.forEach((a, i) => { const rz = [-.13, .13][i]; a.rotation.z += (rz + (az[i] - rz) * full - a.rotation.z) * lerp; a.rotation.x += (ax[i] - a.rotation.x) * lerp; });
+    n.legs[0].rotation.x = sw * sd + Math.max(0, s1) * .2 * full; n.legs[1].rotation.x = -sw * sd + Math.max(0, -s1) * .2 * full;
+    n.body.position.y = Math.abs(Math.cos(n.ph)) * .014 * n.sw + up * .04 * k; n.body.position.x = s1 * .03 * k;
+    n.body.rotation.y = twist * (full > .02 ? full : 1); n.body.rotation.z = s1 * .075 * k;
+    n.head.rotation.z = -s1 * .09 * k;
+    const cy = Math.cos(n.ry), sy = Math.sin(n.ry);
+    n.G.position.set(n.x + cy * side * full, 0, n.z - sy * side * full); n.G.rotation.y = n.ry + spin * (full > .5 ? 1 : 0);
     n.G.visible = !n.off && !(focus && Math.hypot(focus.x - n.x, focus.z - n.z) < 4.5);   // never between you and the painting you opened
     if (!focus && !anim) { const ox = pos.x - n.x, oz = pos.z - n.z, d = Math.hypot(ox, oz); if (d < .55 && d > 1e-4) { pos.x += ox / d * (.55 - d); pos.z += oz / d * (.55 - d); } }
   }
@@ -1000,7 +1099,7 @@ function endPtr(e) {
 }
 cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
 cv.addEventListener('contextmenu', e => e.preventDefault());
-cv.addEventListener('click', () => { if (locked) { const h = pick(innerWidth / 2, innerHeight / 2); if (h && h.work) { document.exitPointerLock(); open(h.work); } } });
+cv.addEventListener('click', () => { if (locked) { const h = pick(innerWidth / 2, innerHeight / 2); if (h && h.work) { document.exitPointerLock(); open(h.work); } else if (h && h.music) { document.exitPointerLock(); music.show(); } } });
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pick(x, y) {
@@ -1008,16 +1107,17 @@ function pick(x, y) {
   ray.setFromCamera(ndc, camera); ray.far = 30;
   const h = ray.intersectObjects(clickables, false)[0];
   if (!h) return null;
-  return { work: h.object.userData.work, point: h.point, floor: h.object === floorMesh };
+  return { work: h.object.userData.work, music: h.object.userData.music, point: h.point, floor: h.object === floorMesh };
 }
 function hover(e) {
   const h = pick(e.clientX, e.clientY);
-  root.classList.toggle('over', !!(h && h.work));
+  root.classList.toggle('over', !!(h && (h.work || h.music)));
 }
 function tap(x, y) {
   if (locked) return;
   const h = pick(x, y); if (!h) return;
   if (h.work) return open(h.work);
+  if (h.music) return music.show();
   if (h.floor) {
     if (focus) unfocus();
     const t = new THREE.Vector3(h.point.x, EYE, h.point.z);
@@ -1039,7 +1139,7 @@ function viewFor(w) {
 }
 const tween = (to, ms) => { anim = { from: { p: pos.clone(), yaw, pitch }, to, t0: performance.now(), ms: reduceMotion ? 1 : ms }; };
 function open(w) {
-  focus = w; walkTo = null;
+  music.hide(); focus = w; walkTo = null;
   if (locked) document.exitPointerLock();
   ui.title.textContent = w.name || T('Untitled'); ui.title.dir = 'auto'; ui.cat.textContent = CATS[w.cat] || T('Gallery') + ' ' + (w.room + 1); ui.facts.textContent = w.facts || T('Original painting'); ui.card.hidden = false;
   const sb = document.getElementById('stSnap'); if (sb) sb.hidden = !window.YShare || (window.STUDIO_NOSHARE || []).includes(w.id);
@@ -1167,9 +1267,126 @@ function nearest() {
   return best;
 }
 
+// ---------- music: it starts when you walk in, one button on screen turns it off, and the gramophone by the door is where you choose ----------
+// Beethoven and Vivaldi are free-licence recordings played from Wikimedia Commons (credit shown on the gramophone's card).
+// Umm Kulthum and Abdel Halim play from their official YouTube uploads, so their player has to be on screen: they play
+// while you stand at the gramophone with its card open, and the hall goes back to the classical pieces when you walk on.
+const WM = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/', WF = 'https://commons.wikimedia.org/wiki/File:';
+const wm = (h, f) => WM + h + '/' + f + '/' + f + '.mp3';
+const TRACKS = [
+  { t: 'Spring, The Four Seasons', by: 'Vivaldi', bpm: 104, cr: 'John Harrison, violin · CC BY-SA 4.0',
+    f: 'Vivaldi_-_Four_Seasons_1_Spring_mvt_1_Allegro_-_John_Harrison_violin.oga', h: 'f/ff' },
+  { t: 'Ahwak', by: 'Abdel Halim Hafez', yt: 'Od6LJhVvNOI', bpm: 92 },
+  { t: 'Symphony No. 5, first movement', by: 'Beethoven', bpm: 108, cr: 'Public domain recording',
+    f: 'Ludwig_van_Beethoven_-_Symphonie_5_c-moll_-_1._Allegro_con_brio.ogg', h: '5/5b' },
+  { t: 'Enta Omri', by: 'Umm Kulthum', yt: 'voX61IE_DlQ', bpm: 96 },
+  { t: 'Winter, The Four Seasons', by: 'Vivaldi', bpm: 100, cr: 'John Harrison, violin · CC BY-SA 4.0',
+    f: 'Vivaldi_-_Four_Seasons_4_Winter_mvt_1_Allegro_non_molto_-_John_Harrison_violin.oga', h: '2/2a' },
+  { t: 'Ala Hesb Wedad', by: 'Abdel Halim Hafez', yt: 'p8geoEgdrr0', bpm: 100 },
+  { t: 'Moonlight Sonata, first movement', by: 'Beethoven', bpm: 84, cr: 'Bernd Krueger, piano · CC BY-SA 2.0 DE',
+    f: 'Beethoven_Moonlight_1st_movement.ogg', h: 'e/eb' }
+];
+const music = {
+  el: null, yt: null, ytReady: false, i: 0, fails: 0, open: false,
+  btn: document.getElementById('stMusic'), box: document.getElementById('stPlayer'), list: document.getElementById('stTracks'),
+  on() { try { return localStorage.getItem('yassin-music') !== 'off'; } catch (e) { return true; } },
+  get dance() { return this.on(); },
+  get tr() { return TRACKS[this.i]; },
+  sounding() { return this.on() && (this.tr.yt ? this.open : true); },
+  beat(t) {
+    const a = this.el, tr = this.tr;
+    return (!tr.yt && a && !a.paused && a.readyState > 2 && a.currentTime > 0 ? a.currentTime : t / 1000) * tr.bpm / 60;
+  },
+  label() {
+    const on = this.on(), tr = this.tr;
+    if (this.btn) { this.btn.textContent = on ? T('Music on') : T('Music off'); this.btn.setAttribute('aria-pressed', on); this.btn.classList.toggle('off', !on); }
+    if (juke) juke.show(tr);
+    if (!this.box) return;
+    this.box.classList.toggle('yt', !!tr.yt && on);
+    this.box.querySelector('#stTrack').textContent = T(tr.t);
+    this.box.querySelector('#stBy').textContent = T(tr.by);
+    const c = this.box.querySelector('#stCredit');
+    c.textContent = tr.yt ? T('Official upload on YouTube') : T(tr.cr);
+    c.href = tr.yt ? 'https://www.youtube.com/watch?v=' + tr.yt : WF + tr.f;
+    if (this.list) [...this.list.children].forEach((li, k) => li.firstChild.setAttribute('aria-current', k === this.i && on ? 'true' : 'false'));
+  },
+  api() {
+    if (this.apiAsked) return; this.apiAsked = true;
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (prev) prev(); this.ytReady = true; if (this.on() && this.open && this.tr.yt) this.play(); };
+    const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.async = true; document.head.appendChild(sc);
+  },
+  stop() { if (this.el) this.el.pause(); if (this.yt && this.yt.pauseVideo) try { this.yt.pauseVideo(); } catch (e) {} },
+  play() {
+    this.label(); if (!this.on() || !entered) return;
+    const tr = this.tr;
+    if (tr.yt) {
+      if (this.el) this.el.pause();
+      if (!this.open) return;
+      if (!this.ytReady) return this.api();
+      if (this.yt && this.yt.loadVideoById) { if (this.ytId === tr.yt) this.yt.playVideo(); else this.yt.loadVideoById(tr.yt); this.ytId = tr.yt; return; }
+      if (this.yt) return;
+      this.ytId = tr.yt;
+      this.yt = new YT.Player('stYT', {
+        width: 200, height: 200, videoId: tr.yt, host: 'https://www.youtube-nocookie.com',
+        playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+        events: {
+          onReady: e => { e.target.setVolume(45); if (this.on() && this.open && this.tr.yt) e.target.playVideo(); else e.target.pauseVideo(); },
+          onStateChange: e => { if (e.data === 0) this.next(1); if (e.data === 1) this.fails = 0; },
+          onError: () => this.skip()
+        }
+      });
+      return;
+    }
+    if (this.yt && this.yt.pauseVideo) try { this.yt.pauseVideo(); } catch (e) {}
+    if (!this.el) {
+      const a = this.el = new Audio(); a.volume = .42; a.preload = 'auto';
+      a.addEventListener('ended', () => this.next(1));
+      a.addEventListener('error', () => this.skip());
+      a.addEventListener('playing', () => { this.fails = 0; });
+    }
+    const src = wm(tr.h, tr.f);
+    if (this.el.src !== src) this.el.src = src;
+    this.el.play().catch(() => {});
+  },
+  skip() { if (++this.fails < TRACKS.length) this.next(1); },   // a track that will not load: try the next one, once round
+  // away from the gramophone the hall only plays the pieces that need no player on screen
+  next(d) { do { this.i = (this.i + d + TRACKS.length) % TRACKS.length; } while (!this.open && this.tr.yt); this.play(); },
+  pick(k) { this.fails = 0; this.i = k; if (!this.on()) { try { localStorage.setItem('yassin-music', 'on'); } catch (e) {} } this.play(); },
+  toggle() { try { localStorage.setItem('yassin-music', this.on() ? 'off' : 'on'); } catch (e) {} if (this.on()) { if (this.tr.yt && !this.open) this.next(1); else this.play(); } else { this.stop(); this.label(); } },
+  show() {
+    if (!this.box || !juke) return;
+    if (focus) unfocus();
+    this.open = true; walkTo = null; this.box.hidden = false; requestAnimationFrame(() => this.box.classList.add('on')); root.classList.add('listening');
+    const v = juke.view(); let dy = v.yaw - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); v.yaw = yaw + dy; tween(v, 900);
+    this.api(); this.label();
+  },
+  hide() {
+    if (!this.open) return;
+    this.open = false; this.box.classList.remove('on'); root.classList.remove('listening');
+    setTimeout(() => { if (!this.open) this.box.hidden = true; }, 400);
+    if (this.tr.yt) { this.stop(); if (this.on()) this.next(1); else this.label(); }
+  }
+};
+if (music.list) TRACKS.forEach((tr, k) => {
+  const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+  const n = document.createElement('b'); n.textContent = T(tr.t); n.dir = 'auto';
+  const by = document.createElement('span'); by.textContent = T(tr.by) + (tr.yt ? ' · YouTube' : '');
+  b.append(n, by); b.addEventListener('click', () => music.pick(k)); li.appendChild(b); music.list.appendChild(li);
+});
+music.label();
+if (music.btn) music.btn.addEventListener('click', () => music.toggle());
+if (music.box) {
+  music.box.querySelector('#stMNext').addEventListener('click', () => { music.fails = 0; music.next(1); });
+  music.box.querySelector('#stMPrev').addEventListener('click', () => { music.fails = 0; music.next(-1); });
+  music.box.querySelector('#stMClose').addEventListener('click', () => music.hide());
+}
+addEventListener('keydown', e => { if (e.code === 'Escape' && music.open) music.hide(); });
+document.addEventListener('visibilitychange', () => { if (!entered) return; if (document.hidden) music.stop(); else music.play(); });
+
 // ---------- start ----------
 function start() {
-  entered = true; root.classList.add('in'); ui.intro.setAttribute('aria-hidden', 'true');
+  entered = true; music.api(); music.play(); root.classList.add('in'); ui.intro.setAttribute('aria-hidden', 'true');
   if (!touch) lock();
   setTimeout(() => root.classList.add('hinted'), 6000);
 }
@@ -1195,6 +1412,7 @@ function sharpen() {
   new THREE.TextureLoader().load(best.tex + '.webp', tx => { tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; const old = best.mat.map; best.mat.map = tx; best.mat.needsUpdate = true; old && old.dispose(); sharpening--; }, undefined, () => { sharpening--; });
 }
 function frame(t) {
+  if (music.open && !anim && juke && juke.far()) music.hide();
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (t - last) / 1000); last = t;
   if (document.hidden) return;
