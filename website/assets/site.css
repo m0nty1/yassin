@@ -830,3 +830,107 @@ html.menu-open,html.menu-open body{overflow:hidden}
 }
 .fd{scroll-margin-top:70px;padding-top:150px}
 @media(max-width:760px){.fd{padding-top:120px}}
+/* ---- the logo family: every logo sits on the page as it was drawn, no frame ---- */
+:root{--script:'Caveat','Segoe Script',cursive}
+.ic{display:block;flex:none}
+.ic.cut{background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat;height:100%;width:auto}
+img.ic{height:100%;width:auto;max-width:none}
+.duo{display:flex;height:var(--h,clamp(130px,15vw,180px));margin:0 0 26px;color:var(--ink)}
+.duo .ic{translate:var(--mx,0px) var(--my,0px);rotate:var(--mr,0deg);transition:translate .7s cubic-bezier(.2,.8,.2,1),rotate .7s cubic-bezier(.2,.8,.2,1),opacity 1s .1s}
+.duo.big .ic{opacity:0}
+.duo.big.in .ic{opacity:1}
+.duo.v-c{justify-content:center}
+.duo.v-spin .ic{animation:mkspin 90s linear infinite}
+@keyframes mkspin{to{rotate:360deg}}
+@keyframes icfloat{from{translate:0 -4px}to{translate:0 5px}}
+/* on the film and the story cover the logo is drawn in light */
+.duo.sc{--h:clamp(104px,15vh,150px);color:#F6EFDF;margin-bottom:20px;filter:drop-shadow(0 3px 14px rgba(0,0,0,.45))}
+.duo.sc .ic{animation:icfloat 7s ease-in-out infinite alternate}
+.duo.sc.v-spin .ic{animation:mkspin 90s linear infinite}
+.pn.c .duo.sc,.duo.s-mk{justify-content:center}
+.pn.hero .duo.sc{--h:clamp(150px,27vh,260px)}
+.pn.end .duo.sc{--h:clamp(140px,24vh,220px)}
+.duo.sc.s-mk{--h:clamp(150px,25vh,240px);height:var(--h);margin-bottom:18px}
+.duo.sc.v-up{--h:clamp(150px,24vh,230px);margin-left:-6px}
+.duo.sc.v-h{--h:clamp(84px,14vh,124px);margin-bottom:22px;margin-left:-8px}
+.duo.sc.v-t{--h:clamp(150px,23vh,220px);rotate:-6deg;transform-origin:left bottom}
+/* menu logo: the three icons take turns */
+.nav .logo .lg{position:relative;display:block;height:88px;aspect-ratio:1.12;transition:height .4s}
+.nav.solid .logo .lg{height:62px}
+.lg .ic.cut{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:lgturn 9s infinite}
+.lg .ic.cut:nth-child(2){animation-delay:3s}
+.lg .ic.cut:nth-child(3){animation-delay:6s}
+@keyframes lgturn{0%{opacity:0;transform:scale(.9) rotate(-6deg);filter:blur(3px)}5%,29%{opacity:1;transform:none;filter:none}33%,100%{opacity:0;transform:scale(1.06) rotate(4deg);filter:blur(3px)}}
+/* when a scene shows one of the family, the menu takes turns between the other two */
+.lg[data-skip] .ic.cut{animation:lgturn2 7s infinite}
+.lg[data-skip] .ic.cut.b{animation-delay:3.5s}
+.lg[data-skip] .ic.cut.x{animation:none;opacity:0}
+@keyframes lgturn2{0%{opacity:0;transform:scale(.9) rotate(-6deg);filter:blur(3px)}7%,44%{opacity:1;transform:none;filter:none}50%,100%{opacity:0;transform:scale(1.06) rotate(4deg);filter:blur(3px)}}
+footer .ft-word{padding-top:90px}
+/* placement: a different seat in every scene */
+.phead .wrap,.contact .wrap,.fb-grid>div,.co-cart,.wh-main{position:relative}
+.duo.v-tall{--h:clamp(190px,22vw,280px)}
+.duo.v-k .ic{--mr0:-4deg}
+.duo.v-k{--h:clamp(120px,13vw,160px);rotate:-4deg;transform-origin:left bottom}
+.duo.v-g{--h:54px;margin-bottom:16px}
+.duo.v-w{--h:clamp(70px,9vw,132px);position:absolute;margin:0;left:calc(clamp(72px,11.5vw,176px)*2.86);top:calc(clamp(72px,11.5vw,176px)*-.08);rotate:8deg}
+.contact .duo.v-c{--h:clamp(170px,20vw,250px)}
+.co-done .duo.v-c{--h:clamp(170px,20vw,240px)}
+.st-in .duo.v-c{--h:clamp(120px,17vh,170px);margin-bottom:14px}
+.duo.v-side,.duo.v-r{justify-content:center}
+@media(min-width:1000px){
+  .phead .duo.big.v-r{position:absolute;right:max(10px,3vw);top:46%;--h:clamp(220px,23vw,310px);margin:calc(var(--h)/-2) 0 0}
+  .contact .duo.big.v-r{position:absolute;right:max(0px,2vw);top:50%;--h:clamp(300px,34vw,440px);margin:calc(var(--h)/-2) 0 0}
+  .contact .duo.big.v-side{position:absolute;left:max(0px,1vw);top:50%;--h:clamp(280px,30vw,400px);margin:calc(var(--h)/-2) 0 0}
+  .contact .wrap:has(.v-side) :is(h2,.btns){margin-left:min(30vw,380px)}
+  .contact .wrap:has(.v-r) :is(h2,.btns){margin-right:min(22vw,290px)}
+}
+@media(min-width:861px){
+  .duo.sc.v-o{position:absolute;top:50%;--h:44vh;margin:-22vh 0 0;opacity:.96}
+  .pn.l .duo.sc.v-o{left:calc(100% + 8vw)}
+  .pn.r .duo.sc.v-o{right:calc(100% + 8vw)}
+}
+@media(max-width:760px){
+  .duo{--h:120px;margin-bottom:18px}
+  .duo.sc{--h:11vh;margin-bottom:12px}
+  .duo.sc.s-mk{--h:17vh}
+  .pn.hero .duo.sc{--h:19vh}.pn.end .duo.sc{--h:16vh}
+  .duo.sc.v-up,.duo.sc.v-t{--h:15vh}.duo.sc.v-o{--h:13vh}.duo.sc.v-h{--h:52px}
+  .duo.v-tall{--h:190px}.duo.v-w{--h:64px;left:auto;right:4px;top:-6px}
+  .contact .duo{--h:190px}.duo.v-g{--h:42px}
+  .nav .logo .lg{height:64px}.nav.solid .logo .lg{height:54px}
+}
+@media (prefers-reduced-motion: reduce){.duo .ic,.duo.sc .ic{animation:none}.lg .ic.cut{animation:none}.lg .ic.cut:first-child{opacity:1}.duo.big .ic{opacity:1}}
+/* ---- each scene is drawn the way its logo is drawn ---- */
+/* inverted: night ground, cream line, sunflower yellow */
+:is(header,section:not(.checkout),.co-cart,.co-done):has(.duo.big[data-tq=inverted]){--canvas:#201F1F;--linen:#201F1F;--white:#272626;--ink:#F3EBDD;--ink-soft:#DDD4C4;--grey:#B5AC9D;--rule:#4A4640;--sun-deep:#F0B41E;background:#201F1F;color:#F3EBDD}
+:is(header,section:not(.checkout),.co-cart,.co-done):has(.duo.big[data-tq=inverted]) :is(h1,h2) em{color:#F0B41E}
+:is(header,section:not(.checkout),.co-cart,.co-done):has(.duo.big[data-tq=inverted]) .btn.fill{background:#F0B41E;border-color:#F0B41E;color:#1C1C1C}
+:is(header,section:not(.checkout),.co-cart,.co-done):has(.duo.big[data-tq=inverted]) :is(input,select,textarea){color:#F3EBDD;color-scheme:dark}
+.pn :is(h1,h2) em,.s-in .s-title .pain{color:#F0C04E}
+/* paper cut: sunflower paper, the words cut out of it */
+:is(header,section):has(.duo.big[data-tq=cutout]){background:#E9AF1F;--sun-deep:#1C1C1C;--ink-soft:#3A2C08}
+:is(header,section):has(.duo.big[data-tq=cutout]) :is(h1,h2){color:#FFF9EC;text-shadow:0 -1px 0 rgba(120,80,0,.6),0 2px 3px rgba(120,80,0,.3)}
+:is(header,section):has(.duo.big[data-tq=cutout]) .lede{color:#2B2106}
+/* block print: heavy black ink pressed on paper */
+:is(header,section):has(.duo.big[data-tq=linocut]){--sun-deep:#111}
+:is(header,section):has(.duo.big[data-tq=linocut]) :is(h1,h2){color:#111;font-weight:600;filter:url(#fPrint);letter-spacing:-.02em}
+:is(header,section):has(.duo.big[data-tq=linocut]) .kicker{background:#111;color:#F5F1E8;display:inline-block;padding:5px 10px 4px}
+/* charcoal: sketchbook paper, soft smudged pencil */
+:is(header,section):has(.duo.big[data-tq=charcoal]){background:#E9E6E1;--sun-deep:#4A4A4A}
+:is(header,section):has(.duo.big[data-tq=charcoal]) :is(h1,h2){color:#3A3A3A;filter:url(#fRough);text-shadow:0 0 14px rgba(40,40,40,.22)}
+:is(header,section):has(.duo.big[data-tq=charcoal]) .btn{border-color:#3A3A3A}
+:is(header,section):has(.duo.big[data-tq=charcoal]) .btn.fill{background:#3A3A3A}
+/* paint: raw canvas, black brush, sunflower paint */
+:is(header,section,.st-intro):has(.duo.big[data-tq=paint]){background-color:#F1EADD;background-image:repeating-linear-gradient(0deg,rgba(90,70,30,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(90,70,30,.045) 0 1px,transparent 1px 3px)}
+:is(header,section,.st-intro):has(.duo.big[data-tq=paint]) :is(h1,h2) em{color:#DDA21C;text-shadow:1px 2px 0 rgba(28,28,28,.9)}
+/* stamp: inked capitals set wide, between two rules like the ring */
+:is(header,section:not(.checkout),.co-done):has(.duo.big[data-tq=stamp]) :is(h1,h2){font-family:var(--text);font-weight:500;text-transform:uppercase;letter-spacing:.2em;font-size:clamp(20px,2.3vw,32px);line-height:1.7;max-width:26ch;margin-left:auto;margin-right:auto;padding:22px 0 20px;border-top:3px double currentColor;border-bottom:3px double currentColor}
+:is(header,section:not(.checkout),.co-done):has(.duo.big[data-tq=stamp]) :is(h1,h2) em{font-style:normal;font-weight:600}
+.pn:has([data-tq=stamp]) h2{font-family:var(--text);font-weight:500;text-transform:uppercase;letter-spacing:.2em;font-size:clamp(18px,2vw,28px);line-height:1.7}
+.pn:has([data-tq=stamp]) h2 em{font-style:normal;font-weight:600}
+/* signature lockups: the second half of the line is handwritten like the signature */
+:is(header,section:not(.checkout),.co-cart,.g-card):has(.duo.big:is([data-tq=full],[data-tq=horiz])) :is(h1,h2) em,.pn:has([data-tq=horiz]) h2 em{font-family:var(--script);font-style:normal;font-weight:600;font-size:1.22em;line-height:.9;letter-spacing:0;display:inline-block;rotate:-3deg;transform-origin:left bottom}
+/* one continuous line: thin strokes and one line that keeps going under the words */
+.pn:has([data-tq=oneline]) h2{font-weight:400;letter-spacing:0}
+.pn:has([data-tq=oneline]) h2 em{padding-bottom:.16em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 22' preserveAspectRatio='none'%3E%3Cpath d='M2 12 C40 2 70 20 110 10 S170 3 200 12 S228 20 222 9 S250 6 298 11' fill='none' stroke='%23F0C04E' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") left bottom/100% .22em no-repeat}
