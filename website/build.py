@@ -726,7 +726,10 @@ def filters(cats):
     b = '<button class="on" data-f="all">All</button>' + ''.join(f'<button data-f="{k}">{v}</button>' for k, v in cats.items())
     return f'<div class="filters rv" id="filters">{b}</div>'
 
+import seo  # titles, share cards and search data live in seo.py
 for name, fn in [('index.html', page_index), ('works.html', page_works), ('studio.html', page_studio), ('clothing.html', page_clothing),
                  ('story.html', page_story), ('press.html', page_press), ('contact.html', page_contact), ('checkout.html', page_checkout), ('game.html', page_game)]:
-    (HERE / name).write_text(fn(), encoding='utf-8')
+    (HERE / name).write_text(seo.apply(name, fn()), encoding='utf-8')
     print('wrote', name)
+seo.write_site_files()
+print('wrote robots.txt, sitemap.xml')
