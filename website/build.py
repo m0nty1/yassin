@@ -37,7 +37,7 @@ def mpic(name, cls=''):
 def solo(name, cls=''):  # one logo per scene, as it was drawn, no frame; the menu logo is the second one and never repeats its family
     fam, tq = name.split('-')
     body = cut(name) if ('sc' in cls.split() and tq != 'inverted') else mpic(name)
-    return f'<div class="duo {cls}" data-mk="{fam}" data-tq="{tq}" aria-hidden="true">{body}</div>'
+    return f'<div class="duo {cls}" data-mk="{fam if fam != "sign" else ""}" data-tq="{tq}" aria-hidden="true">{body}</div>'
 def logo_loop():
     return '<span class="lg" aria-hidden="true">' + cut('profile-icon', 'profile', True) + cut('eye-icon', 'eye', True) + cut('totem-icon', 'totem', True) + '</span>'
 DUOS = {  # every logo of the family is used once; each scene is set in the technique of its logo
@@ -83,7 +83,7 @@ def nav(active):
 
 def footer():
     links = ''.join(f'<a href="{f}">{n}</a>' for f, n in PAGES[1:])
-    return f'''<footer><div class="ft-word">YASSINDRAW</div><div class="wrap"><nav>{links}</nav><span>© YASSIN · Cairo</span></div></footer>
+    return f'''<footer><div class="wrap"><nav>{links}</nav><span>© YASSIN · Cairo</span></div></footer>
 '''
 
 
@@ -202,22 +202,22 @@ def fresh(html):
 
 def page_index():
     thumbs = lambda pics: '<div class="th">' + ''.join(f'<img src="{H(p)}" alt="" loading="lazy" decoding="async">' for p in pics) + '</div>'
-    H = lambda p: ('img/home/' + p.rsplit('/', 1)[1][:-4] + '.webp') if ('identity/img/' in p or 'img/clothes/' in p) else variants(p)[0][0][0]
+    H = lambda p: ('img/home/' + p.rsplit('/', 1)[1][:-4] + '.webp') if ('identity/img/' in p or 'img/clothes/' in p or 'img/works/' in p) else variants(p)[0][0][0]
     def panel(i, side, kicker, title, text, href=None, pics=None, extra=''):
         k = solo(ICONS[i][0], ('sc ' + ICONS[i][1]).strip()) + (f'<div class="k">{kicker}</div>' if kicker else '')
         t = f'<p class="t">{text}</p>' if text else ''
         m = f'<a class="more" href="{href}">Open</a>' if href else ''
         return f'<article class="pn {side}" data-i="{i}">{k}<h2>{title}</h2>{t}{thumbs(pics) if pics else ""}{m}{extra}</article>\n'
-    ICONS = {1: ('eye-oneline', 'v-o'), 2: ('totem-inverted', 'v-up'), 3: ('profile-oneline', 'v-o'), 4: ('eye-horiz', 'v-h'), 5: ('totem-oneline', 'v-t')}
+    ICONS = {1: ('eye-oneline', 'v-o'), 2: ('totem-inverted', 'v-up'), 3: ('profile-oneline', 'v-o'), 4: ('sign-horiz', 'v-h'), 5: ('totem-oneline', 'v-t')}
     panels = (
         '<article class="pn c hero" data-i="0">' + solo('profile-inverted', 'sc') +
         '<h1>Every painting holds a <em>true story.</em></h1>'
         '<div class="cue">Scroll to step inside<i></i></div></article>\n'
         + panel(1, 'l', 'Who I am', 'The Egyptian artist who turned pain into <em>colour.</em>', '',
                 extra='<p class="ar">ياسين هو الفنان المصري اللي حوّل الوجع لألوان، وكل لوحة عنده حكاية حقيقية.</p>')
-        + panel(2, 'r', '01 · Works', 'Every painting on <em>its own wall.</em>', 'Flowers, stone heads, streets and faces. Open any painting and look closer.', 'works.html', [P+'p0118.jpg', P+'p0105.jpg', P+'p0121.jpg'])
+        + panel(2, 'r', '01 · Works', 'Every painting on <em>its own wall.</em>', 'Flowers, stone heads, streets and faces. Open any painting and look closer.', 'works.html', ['img/works/ART-0007.jpg', 'img/works/ART-0060.jpg', 'img/works/ART-0005.jpg'])
         + panel(3, 'l', '02 · Clothing', 'Paintings you can <em>wear.</em>', 'Jackets, hoodies, tees and denim, painted with the same hand.', 'clothing.html', [C+'6287.jpg', C+'6316.jpg', C+'6577.jpg'])
-        + panel(4, 'r', '03 · Story &amp; Studio', 'I paint what <em>I lived.</em>', 'Where the paintings come from, and the room where they start.', 'story.html', [P+'st2.jpg', P+'st5.jpg', P+'st6.jpg'], extra='<a class="more" href="studio.html">Walk through the museum</a>')
+        + panel(4, 'r', '03 · Story &amp; Studio', 'I paint what <em>I lived.</em>', 'Where the paintings come from, and the room where they start.', 'story.html', [P+'st4.jpg', P+'st3.jpg', P+'st7.jpg'], extra='<a class="more" href="studio.html">Walk through the museum</a>')
         + panel(5, 'l', '04 · Press', 'Already <em>on air.</em>', 'Festivals, TV, radio and the papers.', 'press.html', ['../press/girona.jpg', '../press/youm7.jpg', '../press/mcd.jpg'])
         + '<article class="pn c end" data-i="6">' + solo('profile-stamp', 'sc v-spin') + '<div class="k">Contact</div><h2>Ask about a painting, or <em>a commission.</em></h2>'
           '<div class="btns"><a class="btn light" href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Instagram · @yassindraws</a>'
@@ -689,19 +689,21 @@ def page_contact():
                                                      field('about', 'About', 'select', True, ['A painting', 'Clothing', 'A commission', 'Press or collaboration', 'Something else']),
                                                      field('message', 'Your message', 'area')])
     return head('Contact · YASSIN', 'Ask about a painting, a piece of clothing or a commission.') + nav('Contact') + f'''
-<section class="formband first"><div class="wrap fb-grid">
-  <div>
-    {pduo('contact')}
-    <div class="kicker rv">Contact</div>
-    <h1 class="page split">Write <em>to me.</em></h1>
-    <p class="lede rv">About a painting, a piece, or a commission.</p>
-    <div class="socials rv">
-      <a href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Instagram</a>
-      <a href="https://www.tiktok.com/@yassindraw" target="_blank" rel="noopener">TikTok</a>
-      <a href="https://facebook.com/yassin1911" target="_blank" rel="noopener">Facebook</a>
+<section class="formband first ct"><div class="wrap ct-grid">
+  <div class="ct-l">
+    <div class="ct-top">
+      {pduo('contact')}
+      <div><div class="kicker rv">Contact</div>
+      <h1 class="page split">Write <em>to me.</em></h1></div>
     </div>
+    <p class="lede rv">About a painting, a piece, or a commission.</p>
+    <ul class="ct-ways rv">
+      <li><a href="https://instagram.com/yassindraws" target="_blank" rel="noopener"><small>Instagram</small><b>@yassindraws</b><i aria-hidden="true">↗</i></a></li>
+      <li><a href="https://www.tiktok.com/@yassindraw" target="_blank" rel="noopener"><small>TikTok</small><b>@yassindraw</b><i aria-hidden="true">↗</i></a></li>
+      <li><a href="https://facebook.com/yassin1911" target="_blank" rel="noopener"><small>Facebook</small><b>yassin1911</b><i aria-hidden="true">↗</i></a></li>
+    </ul>
   </div>
-  {f}
+  <div class="ct-card rv"><div class="ct-h">Send a message</div>{f}</div>
 </div></section>
 ''' + footer() + SCRIPTS + '''</body>
 </html>
