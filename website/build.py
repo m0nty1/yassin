@@ -88,6 +88,9 @@ def variants(src):
     _VC[src] = (out, (W, Hh)); return _VC[src]
 TW = (360, 640, 960)
 GRIDW = '(max-width:700px) 46vw, (max-width:1100px) 31vw, 22vw'
+def tsrc(src, w):
+    """URL of one grid thumbnail (made by thumb())."""
+    p = (HERE / src).resolve(); W = _Im.open(p).size[0]; thumb(src, ''); return f'img/r/{p.stem}-t{min(w, W)}.webp'
 def thumb(src, sizes, alt=''):
     """Light grid picture: small WebP copies (q66) made only for the grid; the big view still uses variants()."""
     p = (HERE / src).resolve(); W, Hh = _Im.open(p).size; v = []
@@ -299,12 +302,33 @@ def page_works():
         return r + [['Edition', 'One of one']]
     items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w)} for w in WORKS_DATA]
     cards = ''.join(f'<figure class="card paint" data-c="{c}" data-i="{i}"><div class="pic">{thumb(s, GRIDW, t)}</div><figcaption><b>{t}</b><span>{WCAT[c]}</span></figcaption></figure>' for i, (s, t, c) in enumerate(WORKS))
-    return head('Works · YASSIN', 'Original paintings by YASSIN.') + nav('Works') + phead(
-        'Works', 'Every painting on <em>its own wall.</em>', 'Open a painting. If it speaks to you, ask for it.', 'IMG_1003', '<a class="more st-link" href="studio.html">Or walk through the museum and see them on the wall</a>' + filters(WCAT)) + f'''
-<main class="wrap"><div class="grid g4" id="grid">{cards}</div></main>
+    n = len(WORKS_DATA); cnt = {k: sum(w['cat'] == k for w in WORKS_DATA) for k in WCAT}
+    tabs = f'<button class="on" data-f="all" data-n="{n}">All<sup>{n}</sup></button>' + ''.join(
+        f'<button data-f="{k}" data-n="{cnt[k]}">{v}<sup>{cnt[k]}</sup></button>' for k, v in WCAT.items() if cnt[k])
+    by = {w['id']: w for w in WORKS_DATA}; stack = ''
+    for k, i in enumerate(('ART-0060', 'ART-0007', 'ART-0118', 'FB-05', 'ART-0005', 'ART-0115')):
+        w = by[i]; u = tsrc(w['src'], 640); cw = 170 if k != 2 else 200; ch = round(cw * w['h'] / w['w'])
+        stack += f'<div class="cv" style="--w:{cw}px;--h:{ch}px;--u:url({u})"><div class="cvb"><img src="{u}" alt="" decoding="async"><i class="sd l"></i><i class="sd r"></i><i class="sd t"></i><i class="sd b"></i></div></div>'
+    return head('Works · YASSIN', 'Original paintings by YASSIN.') + nav('Works') + f'''
+<header class="wh"><div class="wrap">
+  <div class="wh-top">
+    <div class="wh-main">
+      <h1 class="wh-t" id="whT">Works</h1>
+      <div class="wh-sub"><p class="wh-l">Original paintings by Yassin, made in Cairo. Open one. If it speaks to you, ask for it.</p>
+      <a class="wh-link" href="studio.html">Walk through the museum <span aria-hidden="true">→</span></a></div>
+    </div>
+    <div class="wh-3d" id="wh3d" aria-hidden="true"><div class="s3">{stack}</div></div>
+  </div>
+</div></header>
+<div class="wh-bar"><div class="wrap wh-bar-in">
+  <div class="wh-tabs" id="filters">{tabs}</div>
+  <span class="wh-n" aria-live="polite"><b id="whN">{n}</b> paintings</span>
+</div></div>
+''' + f'''<main class="wrap"><div class="grid g4" id="grid">{cards}</div></main>
 ''' + contact_band() + footer() + product_view('painting') + SCRIPTS + f'''<script>
 products({json.dumps(items)});
 </script>
+<script src="assets/works.js"></script>
 </body>
 </html>
 '''
@@ -326,7 +350,7 @@ def page_studio():
       {drawn_mark('IMG_1003', 'sd big')}
       <div class="kicker">The museum</div>
       <h1 class="page">Come <em>inside.</em></h1>
-      <p class="lede">A white hall, built for the paintings. Nothing in it has colour but the work. Walk through, and stop at any painting you want to see closer.</p>
+      <p class="lede">A white hall in a garden by the Nile, built for the paintings. Walk through, and stop at any painting you want to see closer.</p>
       <ul class="st-how mouse-only"><li><b>W A S D</b> walk</li><li><b>Mouse</b> look around</li><li><b>Click</b> a painting to see it closer</li><li><b>Esc</b> free the mouse</li></ul>
       <ul class="st-how touch-only"><li><b>Left thumb</b> walk</li><li><b>Right thumb</b> look around</li><li><b>Tap</b> the floor to walk there, or a painting to see it</li></ul>
       <div class="st-load"><i id="stBar"></i><span>Hanging the paintings</span></div>

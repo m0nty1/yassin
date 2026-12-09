@@ -21,10 +21,12 @@ try {
 } catch (e) {
   root.classList.add('nogl'); throw e;
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.6 : 1.75));
+let PR = Math.min(devicePixelRatio, 1.5); renderer.setPixelRatio(PR);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;   // the building never moves: shadows are redrawn only now and then, for the people walking
+let shadowEvery = touch ? 0 : 3, frameNo = 0, slow = 0, quality = 0;
 root.prepend(renderer.domElement);
 renderer.domElement.setAttribute('aria-label', 'A 3D walk through the studio');
 
@@ -47,7 +49,7 @@ function canvasTex(w, h, draw, repeat) {
   return t;
 }
 // oak floor: narrow boards laid down the length of the hall, close in tone, with fine grain and the odd knot
-const wood = canvasTex(2048, 2048, (g, w, h) => {
+const wood = canvasTex(touch ? 1024 : 2048, touch ? 1024 : 2048, (g, w, h) => {
   let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const n = 12, bw = w / n;
   for (let i = 0; i < n; i++) {
@@ -415,7 +417,7 @@ async function build() {
   const lampG = new THREE.CylinderGeometry(.045, .055, .17, 14).rotateX(Math.PI / 2), lamps = new THREE.InstancedMesh(lampG, DARK, S.works.length);
   const stemG = new THREE.CylinderGeometry(.008, .008, 1, 6).translate(0, .5, 0), stems = new THREE.InstancedMesh(stemG, DARK, S.works.length), D = new THREE.Object3D();
   let loaded = 0;
-  const first = Math.min(S.works.length, 24);
+  const first = Math.min(S.works.length, 12);
   const progress = () => { ui.bar.style.setProperty('--p', Math.min(1, loaded / first).toFixed(3)); if (loaded >= first) root.classList.add('ready'); };
   const queue = [];
   S.works.forEach((w, i) => {
@@ -468,7 +470,7 @@ async function build() {
       queue.sort((p, q) => Math.hypot(p.x - pos.x, p.z - pos.z) - Math.hypot(q.x - pos.x, q.z - pos.z));
       const it = queue.shift(); active++;
       const done = t => { if (t) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); it.mat.map = t; it.mat.color.set('#fff'); it.mat.needsUpdate = true; } loaded++; active--; progress(); pump(); };
-      loader.load(PACK ? PACK.s[it.tex] : it.tex + (big ? '' : '-s') + '.webp', done, undefined, () => done(null));
+      loader.load(PACK ? PACK.s[it.tex] : it.tex + '-s.webp', done, undefined, () => done(null));
     }
   }
   // a packed demo build carries its textures inside a few JSON files instead of one file each
@@ -529,7 +531,7 @@ function people(S) {
     const bd = add(P(gBeard, hair), 0, -.004, .006, head); bd.scale.set(.97, 1.14, 1.02);
     add(P(gCap, capS), 0, .085, 0, head); add(P(gCapTop, capT), 0, .122, 0, head).scale.y = .32;
     [-1, 1].forEach(e => add(P(gLens, black), e * .043, .018, .1, head)); add(P(gBridge, black), 0, .022, .104, head);
-    G.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    if (!touch) G.traverse(o => { if (o.isMesh) o.castShadow = true; });
     blob(0, 0, 1, 1, G, .75);
     scene.add(G);
     return { G, legs, arms, head, body };
@@ -569,7 +571,7 @@ function peopleTick(dt, t) {
     n.arms[0].rotation.x = -sw * .34; n.arms[1].rotation.x = sw * .34;
     n.body.position.y = Math.abs(Math.cos(n.ph)) * .014 * n.sw; n.body.rotation.y = sw * .05;
     n.G.position.set(n.x, 0, n.z); n.G.rotation.y = n.ry;
-    n.G.visible = !(focus && Math.hypot(focus.x - n.x, focus.z - n.z) < 4.5);   // never between you and the painting you opened
+    n.G.visible = !n.off && !(focus && Math.hypot(focus.x - n.x, focus.z - n.z) < 4.5);   // never between you and the painting you opened
     if (!focus && !anim) { const ox = pos.x - n.x, oz = pos.z - n.z, d = Math.hypot(ox, oz); if (d < .55 && d > 1e-4) { pos.x += ox / d * (.55 - d); pos.z += oz / d * (.55 - d); } }
   }
 }
@@ -711,7 +713,7 @@ function open(w) {
   tween(v, 1100);
   requestAnimationFrame(() => ui.card.classList.add('on'));
   root.classList.add('focused');
-  if (touch && !w.full && !PACK) { w.full = true; new THREE.TextureLoader().load(w.tex + '.webp', t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const old = w.mat.map; w.mat.map = t; w.mat.needsUpdate = true; old && old.dispose(); }); }
+  if (!w.full && !PACK) { w.full = true; new THREE.TextureLoader().load(w.tex + '.webp', t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const old = w.mat.map; w.mat.map = t; w.mat.needsUpdate = true; old && old.dispose(); }); }
 }
 function unfocus() {
   if (!focus) return;
@@ -752,7 +754,16 @@ addEventListener('resize', resize); resize();
 
 // ---------- the loop ----------
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-let last = performance.now(), bob = 0;
+let last = performance.now(), bob = 0, prevT = 0, sharpening = 0;
+// on a computer, the paintings near you are swapped for their sharper copies, two at a time
+function sharpen() {
+  if (touch || PACK || sharpening >= 2 || quality > 1) return;
+  let best = null, bd = 13;
+  for (const w of works) { if (w.full || !w.mat.map) continue; const d = Math.hypot(w.x - pos.x, w.z - pos.z); if (d < bd) { bd = d; best = w; } }
+  if (!best) return;
+  best.full = true; sharpening++;
+  new THREE.TextureLoader().load(best.tex + '.webp', tx => { tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; const old = best.mat.map; best.mat.map = tx; best.mat.needsUpdate = true; old && old.dispose(); sharpening--; }, undefined, () => { sharpening--; });
+}
 function frame(t) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (t - last) / 1000); last = t;
@@ -796,6 +807,20 @@ function frame(t) {
   }
   if (logoTick) logoTick(t);
   peopleTick(dt, t);
+  frameNo++;
+  if (frameNo < 4 || frameNo === 90 || (shadowEvery && frameNo % shadowEvery === 0)) renderer.shadowMap.needsUpdate = true;
+  if (frameNo % 20 === 0) sharpen();
+  // if the machine is struggling, give up sharpness before smoothness
+  if (entered && frameNo > 120) {
+    slow = (t - prevT) > 36 ? slow + 1 : Math.max(0, slow - 2);
+    if (slow > 90 && quality < 2) {
+      quality++; slow = 0;
+      if (quality === 1) { PR = Math.min(PR, 1); shadowEvery = shadowEvery ? 8 : 0; }
+      else { PR = .75; shadowEvery = 0; npcs.forEach((n, i) => { if (i % 2) { n.G.visible = false; n.off = true; } }); }
+      renderer.setPixelRatio(PR); resize();
+    }
+  }
+  prevT = t;
   marker.material.opacity *= walkTo ? .985 : .85;
   camera.position.copy(pos);
   camera.rotation.set(pitch, yaw, 0, 'YXZ');
