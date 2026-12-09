@@ -165,7 +165,7 @@
   scrBtn.onclick = () => start(dare ? dare.p : 0);
   if (dare) {
     scrH.innerHTML = `${dare.by || 'A friend'} did it in <em>${dare.t} seconds.</em>`;
-    scrP.textContent = `${LEVELS[dare.p].name} was grey, and they painted the colour back. Can you do it faster?`;
+    scrP.textContent = `${LEVELS[dare.p].name} was grey, and they brought the colour back. Can you do it faster?`;
     scrBtn.textContent = 'Take the challenge';
   }
   const first = dare ? dare.p : 0;
@@ -178,8 +178,8 @@
       title: 'Your painting, <em>your time.</em>', lede: 'Send it to a friend. The link opens the same painting with your time to beat.',
       kicker: 'Bring the colour back', art: shot, fit: 'contain',
       head: [{ t: 'I brought the colour' }, { t: 'back.', i: 1 }],
-      sub: n => `${L.name}, painted back in ${w.used} seconds${n ? ' by ' + n : ''}.`,
-      facts: n => [['Painting', L.name], ['Time', w.used + ' s'], n ? ['Painted by', n] : null],
+      sub: n => `${L.name} by YASSIN. Colour saved in ${w.used} seconds${n ? ' by ' + n : ''}.`,
+      facts: n => [['Painting', L.name], ['Time', w.used + ' s'], n ? ['Saved by', n] : null],
       foot: 'Can you beat it?',
       url: n => new URL(`game.html?p=${w.lvl + 1}&t=${w.used}${n ? '&by=' + encodeURIComponent(n) : ''}`, location.href).href,
       text: () => `I brought the colour back to "${L.name}" in ${w.used} seconds. Can you beat it?`,
