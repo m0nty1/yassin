@@ -10,11 +10,14 @@
   const word = T.textContent.trim(); T.textContent = ''; T.setAttribute('aria-label', word);
   const L = [...word].map(ch => { const o = document.createElement('span'); o.className = 'wl'; o.setAttribute('aria-hidden', 'true'); const i = document.createElement('i'); i.textContent = ch; o.appendChild(i); T.appendChild(o); return i; });
   if (!reduce) {
-    gsap.from(L, { yPercent: 110, rotate: 6, duration: 1.3, ease: 'expo.out', stagger: .07, delay: .15 });
-    gsap.from('.wh-side > *', { opacity: 0, y: 24, duration: 1.1, ease: 'power3.out', stagger: .12, delay: .55 });
+    gsap.from(L, { yPercent: 110, rotate: 6, duration: 1.3, ease: 'expo.out', stagger: .07, delay: .15, onComplete: () => T.querySelectorAll('.wl').forEach(w => w.classList.add('open')) });
+    gsap.from('.wh-main .wh-l, .wh-main .wh-link', { opacity: 0, y: 24, duration: 1.1, ease: 'power3.out', stagger: .12, delay: .55 });
     gsap.from('.wh-tabs button, .wh-n', { opacity: 0, y: 14, duration: .8, ease: 'power3.out', stagger: .045, delay: .8 });
     // title drifts up and fades a little as you scroll into the paintings
-    gsap.to(T, { yPercent: -18, opacity: .25, ease: 'none', scrollTrigger: { trigger: '.wh', start: 'top top', end: 'bottom top', scrub: true } });
+    // scrolling breaks the word apart: each letter floats off at its own speed, like paint lifting off
+    T.querySelectorAll('.wl').forEach((w, k) => gsap.to(w, { y: -60 - k * 38 - (k % 2) * 50, x: (k - 2) * 26, rotate: (k % 2 ? 1 : -1) * (6 + k * 3), opacity: 0, filter: 'blur(6px)', ease: 'none',
+      scrollTrigger: { trigger: '.wh', start: 'top top', end: 'bottom 20%', scrub: .6 } }));
+    gsap.to('.wh-sub', { y: -40, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.wh', start: '20% top', end: 'bottom 30%', scrub: .6 } });
   }
   if (fine && !reduce) {
     let mx = -1e4, my = -1e4;
@@ -37,10 +40,11 @@
     document.querySelector('.wh').appendChild(ghost);
     let gi = 0, gx = 0, gy = 0, tgx = 0, gy0 = 0, on = false;
     const wh = document.querySelector('.wh');
-    T.addEventListener('pointerenter', () => {
-      const im = pics[gi++ % pics.length]; ghost.firstChild.src = im.currentSrc || im.src; on = true; ghost.classList.add('on');
-    });
-    T.addEventListener('pointerleave', () => { on = false; ghost.classList.remove('on'); });
+    const src = im => im.currentSrc || (im.srcset ? im.srcset.split(',')[0].trim().split(' ')[0] : im.src);
+    const next = () => { ghost.firstChild.src = src(pics[gi++ % pics.length]); };
+    let tick = 0;
+    T.addEventListener('pointerenter', () => { next(); on = true; ghost.classList.add('on'); clearInterval(tick); tick = setInterval(next, 420); });
+    T.addEventListener('pointerleave', () => { on = false; ghost.classList.remove('on'); clearInterval(tick); });
     T.addEventListener('pointermove', e => { const r = wh.getBoundingClientRect(); tgx = e.clientX - r.left; gy0 = e.clientY - r.top; });
     (function g() { requestAnimationFrame(g); gx += (tgx - gx) * .14; gy += (gy0 - gy) * .14; ghost.style.transform = `translate(${gx.toFixed(1)}px,${gy.toFixed(1)}px) translate(-50%,-50%) rotate(${((tgx - gx) * .05).toFixed(2)}deg)`; })();
 
@@ -73,6 +77,32 @@
     const a = document.querySelector('.wh-link');
     a.addEventListener('pointermove', e => { const r = a.getBoundingClientRect(); gsap.to(a, { x: (e.clientX - r.left - r.width / 2) * .25, y: (e.clientY - r.top - r.height / 2) * .35, duration: .4 }); });
     a.addEventListener('pointerleave', () => gsap.to(a, { x: 0, y: 0, duration: .7, ease: 'elastic.out(1,.4)' }));
+  }
+
+  /* 3D canvases on the right: float, lean to the mouse, and fly apart as you scroll */
+  const S = document.querySelector('#wh3d .s3');
+  if (S) {
+    const C = [...S.querySelectorAll('.cv')];
+    const P = [[-125, -120, 50, -18, -4], [115, -135, -60, 24, 5], [5, 15, 150, -8, 2], [-150, 125, -80, 30, -6], [145, 120, 20, -26, 4], [25, -20, -190, 12, -2]];
+    C.forEach((c, k) => c.style.setProperty('--k', k));
+    let rx = 0, ry = 0, trx = 0, try_ = 0, prog = 0, t0 = performance.now();
+    if (fine && !reduce) addEventListener('pointermove', e => { try_ = (e.clientX / innerWidth - .5) * 34; trx = (e.clientY / innerHeight - .5) * -22; });
+    const wh = document.querySelector('.wh');
+    const onScroll = () => { const r = wh.getBoundingClientRect(); prog = Math.min(1, Math.max(0, -r.top / (r.height * .8))); };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    (function spin(t) {
+      requestAnimationFrame(spin);
+      const s = reduce ? 0 : (t - t0) / 1000;
+      rx += (trx - rx) * .06; ry += (try_ - ry) * .06;
+      const e = prog * prog * (3 - 2 * prog);
+      S.style.transform = `rotateX(${(rx + Math.sin(s * .4) * 4 + e * 25).toFixed(2)}deg) rotateY(${(ry + Math.sin(s * .25) * 10 + e * 70).toFixed(2)}deg)`;
+      C.forEach((c, k) => {
+        const [x, y, z, a, b] = P[k];
+        const q = reduce ? 1 : Math.min(1, Math.max(0, (s - .3 - k * .1) / 1.6)), i = 1 - Math.pow(1 - q, 4);
+        c.style.transform = `translate3d(${(x * (1 + e * 1.6)).toFixed(1)}px,${(y * (1 + e * 1.2) - e * 120).toFixed(1)}px,${(z * (1 + e * 3) + e * (k - 2.5) * 90 - (1 - i) * 700).toFixed(1)}px) rotateY(${(a + e * (k % 2 ? 60 : -60) + (1 - i) * 70).toFixed(1)}deg) rotateZ(${(b + e * (k - 2.5) * 12).toFixed(1)}deg)`;
+        c.style.opacity = (i * (1 - Math.max(0, e - .55) / .45)).toFixed(3);
+      });
+    })(t0);
   }
 
   /* 5. Cards come in as you scroll, a few at a time */

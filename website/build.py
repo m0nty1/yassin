@@ -88,6 +88,9 @@ def variants(src):
     _VC[src] = (out, (W, Hh)); return _VC[src]
 TW = (360, 640, 960)
 GRIDW = '(max-width:700px) 46vw, (max-width:1100px) 31vw, 22vw'
+def tsrc(src, w):
+    """URL of one grid thumbnail (made by thumb())."""
+    p = (HERE / src).resolve(); W = _Im.open(p).size[0]; thumb(src, ''); return f'img/r/{p.stem}-t{min(w, W)}.webp'
 def thumb(src, sizes, alt=''):
     """Light grid picture: small WebP copies (q66) made only for the grid; the big view still uses variants()."""
     p = (HERE / src).resolve(); W, Hh = _Im.open(p).size; v = []
@@ -302,14 +305,19 @@ def page_works():
     n = len(WORKS_DATA); cnt = {k: sum(w['cat'] == k for w in WORKS_DATA) for k in WCAT}
     tabs = f'<button class="on" data-f="all" data-n="{n}">All<sup>{n}</sup></button>' + ''.join(
         f'<button data-f="{k}" data-n="{cnt[k]}">{v}<sup>{cnt[k]}</sup></button>' for k, v in WCAT.items() if cnt[k])
+    by = {w['id']: w for w in WORKS_DATA}; stack = ''
+    for k, i in enumerate(('ART-0060', 'ART-0007', 'ART-0118', 'FB-05', 'ART-0005', 'ART-0115')):
+        w = by[i]; u = tsrc(w['src'], 640); cw = 170 if k != 2 else 200; ch = round(cw * w['h'] / w['w'])
+        stack += f'<div class="cv" style="--w:{cw}px;--h:{ch}px;--u:url({u})"><div class="cvb"><img src="{u}" alt="" decoding="async"><i class="sd l"></i><i class="sd r"></i><i class="sd t"></i><i class="sd b"></i></div></div>'
     return head('Works · YASSIN', 'Original paintings by YASSIN.') + nav('Works') + f'''
 <header class="wh"><div class="wrap">
   <div class="wh-top">
-    <h1 class="wh-t" id="whT">Works</h1>
-    <div class="wh-side">
-      <p class="wh-l">Original paintings by Yassin, made in Cairo. Open one. If it speaks to you, ask for it.</p>
-      <a class="wh-link" href="studio.html">Walk through the studio <span aria-hidden="true">→</span></a>
+    <div class="wh-main">
+      <h1 class="wh-t" id="whT">Works</h1>
+      <div class="wh-sub"><p class="wh-l">Original paintings by Yassin, made in Cairo. Open one. If it speaks to you, ask for it.</p>
+      <a class="wh-link" href="studio.html">Walk through the studio <span aria-hidden="true">→</span></a></div>
     </div>
+    <div class="wh-3d" id="wh3d" aria-hidden="true"><div class="s3">{stack}</div></div>
   </div>
 </div></header>
 <div class="wh-bar"><div class="wrap wh-bar-in">
