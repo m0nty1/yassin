@@ -384,51 +384,83 @@ async function build() {
   });
   COLL.push([-3.3, zr, 3.3, zr]);
 
-  // the far wall: a mobile under the roof light. The same mark in three of its techniques, each on its own material:
-  // cut out of yellow paper (the sun throws the cut on the wall behind), drawn light on a charcoal disc, painted on a strip of raw canvas
+  // the far wall: a kinetic wall. Thousands of small tiles ride the curve; they turn over in waves and the marks appear one after
+  // another, each in its own technique. Walk up to it and the tiles in front of you stir.
   const pic = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
-  Promise.all(['profile-cutout', 'eye-inverted', 'totem-paint'].map(n => pic('img/marks/' + n + '.webp'))).then(([cut, eye, totem]) => {
-    const fit = (g, im, w, h, k, dy = 0) => { const sc = Math.min(w / im.width, h / im.height) * k, iw = im.width * sc, ih = im.height * sc; g.drawImage(im, (w - iw) / 2, (h - ih) / 2 + dy, iw, ih); };
-    const grain = (g, w, h, col, n, a) => { let q = 11; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647; g.fillStyle = col; for (let i = 0; i < n; i++) { g.globalAlpha = rn() * a; g.fillRect(rn() * w, rn() * h, 1 + rn() * 3, 1 + rn() * 3); } g.globalAlpha = 1; };
-    const paper = canvasTex(1024, 1024, (g, w, h) => {
-      g.fillStyle = '#EBB220'; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 26); g.fill();
-      g.globalCompositeOperation = 'source-atop'; grain(g, w, h, '#B37F00', 5000, .16); grain(g, w, h, '#FFE08A', 3000, .2);
-      g.globalCompositeOperation = 'destination-out'; fit(g, cut, w, h, .8); fit(g, cut, w, h, .8);
-      g.globalCompositeOperation = 'source-over';
+  Promise.all(['profile-icon', 'eye-inverted', 'totem-paint', 'sign-horiz'].map(n => pic('img/marks/' + n + '.webp'))).then(ims => {
+    const GX = touch ? 80 : 104, GY = touch ? 52 : 68, PITCH = 8.3 / GX, R = AR - .14, SPAN = GX * PITCH / R, Y0 = 1.55, NS = 4, K = 4;
+    const SC = [{ bg: '#EBB220', ink: '#1C1C1C', k: .86 }, { bg: '#1B1B1D', k: .8 }, { bg: '#F1E9D8', k: .9 }, { bg: '#F6F1E6', ink: '#1C1C1C', k: .74, crop: .7 }];
+    const atlas = canvasTex(GX, GY * NS, (g, w) => {
+      SC.forEach((s, i) => {
+        const c = document.createElement('canvas'); c.width = GX * K; c.height = GY * K; const x = c.getContext('2d'), im = ims[i];
+        const sh = im.height * (s.crop || 1), sc = Math.min(c.width / im.width, c.height / sh) * s.k, iw = im.width * sc, ih = sh * sc, ox = (c.width - iw) / 2, oy = (c.height - ih) / 2;
+        const th = s.ink ? K * .55 : K * .3;                                // fatten the line so it survives being made of tiles
+        for (let a = 0; a < 8; a++) x.drawImage(im, 0, 0, im.width, sh, ox + Math.cos(a * .785) * th, oy + Math.sin(a * .785) * th, iw, ih);
+        x.drawImage(im, 0, 0, im.width, sh, ox, oy, iw, ih);
+        if (s.ink) { x.globalCompositeOperation = 'source-in'; x.fillStyle = s.ink; x.fillRect(0, 0, c.width, c.height); }
+        x.globalCompositeOperation = 'destination-over'; x.fillStyle = s.bg; x.fillRect(0, 0, c.width, c.height);
+        g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, i * GY, w, GY);
+      });
     });
-    const disc = canvasTex(1024, 1024, (g, w, h) => {
-      g.fillStyle = '#1B1B1D'; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 6, 0, 7); g.fill();
-      g.globalCompositeOperation = 'source-atop'; grain(g, w, h, '#4A4A50', 7000, .22);
-      g.strokeStyle = 'rgba(244,236,220,.5)'; g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 34, 0, 7); g.stroke();
-      fit(g, eye, w, h, .7);
-      g.globalCompositeOperation = 'source-over';
+    atlas.magFilter = atlas.minFilter = THREE.NearestFilter; atlas.generateMipmaps = false; atlas.anisotropy = 1;
+    const n = GX * GY, cell = new Float32Array(n * 2), rnd = new Float32Array(n);
+    let q = 7; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
+    for (let j = 0, k = 0; j < GY; j++) for (let i = 0; i < GX; i++, k++) { cell[k * 2] = (i + .5) / GX; cell[k * 2 + 1] = (j + .5) / GY; rnd[k] = rn(); }
+    const tg = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(PITCH * .9, PITCH * .9));
+    tg.instanceCount = n;
+    tg.setAttribute('aCell', new THREE.InstancedBufferAttribute(cell, 2)); tg.setAttribute('aRnd', new THREE.InstancedBufferAttribute(rnd, 1));
+    const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
+      uMap: { value: null }, uTime: { value: 0 }, uT: { value: 9 }, uFrom: { value: 0 }, uTo: { value: 0 }, uMode: { value: 0 }, uPX: { value: 0 }, uNear: { value: 0 },
+      uGeo: { value: new THREE.Vector4(R, SPAN, Y0, GY * PITCH) }, uCz: { value: -L + ad }
+    }]);
+    U.uMap.value = atlas;
+    const tm = new THREE.ShaderMaterial({
+      uniforms: U, fog: true, side: THREE.DoubleSide,
+      vertexShader: `
+        attribute vec2 aCell; attribute float aRnd;
+        uniform float uTime, uT, uFrom, uTo, uMode, uPX, uNear, uCz; uniform vec4 uGeo; uniform sampler2D uMap;
+        varying vec3 vCol; varying float vSh;
+        #include <fog_pars_vertex>
+        void main() {
+          float u = aCell.x, v = aCell.y, th = (u - .5) * uGeo.y;
+          vec3 base = vec3(uGeo.x * sin(th), uGeo.z + v * uGeo.w, uCz - uGeo.x * cos(th));
+          vec2 c = vec2((u - .5) * 1.55, v - .5);
+          float d = uMode < .5 ? u + .06 * sin(v * 9.) : uMode < 1.5 ? length(c) * 1.25 : uMode < 2.5 ? (1. - v) + .07 * sin(u * 14.) : uMode < 3.5 ? aRnd : 1. - u + .06 * sin(v * 9.);
+          float p = clamp((uT - d * 1.7 - aRnd * .12) / .75, 0., 1.); p = p * p * (3. - 2. * p);
+          float prox = uNear * exp(-pow((base.x - uPX) / 1.1, 2.));
+          float a = p * 3.14159 + .07 * sin(uTime * 1.3 + aRnd * 6.283) + prox * 1.05 * sin(uTime * 3.2 - v * 7. + aRnd);
+          float lift = sin(p * 3.14159) * .09 + prox * .05;
+          vec3 lp = vec3(position.x * cos(a), position.y, position.x * sin(a) + lift);
+          vec3 t = vec3(cos(th), 0., sin(th)), nn = vec3(-sin(th), 0., cos(th));
+          vec3 wp = base + t * lp.x + vec3(0., 1., 0.) * lp.y + nn * lp.z;
+          float s = p < .5 ? uFrom : uTo;
+          vCol = texture2D(uMap, vec2(u, 1. - (s + 1. - v) / ${NS}.)).rgb;
+          vSh = (.66 + .34 * abs(cos(a))) * (.95 + .07 * aRnd) * (.9 + .1 * v);
+          vec4 mvPosition = viewMatrix * vec4(wp, 1.);
+          gl_Position = projectionMatrix * mvPosition;
+          #include <fog_vertex>
+        }`,
+      fragmentShader: `
+        varying vec3 vCol; varying float vSh;
+        #include <fog_pars_fragment>
+        void main() {
+          gl_FragColor = vec4(vCol * vSh * .93, 1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          #include <fog_fragment>
+        }`
     });
-    const linen = canvasTex(640, 1024, (g, w, h) => {
-      g.fillStyle = '#F1E9D8'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = 'rgba(120,100,60,.09)'; g.lineWidth = 1; for (let x = 0; x < w; x += 4) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y < h; y += 4) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
-      fit(g, totem, w, h, .78);
-      // a frayed edge top and bottom
-      g.globalCompositeOperation = 'destination-out'; let q = 5; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
-      for (let x = 0; x < w; x += 5) { g.fillRect(x, 0, 3, rn() * 14); g.fillRect(x, h - rn() * 16, 3, 18); }
-      g.globalCompositeOperation = 'source-over';
-    });
-    const wire = new THREE.MeshBasicMaterial({ color: '#2A2925' }), hung = [];
-    const hang = (tex, w, h, x, y, z, both, o) => {
-      const G = new THREE.Group(); G.position.set(x, y, z);
-      const mat = new THREE.MeshLambertMaterial({ map: tex, alphaTest: .5, side: both ? THREE.FrontSide : THREE.DoubleSide });
-      const f = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); f.castShadow = true; G.add(f);
-      if (both) { const b = new THREE.Mesh(f.geometry, mat); b.rotation.y = Math.PI; b.position.z = -.012; f.position.z = .012; b.castShadow = true; G.add(b); }   // reads the right way round from behind too
-      const top = N.h - .25 - y;
-      [-1, 1].forEach(e => { const wr = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, top - h * o.k, 5), wire); wr.position.set(e * w * o.dx, h * o.k + (top - h * o.k) / 2, 0); G.add(wr); });
-      scene.add(G); hung.push(Object.assign({ G, y }, o)); return G;
-    };
-    hang(paper, 3.5, 3.5, 0, 5.05, -L - .25, false, { dx: .4, k: .49, a: .2, sp: .00022, ph: 0 });
-    hang(disc, 2.3, 2.3, -3.05, 3.55, -L + .75, true, { dx: .2, k: .46, a: .34, sp: .00031, ph: 2.1 });
-    hang(linen, 1.55, 2.48, 3.1, 3.85, -L + .7, true, { dx: .38, k: .5, a: .3, sp: .00027, ph: 4.2 });
-    // they turn a little on their wires, each at its own pace
+    const wall = new THREE.Mesh(tg, tm); wall.frustumCulled = false; scene.add(wall);
+    const HOLD = 6.2, TURN = 2.7, CY = HOLD + TURN;
+    let step = -1;
     logoTick = t => {
-      if (reduceMotion || (pos.z > -L + 60 && Math.abs(pos.x) > W)) return;            // not in sight from inside a far gallery
-      for (const m of hung) { m.G.rotation.y = Math.sin(t * m.sp + m.ph) * m.a; m.G.position.y = m.y + Math.sin(t * m.sp * 1.7 + m.ph) * .03; }
+      if (pos.z > -L + 60 && Math.abs(pos.x) > W) return;                   // not in sight from inside a far gallery
+      if (reduceMotion) return;
+      const s = t / 1000, k = Math.floor(s / CY), ph = s - k * CY;
+      if (k !== step) { step = k; U.uFrom.value = k % NS; U.uTo.value = (k + 1) % NS; U.uMode.value = k % 5; }
+      U.uTime.value = s; U.uT.value = ph - HOLD;
+      U.uPX.value = pos.x; const near = Math.max(0, Math.min(1, (pos.z - (-L + 9)) / -5));
+      U.uNear.value += (near - U.uNear.value) * .06;
     };
   }).catch(() => {});
 
