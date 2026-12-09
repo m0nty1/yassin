@@ -225,7 +225,7 @@ def page_index():
     )
     names = ['Start', 'YASSIN', 'Works', 'Clothing', 'Story', 'Press', 'Contact']
     ticks = ''.join(f'<button data-i="{i}" aria-label="{n}"><span>{n}</span></button>' for i, n in enumerate(names))
-    return head('YASSIN · Paintings from Cairo', 'Original paintings by YASSIN, Cairo. Every painting holds a true story.', '<link rel="preload" as="image" href="film/seven/d/000.webp" media="(min-width:900px)" fetchpriority="high">\n<link rel="preload" as="image" href="film/seven/m/000.webp" media="(max-width:899px)" fetchpriority="high">\n') + nav('Home') + f'''
+    return head('YASSIN · Paintings from Cairo', 'Original paintings by YASSIN, Cairo. Every painting holds a true story.', '<link rel="preload" as="image" href="film/seven/d/000.webp" media="(min-width:700px), (min-resolution:2.5dppx)" fetchpriority="high">\n<link rel="preload" as="image" href="film/seven/m/000.webp" media="(max-width:699px) and (max-resolution:2.49dppx)" fetchpriority="high">\n') + nav('Home') + f'''
 <section class="film" id="top">
   <div class="stage" id="stage">
     <div id="cvWrap"><canvas id="cv" aria-hidden="true"></canvas></div>

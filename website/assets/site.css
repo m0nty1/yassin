@@ -442,7 +442,7 @@ html.shop .nav .cartlink,.nav .cartlink.has{display:inline-flex}
 @media(max-width:860px){.ci{grid-template-columns:56px 1fr auto}.ci .pr{grid-column:2}}
 [hidden]{display:none!important}
 .film .stage{background:#5d7fae url(../film/seven/d/000.webp) center/cover no-repeat}
-@media(max-width:899px){.film .stage{background-image:url(../film/seven/m/000.webp)}}
+@media(max-width:699px) and (max-resolution:2.49dppx){.film .stage{background-image:url(../film/seven/m/000.webp)}}
 .film .load{display:none}
 /* bigger marks: nav + footer band */
 .nav .logo .mk.draw{height:88px}
