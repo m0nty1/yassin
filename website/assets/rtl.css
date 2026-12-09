@@ -1,0 +1,73 @@
+/* Arabic pages (website/ar/): same layout, read right to left. Loaded only there. */
+[dir=rtl] body{font-family:var(--arabic);line-height:1.75}
+[dir=rtl]{--display:'Alexandria', Tahoma, sans-serif;--script:'Aref Ruqaa', 'Alexandria', serif}
+/* Arabic letters join, so no letter spacing (the YASSINDRAW word keeps its own) */
+[dir=rtl] body *:not(.ft-word):not(.lang b){letter-spacing:0!important}
+[dir=rtl] :is(h1,h2,h3,.page){font-weight:500;line-height:1.3}
+[dir=rtl] :is(h1,h2,h3,blockquote,.lede) em{font-family:'Aref Ruqaa', serif;font-style:normal;font-weight:700;font-size:1.12em;line-height:1}
+[dir=rtl] .kicker{font-size:14px;font-weight:500}
+[dir=rtl] .lede{font-size:18px}
+[dir=rtl] .ar{display:none}   /* the Arabic line under an English sentence: on this page the sentence is already Arabic */
+[dir=rtl] input,[dir=rtl] select,[dir=rtl] textarea,[dir=rtl] button{font-family:inherit}
+[dir=rtl] input[type=email],[dir=rtl] input[type=tel]{direction:ltr;text-align:right}
+
+/* arrows point the way Arabic reads */
+[dir=rtl] .more::after{content:'←'}
+[dir=rtl] .more:hover::after{transform:translateX(-5px)}
+[dir=rtl] .wh-link:hover span{transform:translateX(-5px)}
+
+/* menu */
+[dir=rtl] .nav ul{margin-left:0;margin-right:auto}
+[dir=rtl] .nav .cartlink{margin-left:0;margin-right:26px}
+[dir=rtl] .nav .burger{margin-left:0;margin-right:18px}
+@media(max-width:860px){[dir=rtl] .nav .cartlink{margin-left:0;margin-right:auto}}
+[dir=rtl] .nav ul{font-size:15px}
+@media(max-width:860px){[dir=rtl] .nav ul{font-size:30px}}
+
+/* home film: the panels keep their places on the painting, the words read from the right */
+[dir=rtl] .pn.l,[dir=rtl] .pn.r{text-align:right}
+@media(max-width:760px){[dir=rtl] .pn,[dir=rtl] .pn.l,[dir=rtl] .pn.r{text-align:right}[dir=rtl] .pn.hero,[dir=rtl] .pn.end{text-align:center}}
+[dir=rtl] .ticks{right:auto;left:max(18px,2.2vw)}
+@media(max-width:760px){[dir=rtl] .ticks{left:50%}}
+[dir=rtl] .ticks button{flex-direction:row-reverse}
+[dir=rtl] .ticks button span{transform:translateX(-6px)}
+[dir=rtl] .prog i{transform-origin:right}
+[dir=rtl] .stamp{left:auto;right:max(22px,3vw)}
+
+/* page heads and bands: the big drawings swap sides with the words */
+@media(min-width:900px){
+  [dir=rtl] .phead .duo.big.v-r{right:auto;left:max(10px,3vw)}
+  [dir=rtl] .contact .duo.big.v-r{right:auto;left:max(0px,2vw)}
+  [dir=rtl] .contact .duo.big.v-side{left:auto;right:max(0px,1vw)}
+  [dir=rtl] .contact .wrap:has(.v-side) :is(h2,.btns){margin-left:0;margin-right:min(30vw,380px)}
+  [dir=rtl] .contact .wrap:has(.v-r) :is(h2,.btns){margin-right:0;margin-left:min(22vw,290px)}
+}
+[dir=rtl] .duo.sc.v-t,[dir=rtl] .duo.v-k{transform-origin:right bottom}
+[dir=rtl] .duo.sc.v-up{margin-left:0;margin-right:-6px}
+[dir=rtl] .duo.sc.v-h{margin-left:0;margin-right:-8px}
+[dir=rtl] .duo.v-w{left:auto;right:calc(clamp(72px,11.5vw,176px)*2.86)}
+
+/* lists, forms, product view */
+[dir=rtl] .ways,[dir=rtl] .lk-rows{text-align:right}
+[dir=rtl] .pv .close{right:auto;left:22px}
+[dir=rtl] .lb .close{right:auto;left:24px}
+[dir=rtl] .shr-x{right:auto;left:10px}
+[dir=rtl] .yt-x{right:auto;left:0}
+[dir=rtl] .wear .card .flip{left:auto;right:10px}
+[dir=rtl] .wh-tabs button::after{transform-origin:right}
+[dir=rtl] .wh-tabs button sup{margin-left:0;margin-right:3px}
+[dir=rtl] .st-how b{margin-right:0;margin-left:6px}
+[dir=rtl] .st-load i::after{transform-origin:right}
+[dir=rtl] .pl i{text-align:left}
+[dir=rtl] .g-pct b,[dir=rtl] .g-hud #gTime{text-align:left}
+[dir=rtl] .price-range span:first-child{margin-right:0}
+
+/* story: the scenes keep their pictures where they are; only the words turn */
+[dir=rtl] .s-rail{right:auto;left:max(18px,2.2vw)}
+[dir=rtl] .s-rail span{transform:translateX(-6px)}
+[dir=rtl] .s-rail b{text-align:left}
+[dir=rtl] :is(.ch2 .s-copy,.ch3 .s-aside,.s-big2,.ch3 .s-copy){text-align:right}
+[dir=rtl] .s-aside{font-style:normal}
+[dir=rtl] .surf figcaption{font-style:normal}
+
+[dir=rtl] .inq .hp{left:auto;right:-9999px}

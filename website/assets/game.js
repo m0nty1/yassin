@@ -1,7 +1,7 @@
 /* Bring the colour back: a grey painting, a brush, and grey blots that try to wash it out again */
 (function () {
   // three rounds; the paintings are drawn at random from the works on the site, different every visit
-  const POOL = (window.GAME_WORKS || []).slice(), ROUNDS = [{ time: 40, blots: 2 }, { time: 40, blots: 3 }, { time: 45, blots: 4 }], ROUND = ['Round one', 'Round two', 'Round three'];
+  const POOL = (window.GAME_WORKS || []).slice(), ROUNDS = [{ time: 40, blots: 2 }, { time: 40, blots: 3 }, { time: 45, blots: 4 }], ROUND = [T('Round one'), T('Round two'), T('Round three')];
   const FALLBACK = [{ id: 'flowers', src: 'img/game/flowers.webp', name: 'Yellow Flowers' }, { id: 'field', src: 'img/game/field.webp', name: 'The Field' }, { id: 'cat', src: 'img/game/cat.webp', name: 'Cat and Roses' }];
   function draw3() {
     const from = POOL.length >= 3 ? POOL.slice() : FALLBACK.slice(), out = [];
@@ -90,13 +90,13 @@
     if (win) {
       const key = LEVELS[lvl].name; if (!best[key] || used < best[key]) { best[key] = used; localStorage.setItem('yassin-game', JSON.stringify(best)); }
       const lastLvl = lvl === LEVELS.length - 1;
-      scrH.innerHTML = lastLvl ? 'All three are back <em>in colour.</em>' : 'The colour is <em>back.</em>';
-      scrP.textContent = `${LEVELS[lvl].name} in ${used} seconds. Your best: ${best[key]} s.`;
+      scrH.innerHTML = lastLvl ? T('All three are back <em>in colour.</em>') : T('The colour is <em>back.</em>');
+      scrP.textContent = T('{name} in {n} seconds. Your best: {best} s.', { name: LEVELS[lvl].name, n: used, best: best[key] });
       if (dare && dare.p === lvl) {
         const who = dare.by || 'your friend', d = dare.t - used;
-        scrP.textContent = d > 0 ? `${used} seconds. You beat ${who} by ${d}.` : d < 0 ? `${used} seconds. ${who[0].toUpperCase() + who.slice(1)} is still ${-d} ahead.` : `${used} seconds. A tie with ${who}.`;
+        scrP.textContent = d > 0 ? T('{n} seconds. You beat {who} by {d}.', { n: used, who, d }) : d < 0 ? T('{n} seconds. {who} is still {d} ahead.', { n: used, who: who[0].toUpperCase() + who.slice(1), d: -d }) : T('{n} seconds. A tie with {who}.', { n: used, who });
       }
-      scrBtn.textContent = lastLvl ? 'Play again' : 'Next painting'; scrBtn.onclick = () => { if (lastLvl) LEVELS = draw3(); start(lastLvl ? 0 : lvl + 1); };
+      scrBtn.textContent = lastLvl ? T('Play again') : T('Next painting'); scrBtn.onclick = () => { if (lastLvl) LEVELS = draw3(); start(lastLvl ? 0 : lvl + 1); };
       // keep the painting as the player left it, strokes and all
       const sc = Math.max(1, Math.min(img.naturalWidth, 1400) / cv.width);
       shot = document.createElement('canvas'); shot.width = Math.round(cv.width * sc); shot.height = Math.round(cv.height * sc);
@@ -105,8 +105,8 @@
       if (S) shareBtn.hidden = false;
       if (NET) { if (S && S.getName()) post(lvl, used); else join.hidden = false; }
     } else {
-      scrH.innerHTML = 'Almost <em>there.</em>'; scrP.textContent = `You brought back ${pct}%. The grey won this time.`;
-      scrBtn.textContent = 'Try again'; scrBtn.onclick = () => start(lvl);
+      scrH.innerHTML = T('Almost <em>there.</em>'); scrP.textContent = T('You brought back {pct}%. The grey won this time.', { pct });
+      scrBtn.textContent = T('Try again'); scrBtn.onclick = () => start(lvl);
     }
   }
   function pos(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
@@ -170,9 +170,9 @@
   requestAnimationFrame(frame);
   scrBtn.onclick = () => start(dare ? dare.p : 0);
   if (dare) {
-    scrH.innerHTML = `${dare.by || 'A friend'} did it in <em>${dare.t} seconds.</em>`;
-    scrP.textContent = `${LEVELS[dare.p].name} was grey, and they brought the colour back. Can you do it faster?`;
-    scrBtn.textContent = 'Take the challenge';
+    scrH.innerHTML = T('{by} did it in <em>{t} seconds.</em>', { by: dare.by || T('A friend'), t: dare.t });
+    scrP.textContent = T('"{name}" was grey, and they brought the colour back. Can you do it faster?', { name: LEVELS[dare.p].name });
+    scrBtn.textContent = T('Take the challenge');
   }
   const first = dare ? dare.p : 0;
 
@@ -181,14 +181,14 @@
     const w = lastWin; if (!w || !shot) return;
     const L = w.L;
     S.open({
-      title: 'Your painting, <em>your time.</em>', lede: 'Send it to a friend. The link opens the same painting with your time to beat.',
-      kicker: 'Bring the colour back', art: shot, fit: 'contain',
-      head: [{ t: 'I brought the colour' }, { t: 'back.', i: 1 }],
-      sub: n => `${L.name} by YASSIN. Colour saved in ${w.used} seconds${n ? ' by ' + n : ''}.`,
-      facts: n => [['Painting', L.name], ['Time', w.used + ' s'], n ? ['Saved by', n] : null],
-      foot: 'Can you beat it?',
+      title: T('Your painting, <em>your time.</em>'), lede: T('Send it to a friend. The link opens the same painting with your time to beat.'),
+      kicker: T('Bring the colour back'), art: shot, fit: 'contain',
+      head: [{ t: T('I brought the colour') }, { t: T('back.'), i: 1 }],
+      sub: n => n ? T('{name} by YASSIN. Colour saved in {n} seconds by {who}.', { name: L.name, n: w.used, who: n }) : T('{name} by YASSIN. Colour saved in {n} seconds.', { name: L.name, n: w.used }),
+      facts: n => [[T('Painting'), L.name], [T('Time'), T('{n} s', { n: w.used })], n ? [T('Saved by'), n] : null],
+      foot: T('Can you beat it?'),
       url: n => new URL(`game.html?p=${encodeURIComponent(L.id)}&r=${w.lvl + 1}&t=${w.used}${n ? '&by=' + encodeURIComponent(n) : ''}`, location.href).href,
-      text: () => `I brought the colour back to "${L.name}" in ${w.used} seconds. Can you beat it?`,
+      text: () => T('I brought the colour back to "{name}" in {n} seconds. Can you beat it?', { name: L.name, n: w.used }),
       file: 'yassin-' + L.name.toLowerCase().replace(/[^a-z]+/g, '-') + '.png',
       onClose: () => { if (NET && S.getName() && !w.sent) post(w.lvl, w.used); }
     });
@@ -209,7 +209,7 @@
         const h = document.createElement('h3'); h.textContent = ROUND[i]; d.appendChild(h);
         const ol = document.createElement('ol');
         tops[i].forEach(r => { const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b'); a.textContent = r.name; a.dir = 'auto'; b.textContent = r.secs + ' s'; if (me && r.name.toLowerCase() === me) li.className = 'me'; li.append(a, b); ol.appendChild(li); });
-        if (!tops[i].length) { const p = document.createElement('p'); p.textContent = 'No one yet this week. Be the first name here.'; d.appendChild(p); } else d.appendChild(ol);
+        if (!tops[i].length) { const p = document.createElement('p'); p.textContent = T('No one yet this week. Be the first name here.'); d.appendChild(p); } else d.appendChild(ol);
         cols.appendChild(d);
       });
       return tops;
@@ -221,7 +221,7 @@
     join.hidden = true;
     api('game_scores', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ level: l, secs, name }) }).then(r => r.ok ? board() : []).then(tops => {
       const k = (tops[l] || []).findIndex(r => r.name.toLowerCase() === name.toLowerCase());
-      if (k >= 0 && state === 'end') rank.textContent = `You are number ${k + 1} on this week's board.`;
+      if (k >= 0 && state === 'end') rank.textContent = T("You are number {k} on this week's board.", { k: k + 1 });
     }).catch(() => {});
   }
   if (join) join.addEventListener('submit', e => {

@@ -8,7 +8,10 @@
 
   /* 1. Title: split into letters, rise in, then lean away from the mouse */
   const word = T.textContent.trim(); T.textContent = ''; T.setAttribute('aria-label', word);
-  const L = [...word].map(ch => { const o = document.createElement('span'); o.className = 'wl'; o.setAttribute('aria-hidden', 'true'); const i = document.createElement('i'); i.textContent = ch; o.appendChild(i); T.appendChild(o); return i; });
+  // Arabic letters join: each loose letter keeps its joined shape with an invisible joiner on the sides that touch
+  const chars = [...word], AR = /[\u0600-\u06FF]/, NJ = 'اأإآءدذرزوؤة', Z = '\u200d';
+  const shape = (ch, k) => !AR.test(ch) ? ch : (k > 0 && AR.test(chars[k - 1]) && !NJ.includes(chars[k - 1]) ? Z : '') + ch + (k < chars.length - 1 && AR.test(chars[k + 1]) && !NJ.includes(ch) ? Z : '');
+  const L = chars.map((ch, k) => { const o = document.createElement('span'); o.className = 'wl'; o.setAttribute('aria-hidden', 'true'); const i = document.createElement('i'); i.textContent = shape(ch, k); o.appendChild(i); T.appendChild(o); return i; });
   if (!reduce) {
     gsap.from(L, { yPercent: 110, rotate: 6, duration: 1.3, ease: 'expo.out', stagger: .07, delay: .15, onComplete: () => T.querySelectorAll('.wl').forEach(w => w.classList.add('open')) });
     gsap.from('.wh-main .wh-l, .wh-main .wh-link', { opacity: 0, y: 24, duration: 1.1, ease: 'power3.out', stagger: .12, delay: .55 });
