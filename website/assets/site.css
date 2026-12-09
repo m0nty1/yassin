@@ -130,6 +130,9 @@ h1.page em,h2 em{font-style:italic}
 .filters button{font:inherit;font-size:14px;border:1px solid var(--rule);background:transparent;padding:8px 16px;border-radius:999px;cursor:pointer;color:var(--ink-soft);transition:all .25s}
 .filters button.on,.filters button:hover{background:var(--ink);color:var(--white);border-color:var(--ink)}
 .grid{columns:3 300px;column-gap:28px;margin-top:44px;padding-bottom:16vh}
+.grid.g4{columns:4 230px;column-gap:24px}
+@media(max-width:700px){.grid.g4{columns:2;column-gap:12px}.grid.g4 figcaption span{display:none}.grid.g4 figcaption b{font-size:15px;line-height:1.25}}
+.grid .card img[height]{height:auto}
 .card{break-inside:avoid;margin:0 0 34px;cursor:pointer}
 .card.off{display:none}
 .card .pic{overflow:hidden;background:var(--linen);position:relative}

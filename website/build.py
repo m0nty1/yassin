@@ -86,6 +86,20 @@ def variants(src):
             im.save(dst, 'WEBP', quality=82 if w >= 1800 or w == W else 80, method=6)
         out.append((f'img/r/{dst.name}', w))
     _VC[src] = (out, (W, Hh)); return _VC[src]
+TW = (360, 640, 960)
+GRIDW = '(max-width:700px) 46vw, (max-width:1100px) 31vw, 22vw'
+def thumb(src, sizes, alt=''):
+    """Light grid picture: small WebP copies (q66) made only for the grid; the big view still uses variants()."""
+    p = (HERE / src).resolve(); W, Hh = _Im.open(p).size; v = []
+    for w in sorted({min(w, W) for w in TW}):
+        dst = HERE / 'img' / 'r' / f'{p.stem}-t{w}.webp'
+        if not dst.exists():
+            im = _Im.open(p).convert('RGB')
+            if w < W: im = im.resize((w, round(Hh * w / W)), _Im.LANCZOS)
+            im.save(dst, 'WEBP', quality=66, method=6)
+        v.append((f'img/r/{dst.name}', w))
+    h = round(Hh * v[-1][1] / W)
+    return f'<img src="{v[min(1, len(v)-1)][0]}" srcset="{", ".join(f"{u} {w}w" for u, w in v)}" sizes="{sizes}" width="{v[-1][1]}" height="{h}" alt="{alt}" loading="lazy" decoding="async">'
 def big(src):
     return variants(src)[0][-1][0]
 def pic(src, sizes, alt='', lazy=True):
@@ -96,19 +110,10 @@ def pic(src, sizes, alt='', lazy=True):
 
 # ---------- data ----------
 P = '../identity/img/'
-WORKS = [
-    ('img/whale.jpg', 'The Whale', 'animals'), ('img/paperboat.jpg', 'Paper Boat', 'places'),
-    (P+'p0118.jpg', 'Yellow Flowers', 'flowers'), (P+'i2370.jpg', 'Hands and Yellow Flowers', 'flowers'),
-    (P+'p0104.jpg', 'The Field', 'places'), (P+'a107.jpg', 'Street Cat', 'animals'),
-    (P+'p0105.jpg', 'Stone Head', 'stone'), (P+'i1839.jpg', 'The Eye', 'places'),
-    (P+'i2268.jpg', 'Flowers in a Glass', 'flowers'), (P+'b50.jpg', 'Dunes', 'places'),
-    (P+'p0121.jpg', 'Cat and Roses', 'animals'), (P+'alex.jpg', 'Stone Head on Red', 'stone'),
-    (P+'i1869.jpg', 'Two Women', 'people'), (P+'b85.jpg', 'The Reeds', 'places'),
-    (P+'p0120.jpg', 'Orange Flower', 'flowers'), (P+'a106.jpg', 'The Bearded Head', 'stone'),
-    (P+'i1867.jpg', 'Woman with Flowers', 'people'), (P+'b65.jpg', 'The Rose', 'people'),
-    (P+'j83.jpg', 'Blue', 'places'),
-]
-WCAT = {'flowers': 'Flowers', 'stone': 'Stone heads', 'places': 'Places', 'animals': 'Animals', 'people': 'People'}
+# Works page: Ayman's picks (Dec 2026). Data lives in works.json (also read by the 3D studio). Titles are working names.
+WORKS_DATA = json.load(open(HERE / 'works.json', encoding='utf-8'))
+WORKS = [(w['src'], w['en'], w['cat']) for w in WORKS_DATA]
+WCAT = {'egypt': 'Ancient Egypt', 'people': 'People', 'places': 'Places', 'flowers': 'Flowers', 'animals': 'Animals', 'dreams': 'Dreams', 'stories': 'Stories'}
 
 C = 'img/clothes/'
 CLOTHES = [  # (front, back or None, working name, category)
@@ -287,12 +292,16 @@ def slug(t):
     return re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
 
 def page_works():
-    items = [{'id': 'w-' + slug(t), 'src': big(s), 'title': t, 'cat': WCAT[c],
-              'rows': [['Artist', 'YASSIN'], ['Medium', 'Original painting'], ['Edition', 'One of one']]} for s, t, c in WORKS]
-    cards = ''.join(f'<figure class="card paint" data-c="{c}" data-i="{i}"><div class="pic">{pic(s, GRID3, t)}</div><figcaption><b>{t}</b><span>{WCAT[c]}</span></figcaption></figure>' for i, (s, t, c) in enumerate(WORKS))
+    def rows(w):
+        r = [['Artist', 'YASSIN']] + ([['Arabic title', w['ar']]] if w['ar'] else []) + [['Medium', w['med'] or 'Original painting']]
+        if w['size']: r.append(['Size', w['size']])
+        if w['year']: r.append(['Year', w['year']])
+        return r + [['Edition', 'One of one']]
+    items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w)} for w in WORKS_DATA]
+    cards = ''.join(f'<figure class="card paint" data-c="{c}" data-i="{i}"><div class="pic">{thumb(s, GRIDW, t)}</div><figcaption><b>{t}</b><span>{WCAT[c]}</span></figcaption></figure>' for i, (s, t, c) in enumerate(WORKS))
     return head('Works · YASSIN', 'Original paintings by YASSIN.') + nav('Works') + phead(
         'Works', 'Every painting on <em>its own wall.</em>', 'Open a painting. If it speaks to you, ask for it.', 'IMG_1003', '<a class="more st-link" href="studio.html">Or walk through the studio and see them on the wall</a>' + filters(WCAT)) + f'''
-<main class="wrap"><div class="grid" id="grid">{cards}</div></main>
+<main class="wrap"><div class="grid g4" id="grid">{cards}</div></main>
 ''' + contact_band() + footer() + product_view('painting') + SCRIPTS + f'''<script>
 products({json.dumps(items)});
 </script>
