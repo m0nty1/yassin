@@ -28,7 +28,7 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 renderer.shadowMap.autoUpdate = false;   // the building never moves: shadows are redrawn only now and then, for the people walking
 let shadowEvery = touch ? 0 : 3, frameNo = 0, slow = 0, quality = 0;
 root.prepend(renderer.domElement);
-renderer.domElement.setAttribute('aria-label', 'A 3D walk through the studio');
+renderer.domElement.setAttribute('aria-label', T('A 3D walk through the studio'));
 
 const scene = new THREE.Scene();
 const BG = new THREE.Color('#AEB4B9');
@@ -152,7 +152,7 @@ const triTex = canvasTex(1024, 1024, (g, w, h) => {
 
 // ---------- the building ----------
 const works = [], clickables = [];
-const CATS = { egypt: 'Ancient Egypt', people: 'People', places: 'Places', flowers: 'Flowers', animals: 'Animals', dreams: 'Dreams', stories: 'Stories' };
+const CATS = { egypt: T('Ancient Egypt'), people: T('People'), places: T('Places'), flowers: T('Flowers'), animals: T('Animals'), dreams: T('Dreams'), stories: T('Stories') };
 let floorMesh, COLL = [], spawn, logoTick = null;
 const PACK = window.STUDIO_PACK || null;
 const WHITE = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9' }), plasterTex, .42);
@@ -643,8 +643,8 @@ function netIn(m) {
   if (!o) {
     if (others.size >= 8) return; o = visitor(m.c | 0); o.x = m.x; o.z = m.z; o.ry = m.r || 0; o.ph = 0; o.sw = 0; others.set(m.id, o);
     // the friend who sent the link, or the friend who came through yours, gets a small name over the head
-    if (invite && m.id === invite.id) o.G.add(nameTag(invite.by || 'Your friend'));
-    else if (m.w === me.id) { o.G.add(nameTag('Your friend')); friendIn = performance.now(); }
+    if (invite && m.id === invite.id) o.G.add(nameTag(invite.by || T('Your friend')));
+    else if (m.w === me.id) { o.G.add(nameTag(T('Your friend'))); friendIn = performance.now(); }
   }
   o.tx = Math.max(-40, Math.min(40, m.x)); o.tz = Math.max(-120, Math.min(40, m.z)); o.tr = +m.r || 0; o.seen = performance.now();
 }
@@ -689,7 +689,7 @@ function netTick(dt, t) {
   }
   if (frameNo % 30 === 0) {
     if (!liveEl) { liveEl = document.createElement('p'); liveEl.className = 'st-live'; liveEl.setAttribute('aria-live', 'polite'); root.appendChild(liveEl); }
-    const n = others.size; liveEl.textContent = friendIn && performance.now() - friendIn < 9000 ? 'Your friend just walked in' : n ? (n === 1 ? '1 other visitor is here now' : n + ' other visitors are here now') : ''; liveEl.classList.toggle('on', !!n);
+    const n = others.size; liveEl.textContent = friendIn && performance.now() - friendIn < 9000 ? T('Your friend just walked in') : n ? (n === 1 ? T('1 other visitor is here now') : T('{n} other visitors are here now', { n })) : ''; liveEl.classList.toggle('on', !!n);
   }
 }
 
@@ -824,7 +824,7 @@ const tween = (to, ms) => { anim = { from: { p: pos.clone(), yaw, pitch }, to, t
 function open(w) {
   focus = w; walkTo = null;
   if (locked) document.exitPointerLock();
-  ui.title.textContent = w.name || 'Untitled'; ui.title.dir = 'auto'; ui.cat.textContent = CATS[w.cat] || 'Gallery ' + (w.room + 1); ui.facts.textContent = w.facts || 'Original painting'; ui.card.hidden = false;
+  ui.title.textContent = w.name || T('Untitled'); ui.title.dir = 'auto'; ui.cat.textContent = CATS[w.cat] || T('Gallery') + ' ' + (w.room + 1); ui.facts.textContent = w.facts || T('Original painting'); ui.card.hidden = false;
   const sb = document.getElementById('stSnap'); if (sb) sb.hidden = !window.YShare || (window.STUDIO_NOSHARE || []).includes(w.id);
   const v = viewFor(w);
   let dy = v.yaw - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); v.yaw = yaw + dy;
@@ -901,16 +901,16 @@ if (snapBtn) snapBtn.onclick = () => {
   snapBtn.disabled = true;
   Promise.all([visitorNo(), SH.ready()]).then(([no]) => {
     snapBtn.disabled = false; if (focus !== w) return;
-    const art = photo(w), title = w.title || 'a painting', day = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    const art = photo(w), title = w.title || T('a painting'), day = fmtDate(new Date());
     SH.open({
-      title: 'A souvenir from <em>the museum.</em>', lede: 'That is you, in front of the painting you stopped at. Keep it, or send it to someone who should see this place.',
-      kicker: 'The museum', art, fit: 'cover',
-      head: [{ t: 'I walked through' }, { t: 'the museum.', i: 1 }],
-      sub: n => `${n || (art.friends ? 'Me' : 'One visitor')}${art.friends ? ' and ' + (art.friends > 1 ? 'friends' : 'a friend') : ''}, in front of “${title}”.`,
-      facts: n => [['Admit one', n || 'Visitor'], no ? ['Visitor no.', String(no).padStart(5, '0')] : null, ['Date', day]],
-      foot: 'Come and walk in.',
+      title: T('A souvenir from <em>the museum.</em>'), lede: T('That is you, in front of the painting you stopped at. Keep it, or send it to someone who should see this place.'),
+      kicker: T('The museum'), art, fit: 'cover',
+      head: [{ t: T('I walked through') }, { t: T('the museum.'), i: 1 }],
+      sub: n => { const who = n || (art.friends ? T('Me') : T('One visitor')); return T('{who}, in front of “{title}”.', { who: art.friends ? T(art.friends > 1 ? '{who} and friends' : '{who} and a friend', { who }) : who, title }); },
+      facts: n => [[T('Admit one'), n || T('Visitor')], no ? [T('Visitor no.'), String(no).padStart(5, '0')] : null, [T('Date'), day]],
+      foot: T('Come and walk in.'),
       url: () => new URL('studio.html?w=' + encodeURIComponent(w.id), location.href).href,
-      text: () => `I walked through YASSIN's museum and stopped at "${title}". Come and see it.`,
+      text: () => T('I walked through YASSIN\'s museum and stopped at "{title}". Come and see it.', { title }),
       file: 'yassin-museum.png'
     });
   });
@@ -919,19 +919,19 @@ if (snapBtn) snapBtn.onclick = () => {
 const invite = (() => { const q = new URLSearchParams(location.search), id = (q.get('with') || '').replace(/[^a-z0-9]/g, '').slice(0, 10); return id ? { id, by: SH ? SH.cleanName(q.get('by')) : '' } : null; })();
 if (invite) {
   const k = ui.intro.querySelector('.kicker'), h = ui.intro.querySelector('h1'), l = ui.intro.querySelector('.lede');
-  if (k) k.textContent = 'You are invited';
-  if (h) h.innerHTML = '<small>Come inside,</small>Walk it <em>together.</em>';
-  if (l) l.textContent = `${invite.by || 'Your friend'} is inside the museum right now. Walk in and you will find them near where you start.`;
+  if (k) k.textContent = T('You are invited');
+  if (h) h.innerHTML = T('<small>Come inside,</small>Walk it <em>together.</em>');
+  if (l) l.textContent = T('{name} is inside the museum right now. Walk in and you will find them near where you start.', { name: invite.by || T('Your friend') });
 }
 const inviteNow = () => {
   if (!SH) return;
   if (locked) document.exitPointerLock();
   const deg = Math.round(yaw * 180 / Math.PI);
   SH.open({
-    title: 'Walk it <em>together.</em>', lede: 'Send this link to a friend. If they open it while you are still inside, they walk in right beside you and you see each other.',
-    go: 'Send the link',
+    title: T('Walk it <em>together.</em>'), lede: T('Send this link to a friend. If they open it while you are still inside, they walk in right beside you and you see each other.'),
+    go: T('Send the link'),
     url: n => new URL(`studio.html?at=${pos.x.toFixed(1)},${pos.z.toFixed(1)},${deg}&with=${me.id}${n ? '&by=' + encodeURIComponent(n) : ''}`, location.href).href,
-    text: n => `${n ? n + ' is' : 'I am'} inside YASSIN's museum right now. Come and walk through it with me.`
+    text: n => n ? T('{name} is inside YASSIN\'s museum right now. Come and walk through it with me.', { name: n }) : T('I am inside YASSIN\'s museum right now. Come and walk through it with me.')
   });
 };
 if (inviteBtn) inviteBtn.onclick = inviteNow;

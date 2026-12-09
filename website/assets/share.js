@@ -7,23 +7,26 @@
   const getName = () => { try { return cleanName(localStorage.getItem('yassin-name')); } catch (e) { return ''; } };
   const setName = n => { try { localStorage.setItem('yassin-name', cleanName(n)); } catch (e) {} };
   let mark = null;
-  const markReady = new Promise(res => { const im = new Image(); im.onload = () => { mark = im; res(); }; im.onerror = res; im.src = 'assets/mark.svg'; });
-  const fontsReady = () => document.fonts && document.fonts.load ? Promise.all(['500 80px "Playfair Display"', 'italic 500 80px "Playfair Display"', '500 30px Inter', '600 30px Inter'].map(f => document.fonts.load(f))).catch(() => {}) : Promise.resolve();
+  const markReady = new Promise(res => { const im = new Image(); im.onload = () => { mark = im; res(); }; im.onerror = res; im.src = (window.ROOT || '') + 'assets/mark.svg'; });
+  const RTL = !!window.RTL;  // Arabic pages: the card reads from the right, in Arabic letters
+  const SERIF = RTL ? 'Alexandria, Tahoma, sans-serif' : '"Playfair Display", Georgia, serif', SANS = RTL ? 'Alexandria, Tahoma, sans-serif' : 'Inter, Arial, sans-serif';
+  const hfont = (i, sz) => RTL ? (i ? `700 ${sz * 1.1}px "Aref Ruqaa", Alexandria, serif` : `500 ${sz}px ${SERIF}`) : `${i ? 'italic ' : ''}500 ${sz}px ${SERIF}`;
+  const fontsReady = () => document.fonts && document.fonts.load ? Promise.all((RTL ? ['500 80px Alexandria', '400 30px Alexandria', '700 80px "Aref Ruqaa"'] : []).concat(['500 80px "Playfair Display"', 'italic 500 80px "Playfair Display"', '500 30px Inter', '600 30px Inter']).map(f => document.fonts.load(f))).catch(() => {}) : Promise.resolve();
 
   // words in a row, some of them italic, wrapped to a width
   function rich(g, parts, x, y, maxW, size, lh) {
     const words = [];
     parts.forEach(p => String(p.t).split(/\s+/).filter(Boolean).forEach(w => words.push({ w, i: !!p.i })));
-    const font = i => `${i ? 'italic ' : ''}500 ${size}px "Playfair Display", Georgia, serif`;
+    const font = i => hfont(i, size);
     // one line when it nearly fits: shrink a little before wrapping
-    const whole = sz => words.reduce((t, o) => { g.font = `${o.i ? 'italic ' : ''}500 ${sz}px "Playfair Display", Georgia, serif`; return t + g.measureText(o.w).width + sz * .26; }, -sz * .26);
+    const whole = sz => words.reduce((t, o) => { g.font = hfont(o.i, sz); return t + g.measureText(o.w).width + sz * .26; }, -sz * .26);
     for (let sz = size; sz >= size * .8; sz -= 2) if (whole(sz) <= maxW) { size = sz; break; }
     let cx = x, lines = 1;
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     words.forEach(o => {
       g.font = font(o.i); const ww = g.measureText(o.w).width, sp = size * .26;
       if (cx > x && cx + ww > x + maxW) { cx = x; y += lh; lines++; }
-      g.fillStyle = o.i ? SUND : INK; g.fillText(o.w, cx, y); cx += ww + sp;
+      g.fillStyle = o.i ? SUND : INK; g.fillText(o.w, RTL ? 2 * x + maxW - cx - ww : cx, y); cx += ww + sp;  // Arabic: the same flow, mirrored
     });
     return y;
   }
@@ -38,11 +41,12 @@
     g.fillStyle = BG; g.fillRect(0, 0, W, H);
     // top: the mark, the name, and where this came from
     if (mark) { const mh = 92, mw = mh * mark.naturalWidth / mark.naturalHeight || 75; g.drawImage(mark, PAD - 6, 78, mw, mh); }
+    if (RTL) g.direction = 'rtl';
     g.fillStyle = INK; g.font = '600 30px Inter, Arial, sans-serif'; g.textBaseline = 'middle';
     try { g.letterSpacing = '9px'; } catch (e) {}
     g.textAlign = 'left'; g.fillText('YASSIN', PAD + 92, 126);
-    g.fillStyle = SUND; g.font = '600 22px Inter, Arial, sans-serif'; try { g.letterSpacing = '5px'; } catch (e) {}
-    g.textAlign = 'right'; g.fillText((o.kicker || '').toUpperCase(), W - PAD, 126);
+    g.fillStyle = SUND; g.font = RTL ? `500 28px ${SANS}` : '600 22px Inter, Arial, sans-serif'; try { g.letterSpacing = RTL ? '0px' : '5px'; } catch (e) {}
+    g.textAlign = 'right'; g.fillText(RTL ? (o.kicker || '') : (o.kicker || '').toUpperCase(), W - PAD, 126);
     try { g.letterSpacing = '0px'; } catch (e) {}
     // the picture
     const ax = PAD, ay = 214, aw = W - PAD * 2, ah = 1010, a = o.art;
@@ -61,24 +65,24 @@
     // the line
     let y = rich(g, o.head, PAD, Math.round(dy + dh + (1612 - dy - dh - 150) / 2 + 70), W - PAD * 2, 78, 90);
     const sub = typeof o.sub === 'function' ? o.sub(name) : o.sub;
-    if (sub) { y += 62; g.fillStyle = GREY; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; fitText(g, sub, W - PAD * 2, 400, 34, 'Inter, Arial, sans-serif'); g.fillText(sub, PAD, y); }
+    if (sub) { y += RTL ? 74 : 62; g.fillStyle = GREY; g.textAlign = RTL ? 'right' : 'left'; g.textBaseline = 'alphabetic'; fitText(g, sub, W - PAD * 2, 400, 34, SANS); g.fillText(sub, RTL ? W - PAD : PAD, y); }
     // the stub, like a ticket
     const ty = 1612, facts = (typeof o.facts === 'function' ? o.facts(name) : o.facts || []).filter(f => f && f[1]);
     g.strokeStyle = RULE; g.lineWidth = 3; g.setLineDash([10, 12]); g.beginPath(); g.moveTo(PAD, ty); g.lineTo(W - PAD, ty); g.stroke(); g.setLineDash([]);
     g.fillStyle = BG; [PAD - 84, W - PAD + 84].forEach(x => { g.beginPath(); g.arc(x, ty, 40, 0, 7); g.fill(); });
     const colW = (W - PAD * 2) / Math.max(1, facts.length);
     facts.forEach((f, i) => {
-      const x = PAD + i * colW; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-      g.fillStyle = GREY; g.font = '600 20px Inter, Arial, sans-serif'; try { g.letterSpacing = '4px'; } catch (e) {}
-      g.fillText(String(f[0]).toUpperCase(), x, ty + 62);
+      const x = RTL ? W - PAD - i * colW : PAD + i * colW; g.textAlign = RTL ? 'right' : 'left'; g.textBaseline = 'alphabetic';
+      g.fillStyle = GREY; g.font = RTL ? `500 24px ${SANS}` : '600 20px Inter, Arial, sans-serif'; try { g.letterSpacing = RTL ? '0px' : '4px'; } catch (e) {}
+      g.fillText(RTL ? String(f[0]) : String(f[0]).toUpperCase(), x, ty + 62);
       try { g.letterSpacing = '0px'; } catch (e) {}
-      g.fillStyle = INK; fitText(g, String(f[1]), colW - 28, 500, 44, '"Playfair Display", Georgia, serif'); g.fillText(String(f[1]), x, ty + 122);
+      g.fillStyle = INK; fitText(g, String(f[1]), colW - 28, 500, 44, SERIF); g.fillText(String(f[1]), x, ty + 122);
     });
     // foot
-    g.fillStyle = SUN; g.fillRect(PAD, H - 118, 54, 6);
-    g.textBaseline = 'alphabetic'; g.fillStyle = INK; g.font = '500 30px Inter, Arial, sans-serif'; g.textAlign = 'left'; g.fillText(o.foot || '', PAD, H - 62);
-    g.font = '600 30px Inter, Arial, sans-serif'; g.textAlign = 'right'; g.fillText(SITE, W - PAD, H - 62);
-    g.fillStyle = SUND; g.font = '600 26px Inter, Arial, sans-serif'; g.fillText(TAG, W - PAD, H - 108);
+    g.fillStyle = SUN; g.fillRect(RTL ? W - PAD - 54 : PAD, H - 118, 54, 6);
+    g.textBaseline = 'alphabetic'; g.fillStyle = INK; g.font = `500 30px ${SANS}`; g.textAlign = RTL ? 'right' : 'left'; g.fillText(o.foot || '', RTL ? W - PAD : PAD, H - 62);
+    g.direction = 'ltr'; g.font = '600 30px Inter, Arial, sans-serif'; g.textAlign = RTL ? 'left' : 'right'; g.fillText(SITE, RTL ? PAD : W - PAD, H - 62);
+    g.fillStyle = SUND; g.font = '600 26px Inter, Arial, sans-serif'; g.fillText(TAG, RTL ? PAD : W - PAD, H - 108);
     return c;
   }
   const toBlob = c => new Promise(res => c.toBlob(res, 'image/png'));
@@ -87,14 +91,14 @@
   let el = null, cur = null, blob = null, timer = 0;
   function build() {
     el = document.createElement('div'); el.className = 'shr'; el.hidden = true; el.setAttribute('data-lenis-prevent', '');
-    el.innerHTML = `<div class="shr-in" role="dialog" aria-modal="true" aria-label="Share">
-      <button class="shr-x" type="button" aria-label="Close">×</button>
-      <div class="shr-pic"><img alt="Your card"></div>
+    el.innerHTML = `<div class="shr-in" role="dialog" aria-modal="true" aria-label="${T('Share')}">
+      <button class="shr-x" type="button" aria-label="${T('Close')}">×</button>
+      <div class="shr-pic"><img alt="${T('Your card')}"></div>
       <div class="shr-side">
         <h3></h3><p class="shr-p"></p>
-        <label class="shr-name"><span>Your name on it (optional)</span><input type="text" maxlength="16" autocomplete="given-name" placeholder="Your name"></label>
-        <div class="shr-btns"><button class="btn fill shr-go" type="button">Share</button><button class="btn shr-save" type="button">Save the picture</button></div>
-        <div class="shr-links"><a class="shr-wa" target="_blank" rel="noopener">WhatsApp</a><a class="shr-x2" target="_blank" rel="noopener">X</a><a class="shr-fb" target="_blank" rel="noopener">Facebook</a><button class="shr-copy" type="button">Copy the link</button></div>
+        <label class="shr-name"><span>${T('Your name on it (optional)')}</span><input type="text" maxlength="16" autocomplete="given-name" placeholder="${T('Your name')}"></label>
+        <div class="shr-btns"><button class="btn fill shr-go" type="button">${T('Share')}</button><button class="btn shr-save" type="button">${T('Save the picture')}</button></div>
+        <div class="shr-links"><a class="shr-wa" target="_blank" rel="noopener">WhatsApp</a><a class="shr-x2" target="_blank" rel="noopener">X</a><a class="shr-fb" target="_blank" rel="noopener">Facebook</a><button class="shr-copy" type="button">${T('Copy the link')}</button></div>
         <small class="shr-note" aria-live="polite"></small>
       </div></div>`;
     document.body.appendChild(el);
@@ -114,7 +118,7 @@
       } catch (e) { if (e && e.name === 'AbortError') return; }
       copy();
     };
-    q('.shr-save').onclick = () => { if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = cur.file || 'yassin.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); note('Saved. Post it to your story with ' + TAG + '.'); done(); };
+    q('.shr-save').onclick = () => { if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = cur.file || 'yassin.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); note(T('Saved. Post it to your story with {tag}.', { tag: TAG })); done(); };
     q('.shr-copy').onclick = copy;
   }
   const url = () => (typeof cur.url === 'function' ? cur.url(getName()) : cur.url) || location.href;
@@ -122,7 +126,7 @@
   const done = () => { if (cur && cur.onShare) cur.onShare(getName()); };
   function copy() {
     const u = url();
-    const ok = () => note('Link copied.');
+    const ok = () => note(T('Link copied.'));
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, () => note(u)); else note(u);
     done();
   }
@@ -142,10 +146,10 @@
     if (!el) build();
     cur = o; blob = null;
     const q = s => el.querySelector(s);
-    q('h3').innerHTML = o.title || 'Yours to <em>keep.</em>'; q('.shr-p').textContent = o.lede || '';
+    q('h3').innerHTML = o.title || T('Yours to <em>keep.</em>'); q('.shr-p').textContent = o.lede || '';
     q('input').value = getName(); note('');
     el.classList.toggle('link', !o.art); q('.shr-save').hidden = !o.art;
-    q('.shr-go').textContent = o.go || 'Share';
+    q('.shr-go').textContent = o.go || T('Share');
     el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));
     return render();
   }

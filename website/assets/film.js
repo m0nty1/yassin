@@ -141,7 +141,7 @@
   stage.addEventListener('pointerover', e => {
     const a = e.target.closest('a,button,.th img');
     curEl.classList.toggle('big', !!a && !e.target.closest('.ticks'));
-    curEl.querySelector('span').textContent = a && a.closest('.btns') ? 'Go' : 'Open';
+    curEl.querySelector('span').textContent = a && a.closest('.btns') ? T('Go') : T('Open');
   });
   // thumbnails tilt toward the brush
   document.querySelectorAll('.pn .th img').forEach(im => {

@@ -11,9 +11,9 @@
   const find = document.getElementById('find'), POOL = window.FIND_WORKS || [];
   if (find && POOL.length) {
     const QUIZ = [
-      { q: 'Pick an hour.', a: ['First light', 'Noon', 'Sunset', 'Late at night'] },
-      { q: 'Where would you rather be right now?', a: [['By the water', 'places'], ['In a garden', 'flowers'], ['Among old stones', 'egypt'], ['With people I love', 'people']] },
-      { q: 'Pick a word.', a: [['Quiet', null], ['Wild', 'animals'], ['Dreaming', 'dreams'], ['Curious', 'stories']] }
+      { q: T('Pick an hour.'), a: [T('First light'), T('Noon'), T('Sunset'), T('Late at night')] },
+      { q: T('Where would you rather be right now?'), a: [[T('By the water'), 'places'], [T('In a garden'), 'flowers'], [T('Among old stones'), 'egypt'], [T('With people I love'), 'people']] },
+      { q: T('Pick a word.'), a: [[T('Quiet'), null], [T('Wild'), 'animals'], [T('Dreaming'), 'dreams'], [T('Curious'), 'stories']] }
     ];
     const box = find.querySelector('.fd-box'), startBtn = find.querySelector('#fdStart');
     let step = 0, ans = [];
@@ -34,24 +34,24 @@
       box.textContent = '';
       const fig = el('figure', 'fd-res'), im = el('img'); im.src = w.src; im.alt = w.name; fig.appendChild(im);
       const side = el('div', 'fd-side');
-      side.append(el('small', 'fd-n', mine ? 'Your painting' : 'A painting chosen for you'));
-      const h = el('h3', 'fd-q'); h.append('It is ', el('em', '', w.name + '.')); side.appendChild(h);
-      side.appendChild(el('p', 'fd-p', 'Painted by Yassin. Keep the card, or open the painting and read about it.'));
+      side.append(el('small', 'fd-n', mine ? T('Your painting') : T('A painting chosen for you')));
+      const h = el('h3', 'fd-q'); h.append(T('It is') + ' ', el('em', '', w.name + '.')); side.appendChild(h);
+      side.appendChild(el('p', 'fd-p', T('Painted by Yassin. Keep the card, or open the painting and read about it.')));
       const row = el('div', 'fd-a');
-      const sh = el('button', 'btn fill', 'Share my painting'); sh.type = 'button';
+      const sh = el('button', 'btn fill', T('Share my painting')); sh.type = 'button';
       sh.onclick = () => loadImg(w.src).then(art => S.open({
-        title: 'This one is <em>yours.</em>', lede: 'Send it to a friend and ask which painting is theirs.',
-        kicker: 'Which painting is you?', art, fit: 'contain',
-        head: [{ t: 'My painting is' }, { t: w.name + '.', i: 1 }],
-        sub: n => `Painted by YASSIN${n ? '. Chosen for ' + n : ''}.`,
-        facts: n => [['Painting', w.name], ['Artist', 'YASSIN'], n ? ['Chosen for', n] : null],
-        foot: 'Which one is yours?',
+        title: T('This one is <em>yours.</em>'), lede: T('Send it to a friend and ask which painting is theirs.'),
+        kicker: T('Which painting is you?'), art, fit: 'contain',
+        head: [{ t: T('My painting is') }, { t: w.name + '.', i: 1 }],
+        sub: n => n ? T('Painted by YASSIN. Chosen for {name}.', { name: n }) : T('Painted by YASSIN.'),
+        facts: n => [[T('Painting'), w.name], [T('Artist'), T('YASSIN')], n ? [T('Chosen for'), n] : null],
+        foot: T('Which one is yours?'),
         url: () => new URL('works.html?find=' + encodeURIComponent(w.id), location.href).href,
-        text: () => `My painting is "${w.name}" by YASSIN. Which one is yours?`,
+        text: () => T('My painting is "{name}" by YASSIN. Which one is yours?', { name: w.name }),
         file: 'yassin-my-painting.png'
       }));
-      const see = el('button', 'btn', 'See the painting'); see.type = 'button'; see.onclick = () => window.worksPv && window.worksPv(w.pid);
-      const again = el('button', 'btn', mine ? 'Try again' : 'Find mine'); again.type = 'button'; again.onclick = () => { step = 0; ans = []; ask(); };
+      const see = el('button', 'btn', T('See the painting')); see.type = 'button'; see.onclick = () => window.worksPv && window.worksPv(w.pid);
+      const again = el('button', 'btn', mine ? T('Try again') : T('Find mine')); again.type = 'button'; again.onclick = () => { step = 0; ans = []; ask(); };
       if (mine) row.append(sh, see, again); else row.append(again, see);
       side.appendChild(row); box.append(fig, side);
     }
@@ -65,7 +65,7 @@
   // ---------- Clothing: put a look together ----------
   const look = document.getElementById('look'), L = window.LOOK || null;
   if (look && L) {
-    const rows = [['top', 'Top'], ['bottom', 'Bottom']], cur = { top: 0, bottom: 0 };
+    const rows = [['top', T('Top')], ['bottom', T('Bottom')]], cur = { top: 0, bottom: 0 };
     const rnd = k => Math.floor(Math.random() * L[k].length);
     const from = (qs.get('look') || '').split('-');
     rows.forEach(([k], i) => { const j = L[k].findIndex(p => p.id === from[i]); cur[k] = j >= 0 ? j : rnd(k); });
@@ -86,19 +86,19 @@
         cv.width = W; cv.height = H; g.fillStyle = '#FAF7F0'; g.fillRect(0, 0, W, H);
         [a, c].forEach((im, i) => { const x = i * (w + gap), s = Math.max(w / im.naturalWidth, H / im.naturalHeight) * .84, dw = im.naturalWidth * s, dh = im.naturalHeight * s; g.save(); g.beginPath(); g.rect(x, 0, w, H); g.clip(); g.fillStyle = '#FFFFFF'; g.fillRect(x, 0, w, H); g.drawImage(im, x + (w - dw) / 2, (H - dh) / 2, dw, dh); g.restore(); });
         S.open({
-          title: 'Your look, <em>painted by hand.</em>', lede: 'Send it to a friend. The link opens the same two pieces, and they can put their own together.',
-          kicker: 'Paintings you can wear', art: cv, fit: 'cover',
-          head: [{ t: 'My look,' }, { t: 'painted by hand.', i: 1 }],
-          sub: n => `${t.name} with ${b.name}${n ? '. Put together by ' + n : ''}.`,
-          facts: n => [['Top', t.name], ['Bottom', b.name], n ? ['Put together by', n] : null],
-          foot: 'Put yours together.',
+          title: T('Your look, <em>painted by hand.</em>'), lede: T('Send it to a friend. The link opens the same two pieces, and they can put their own together.'),
+          kicker: T('Paintings you can wear'), art: cv, fit: 'cover',
+          head: [{ t: T('My look,') }, { t: T('painted by hand.'), i: 1 }],
+          sub: n => n ? T('{top} with {bottom}. Put together by {name}.', { top: t.name, bottom: b.name, name: n }) : T('{top} with {bottom}.', { top: t.name, bottom: b.name }),
+          facts: n => [[T('Top'), t.name], [T('Bottom'), b.name], n ? [T('Put together by'), n] : null],
+          foot: T('Put yours together.'),
           url: () => new URL(`clothing.html?look=${t.id}-${b.id}`, location.href).href,
-          text: () => `My look from YASSIN: ${t.name} with ${b.name}. Every piece is painted by hand.`,
+          text: () => T('My look from YASSIN: {top} with {bottom}. Every piece is painted by hand.', { top: t.name, bottom: b.name }),
           file: 'yassin-my-look.png'
         });
       });
     };
-    if (qs.has('look')) { look.querySelector('.lk-l').textContent = 'A friend put this look together. Change it until it is yours.'; setTimeout(() => jump(look), 600); }
+    if (qs.has('look')) { look.querySelector('.lk-l').textContent = T('A friend put this look together. Change it until it is yours.'); setTimeout(() => jump(look), 600); }
     document.querySelectorAll('a[href="#look"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); jump(look); }));
   }
 })();

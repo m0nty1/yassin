@@ -97,7 +97,7 @@ function cartBadge() {
     const COLS = ['242,183,5', '47,93,158', '31,92,92', '200,55,45', '194,104,58'];
     const brush = ArtBrush(bx, { bristles: 12 });
     let px = -1, py = -1, ci = 0, travelled = 0;
-    const cur = document.createElement('div'); cur.className = 'cur'; cur.innerHTML = '<span>Open</span>'; document.body.appendChild(cur); document.documentElement.classList.add('art-cur');
+    const cur = document.createElement('div'); cur.className = 'cur'; cur.innerHTML = '<span>' + T('Open') + '</span>'; document.body.appendChild(cur); document.documentElement.classList.add('art-cur');
     let cx = -100, cy = -100, kx = -100, ky = -100;
     addEventListener('pointermove', e => {
       kx = e.clientX; ky = e.clientY; cur.classList.add('show');
@@ -113,7 +113,7 @@ function cartBadge() {
       const typing = e.target.closest('input,textarea,select,label');
       cur.classList.toggle('big', !!a && !typing);
       cur.classList.toggle('hide', !!typing);
-      cur.querySelector('span').textContent = e.target.closest('.card') ? 'Open' : 'Go';
+      cur.querySelector('span').textContent = e.target.closest('.card') ? T('Open') : T('Go');
     });
     (function loop() {
       requestAnimationFrame(loop);
@@ -137,14 +137,14 @@ function cartBadge() {
     data._subject = f.dataset.subject + (item ? ': ' + item : '');
     data._template = 'table';
     if (f.dataset.kind === 'order') {
-      const c = cart.get(); if (!c.length) { msg.textContent = 'Your cart is empty.'; return; }
+      const c = cart.get(); if (!c.length) { msg.textContent = T('Your cart is empty.'); return; }
       data.order = 'Y' + Date.now().toString(36).toUpperCase().slice(-6);
       data.items = c.map(x => `${x.q} × ${x.title} (size ${x.size}) ${x.price ? (x.q * x.price).toLocaleString('en-US') + ' EGP' : ''}`).join(' | ');
       data.total = c.reduce((s, x) => s + x.q * (x.price || 0), 0).toLocaleString('en-US') + ' EGP';
       if (data.country !== 'Egypt') { delete data.governorate; data.payment = 'To be agreed (outside Egypt)'; } else delete data.region;
       data._subject = 'New clothing order ' + data.order;
     }
-    btn.disabled = true; msg.textContent = 'Sending…';
+    btn.disabled = true; msg.textContent = T('Sending…');
     try {
       if (FORM_TO) {
         const r = await fetch('https://formsubmit.co/ajax/' + FORM_TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
@@ -152,7 +152,7 @@ function cartBadge() {
       } else { console.info('Demo form, nothing was sent:', data); await new Promise(r => setTimeout(r, 600)); }
       f.reset(); f.classList.add('sent'); msg.textContent = 'Thank you. We will get back to you soon.';
       f.dispatchEvent(new CustomEvent('sent', { detail: data }));
-    } catch (err) { msg.textContent = 'That did not go through. Please try again, or message me on Instagram @yassindraws.'; }
+    } catch (err) { msg.textContent = T('That did not go through. Please try again, or message me on Instagram @yassindraws.'); }
     btn.disabled = false;
   }));
 })();
@@ -170,7 +170,7 @@ function products(items) {
       const it = items[open], c = cart.get(), same = c.find(x => x.id === it.id && x.size === size);
       same ? same.q += qty : c.push({ id: it.id, title: it.title, src: it.src, size, q: qty, price: it.price || 0 });
       cart.set(c);
-      document.getElementById('addMsg').innerHTML = `Added to your cart. <a href="checkout.html">Go to cart</a>`;
+      document.getElementById('addMsg').innerHTML = `${T('Added to your cart.')} <a href="checkout.html">${T('Go to cart')}</a>`;
     });
     // share the piece you are looking at, on a card
     const sh = document.getElementById('pvShare');
@@ -178,14 +178,14 @@ function products(items) {
       const it = items[open], S = window.YShare; if (!it || !S) return;
       const im = new Image(); im.crossOrigin = 'anonymous';
       im.onload = () => S.open({
-        title: 'This piece, <em>painted by hand.</em>', lede: 'Send it to a friend. The link opens this piece.',
-        kicker: 'Paintings you can wear', art: im, fit: 'contain',
+        title: T('This piece, <em>painted by hand.</em>'), lede: T('Send it to a friend. The link opens this piece.'),
+        kicker: T('Paintings you can wear'), art: im, fit: 'contain',
         head: [{ t: 'I found this,' }, { t: 'painted by hand.', i: 1 }],
-        sub: n => `${it.title}${n ? '. Picked by ' + n : ''}.`,
-        facts: n => [['Piece', it.title], ['Made', 'Painted by hand'], n ? ['Picked by', n] : null],
-        foot: 'See the whole line.',
+        sub: n => n ? T('{title}. Picked by {name}.', { title: it.title, name: n }) : T('{title}.', { title: it.title }),
+        facts: n => [[T('Piece'), it.title], [T('Made'), T('Painted by hand')], n ? [T('Picked by'), n] : null],
+        foot: T('See the whole line.'),
         url: () => new URL('clothing.html#' + it.id, location.href).href,
-        text: () => `${it.title} from YASSIN. Every piece is painted by hand.`,
+        text: () => T('{title} from YASSIN. Every piece is painted by hand.', { title: it.title }),
         file: 'yassin-piece.png'
       });
       im.src = it.src;
@@ -197,7 +197,7 @@ function products(items) {
     document.getElementById('pvTitle').textContent = it.title;
     document.getElementById('pvCat').textContent = it.cat;
     document.getElementById('pvRows').innerHTML = it.rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
-    thumbs.innerHTML = it.back ? [it.src, it.back].map((s, k) => `<button aria-label="${k ? 'Back' : 'Front'}"><img src="${s}" alt=""></button>`).join('') : '';
+    thumbs.innerHTML = it.back ? [it.src, it.back].map((s, k) => `<button aria-label="${k ? T('Back') : T('Front')}"><img src="${s}" alt=""></button>`).join('') : '';
     thumbs.querySelectorAll('button').forEach((b, k) => b.onclick = () => { img.src = k ? it.back : it.src; });
     if (form) { form.dataset.item = it.title; form.classList.remove('sent', 'tried'); form.querySelector('.msg').textContent = ''; }
     if (buy) { qty = 1; document.getElementById('qty').textContent = 1; document.getElementById('addMsg').innerHTML = ''; }
@@ -219,17 +219,17 @@ function products(items) {
 }
 
 /* cart and checkout */
-const fmt = v => v ? v.toLocaleString('en-US') + ' EGP' : 'Price on call';
+const fmt = v => v ? T('{n} EGP', { n: v.toLocaleString('en-US') }) : T('Price on call');
 function checkout() {
   const list = document.getElementById('cartList'), sum = document.getElementById('cartSum'), empty = document.getElementById('cartEmpty');
   const f = document.querySelector('#coForm form');
   function render() {
     const c = cart.get(), n = c.reduce((s, x) => s + x.q, 0);
-    list.innerHTML = c.map((x, k) => `<div class="ci"><img src="${x.src}" alt=""><div><b>${x.title}</b><span>Size ${x.size}</span></div>
+    list.innerHTML = c.map((x, k) => `<div class="ci"><img src="${x.src}" alt=""><div><b>${T(x.title)}</b><span>${T('Size')} ${x.size}</span></div>
       <em class="pr">${fmt(x.price * x.q)}</em><div class="qty sm"><button data-k="${k}" data-d="-1" aria-label="Less">−</button><b>${x.q}</b><button data-k="${k}" data-d="1" aria-label="More">+</button></div>
-      <button class="rm" data-k="${k}" aria-label="Remove">Remove</button></div>`).join('');
+      <button class="rm" data-k="${k}" aria-label="${T('Remove')}">${T('Remove')}</button></div>`).join('');
     const total = c.reduce((s, x) => s + x.q * (x.price || 0), 0), eg = !f || f.country.value === 'Egypt';
-    sum.innerHTML = n ? `<div><span>Pieces</span><b>${n}</b></div><div><span>Subtotal</span><b>${fmt(total)}</b></div><div><span>Delivery</span><b>Confirmed by phone</b></div><div><span>Payment</span><b>${eg ? 'Cash on delivery' : 'We contact you'}</b></div>` : '';
+    sum.innerHTML = n ? `<div><span>${T('Pieces')}</span><b>${n}</b></div><div><span>${T('Subtotal')}</span><b>${fmt(total)}</b></div><div><span>${T('Delivery')}</span><b>${T('Confirmed by phone')}</b></div><div><span>${T('Payment')}</span><b>${eg ? T('Cash on delivery') : T('We contact you')}</b></div>` : '';
     empty.hidden = !!n; sum.hidden = !n;
   }
   list.addEventListener('click', e => {
