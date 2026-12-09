@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>YASSIN Team Roles</title>
+<title>YASSIN Team Sheets</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -89,7 +89,7 @@ h2 em,h1 em{font-style:italic;color:var(--sun-deep)}
 .flownote{margin-top:22px;font-size:15px;color:var(--grey);max-width:70ch}
 
 /* team picker */
-.picker{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:50px}
+.picker{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:30px}
 .pick{appearance:none;border:1px solid var(--rule);background:var(--paper);border-radius:4px;padding:22px 20px 20px;text-align:left;position:relative;transition:transform .25s,box-shadow .25s,border-color .25s;transform-style:preserve-3d;will-change:transform}
 .pick .ini{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:24px;color:var(--paper)}
 .pick .nm{font-family:var(--display);font-size:26px;margin-top:16px;line-height:1.1}
@@ -123,6 +123,51 @@ h2 em,h1 em{font-style:italic;color:var(--sun-deep)}
 .hand div{border:1px dashed var(--rule);border-radius:4px;padding:18px 20px;min-width:0}
 .hand h5{margin:0;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--grey)}
 .hand p{margin-top:8px;font-size:15px;color:var(--ink-soft)}
+
+/* tasks */
+.tasks{grid-column:1/-1;border:1px solid var(--ink);border-radius:4px;padding:clamp(18px,3vw,32px);background:var(--canvas)}
+.thead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.thead h4{font-family:var(--display);font-weight:500;font-size:clamp(26px,3vw,34px);line-height:1.1}
+.thead .cnt{font-size:14px;color:var(--grey);font-variant-numeric:tabular-nums}
+.thead .cnt b{color:var(--ink);font-size:20px;font-family:var(--display);font-weight:500}
+.bar{height:6px;border-radius:3px;background:var(--rule);margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--sun);border-radius:3px;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.lock{margin-top:14px;font-size:14px;color:var(--grey)}
+.stage{margin-top:22px;border-top:1px solid var(--rule);padding-top:16px}
+.stage>button{appearance:none;border:0;background:none;padding:0;width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-align:left}
+.stage .sn{font-family:var(--display);font-size:21px}
+.stage .sn small{font-family:var(--text);font-size:13px;color:var(--grey);margin-left:10px;white-space:nowrap}
+.stage .sc{font-size:13px;color:var(--grey);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stage.now .sn::before{content:"Now";font-family:var(--text);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:var(--sun);color:var(--ink);border-radius:99px;padding:3px 9px;margin-right:10px;vertical-align:3px}
+.stage ul{margin-top:8px}
+.stage:not(.open) ul{display:none}
+.stage>button:focus-visible{outline:2px solid var(--sun-deep);outline-offset:4px}
+.tk{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:start;padding:10px 0;border-top:1px dashed var(--rule)}
+.tk:first-child{border-top:0}
+.tk button{appearance:none;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);background:var(--paper);display:grid;place-items:center;padding:0;transition:background .2s,transform .15s}
+.tk button svg{width:16px;height:16px;stroke:var(--ink);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s}
+.tk button[aria-checked="true"]{background:var(--sun)}
+.tk button[aria-checked="true"] svg{stroke-dashoffset:0}
+.tk button:active{transform:scale(.9)}
+.tk button:disabled{border-color:var(--rule);opacity:.8}
+.tk button:focus-visible{outline:2px solid var(--sun-deep);outline-offset:3px}
+.tk p{font-size:16px;color:var(--ink);line-height:1.45;padding-top:1px}
+.tk.done p{color:var(--grey);text-decoration:line-through;text-decoration-color:var(--rule)}
+.tk time{font-size:12px;color:var(--grey);white-space:nowrap;padding-top:4px}
+.tk.err button{border-color:var(--verm)}
+.wk h4{justify-content:flex-start}
+.wk h4 small{font-weight:500;letter-spacing:0;text-transform:none;font-size:13px}
+.wk .tk{grid-template-columns:26px 1fr}
+.blk li.tk{padding-left:0;margin-top:0}
+.blk li.tk::before{content:none}
+/* where we are */
+.prog{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+.prog a{display:block;text-decoration:none;color:inherit;font-size:13px;color:var(--grey);font-variant-numeric:tabular-nums}
+.prog .bar{display:block;margin-top:6px}
+.daynote{margin-top:18px;font-size:15px;color:var(--ink-soft)}
+.daynote b{color:var(--ink)}
+@media (max-width:900px){.prog{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.tk{grid-template-columns:26px 1fr}.tk time{grid-column:2;padding-top:0}.stage .sn small{display:block;margin:2px 0 0}}
 
 /* rhythm */
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:48px}
@@ -168,7 +213,7 @@ h2 em,h1 em{font-style:italic;color:var(--sun-deep)}
     <div>
       <div class="brand"><i></i>YASSIN</div>
       <h1><span class="ln"><span>Four people.</span></span><span class="ln"><span>One <em>painter.</em></span></span></h1>
-      <p class="lede">What each of us does to bring work and money to Yassin. One sheet per person: what you own, what you do every week, and how your work turns into sales.</p>
+      <p class="lede">What each of us does to bring work and money to Yassin. One sheet per person: your tasks for the first 90 days, what you own, what you do every week, and how your work turns into sales.</p>
     </div>
     <div class="stack" id="stack">
       <figure class="f1"><img src="img/a107.jpg" alt="Painting by Yassin"><figcaption>Original</figcaption></figure>
@@ -226,6 +271,8 @@ h2 em,h1 em{font-style:italic;color:var(--sun-deep)}
   <div class="wrap">
     <p class="kicker">The sheets</p>
     <h2 class="rv">Pick a name. <em>That's your job.</em></h2>
+    <p class="daynote" id="daynote"></p>
+    <div class="prog" id="prog" aria-label="Tasks done, per person"></div>
     <div class="picker" role="tablist" aria-label="Team members" id="picker"></div>
     <article class="sheet" id="sheet" role="tabpanel" aria-live="polite"></article>
   </div>
@@ -259,12 +306,12 @@ h2 em,h1 em{font-style:italic;color:var(--sun-deep)}
       <li><span>5</span>Prices come only from the approved price list. Nobody gives a discount on the spot.</li>
       <li><span>6</span>The paintings are always shown as they are: real photos, true colors, no filters.</li>
       <li><span>7</span>The pain in the story is never used to get views.</li>
-      <li><span>8</span>Every account, link and handle is yassindraws.</li>
+      <li><span>8</span>The website is yassindraw.com. Every bio, post and story points to it.</li>
     </ol>
   </div>
 </section>
 
-<footer class="foot"><div class="wrap"><span>YASSIN · yassindraws</span><span>Team sheets, November 2026</span></div></footer>
+<footer class="foot"><div class="wrap"><span>YASSIN · yassindraw.com</span><span>Team sheets, December 2026</span></div></footer>
 
 <nav class="nav" aria-label="Sections">
   <a href="#business">What we sell</a><a href="#flow">How a sale happens</a><a href="#team">Sheets</a><a href="#week">The week</a><a href="#rules">Rules</a>
@@ -314,18 +361,87 @@ const TEAM = {
     never:["Uses a filter that changes a painting's colors","Uses sad music or editing that plays on the pain","Films people on a trip without their consent"]}
 };
 const ORDER=["ayman","liza","michael","ahmed"];
-const picker=document.getElementById('picker'), sheet=document.getElementById('sheet');
+const sheet=document.getElementById("sheet");
+
+/* ---------- the 90 days, as tasks ---------- */
+const START=new Date(2026,11,12);            /* day 1: Saturday 12 December 2026 */
+const STAGES=[["Week 1","The website",0,7],["Weeks 2 to 4","Start the rhythm",7,28],["Weeks 5 to 8","Sell and go abroad",28,56],["Weeks 9 to 12","Measure and decide",56,90]];
+const PLAN={
+ ayman:[
+  [["domain","Book the yassindraw.com domain"],["pick30","Pick the 30 paintings that open the website"],["build","Build the pages in the YASSIN identity, one page per painting"],["words","Each painting's story on its page, in Arabic and English"],["shotlist","Write the shot list for the studio day with Ahmed"],["test","Test the site on every phone size, and every WhatsApp button"],["pixel","Set up analytics and the Meta Pixel"],["live","Put the site live on day 7"],["bios","Put the website link in every bio"],["launch","Post the launch reel and a story with a direct link"]],
+  [["calendar","Set the weekly calendar from the five kinds of video"],["tiktest","TikTok test: two weeks of posts at 7:30 AM"],["igtest","Instagram test: one reel a week at 11 AM"],["ad1","First small ad test: the best painting-story reel to the website, Egypt and the Gulf"],["wait","Open the clothes waiting list on the website"],["names","Choose the singers and artists we reach out to, with Michael"],["pod1","Approve and post the first podcast episode"]],
+  [["lock","Lock the posting times from the test results"],["collab","Post the first collaboration"],["kitok","Approve the press kit and the gallery list before Liza sends them"],["ad2","Second ad test, in English, for art audiences in Europe and the US"],["run","Decide on a first small run of clothes from the waiting list number"]],
+  [["cut","Drop what doesn't work, double what does"],["report","Write the 90-day report"],["next","Plan the next quarter"],["more30","Put 30 more paintings on the site"]]],
+ liza:[
+  [["kit","Write the English press kit: short bio, photos, contact"],["ten","Collect the ten press pieces we start from, each with its date and link"]],
+  [["page","Send the press list to Ayman for the press page, one line each"],["media","Build the media list, in Egypt and abroad"],["gal","Build the list of galleries, festivals and art fairs, in Egypt and abroad"],["x","Set up X for news only: exhibitions, screenings, collaborations, articles"]],
+  [["send","Send the press kit to the galleries and festivals on the list"],["carry","Every pitch carries the 141 festivals and two press links"],["follow","Follow up every pitch, and write the status on the list"],["leads","Pass every warm lead to Michael"]],
+  [["res","Press, gallery and festival results for the 90-day report"],["rec","Add every new piece to the press record"],["nextl","List of who we contact next quarter"]]],
+ michael:[
+  [["day","Confirm the first studio day with Yassin and Ahmed"],["voice","Yassin's voice note for each of the 30 paintings"],["wa","Confirm the WhatsApp number behind the website buttons, and who answers it"],["rec","Start the sales record: painting number, buyer, date, status"]],
+  [["cal","Lock Saturday and Tuesday as studio days in Yassin's calendar"],["count","Count the WhatsApp messages about paintings, from day 7"],["reach","Reach out to the singers and artists Ayman approved"],["pod","Book the first podcast episode"]],
+  [["terms","Agree the terms and the date of the first collaboration"],["trip","Plan the first painting trip: place, date, permissions"],["list","Bring the clothes waiting list number to Ayman"],["lz","Follow up every lead from Liza's pitches"]],
+  [["num","Inquiries and sales numbers for the 90-day report"],["voice2","Yassin's voice notes for the 30 new paintings"],["calq","Yassin's calendar for the next quarter"]]],
+ ahmed:[
+  [["files","Pull the best painting files from the Drive"],["photo","Studio day: photograph each of the 30 paintings whole, plus 6 to 10 close details"],["vn","Record Yassin's voice note on every detail"],["tl","Film the timelapse for the home page"],["match","Match the voice notes to the details"],["tlcut","Cut the timelapse, wide and vertical"],["reel","Film and cut the launch reel: the last painting goes up on the wall"],["portrait","Press portrait: calm, centred, a painting behind him"]],
+  [["two","Two studio days a week, Saturday and Tuesday, up and running"],["v48","Edits within 48 hours, one version per platform: Arabic on screen, English for Instagram and YouTube"],["pod","Film and cut the first podcast episode"],["drive","Everything filed by painting number in the Drive"]],
+  [["collab","Film the first collaboration"],["trip","Film the first painting trip, cinematic"],["clothes","Clothes photos for the waiting list"],["en","English cut of the best painting-story reel for the second ad test"]],
+  [["p30","Photograph the 30 new paintings, with details and voice notes"],["best","Pick the best frames of the 90 days for the report and the press page"]]]
+};
+const NET={url:"https://ghrdgnwveywfqmthozso.supabase.co",key:"sb_publishable_zpkP-JrkZpOqAVbIe_W-Tg_ssC1iQHe"};
+let KEY='';try{const u=new URL(location.href),q=u.searchParams.get('k');if(q){localStorage.setItem('yassin-team-key',q);u.searchParams.delete('k');history.replaceState(null,'',u.pathname+u.search+u.hash)}KEY=localStorage.getItem('yassin-team-key')||''}catch(_){}
+const DONE=new Map(); let current='ayman';
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const dm=d=>d.getDate()+' '+MON[d.getMonth()], plus=n=>{const d=new Date(START);d.setDate(d.getDate()+n);return d};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d}, dayNo=()=>Math.round((today()-START)/864e5);
+const stageNow=()=>{const n=dayNo();return n<0?0:n>=90?3:STAGES.findIndex(s=>n>=s[2]&&n<s[3])};
+const weekKey=()=>{const d=today();d.setDate(d.getDate()-(d.getDay()+1)%7);return d};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const tid=(k,si,id)=>`p:${k}:${si+1}:${id}`, wid=(k,i)=>`w:${iso(weekKey())}:${k}:${i}`;
+const isDone=id=>{const r=DONE.get(id);return !!(r&&r.done)};
+const CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+function row(id,text,stamp){const r=DONE.get(id),on=!!(r&&r.done);
+  return `<li class="tk${on?' done':''}" data-id="${id}"><button type="button" role="checkbox" aria-checked="${on}" aria-label="${text.replace(/"/g,'&quot;')}"${KEY?'':' disabled'}>${CHECK}</button><p>${text}</p>${stamp?`<time>${on&&r.updated_at?'Done '+dm(new Date(r.updated_at)):''}</time>`:''}</li>`}
+function counts(k){let d=0,t=0;PLAN[k].forEach((st,si)=>st.forEach(x=>{t++;if(isDone(tid(k,si,x[0])))d++}));return [d,t]}
+function tasksHTML(k){const p=TEAM[k],[d,t]=counts(k),now=stageNow(),n=dayNo();
+  const stages=PLAN[k].map((st,si)=>{const S=STAGES[si],dd=st.filter(x=>isDone(tid(k,si,x[0]))).length;
+    const open=si===now||(si<now&&dd<st.length);
+    return `<div class="stage${si===now&&n>=0&&n<90?' now':''}${open?' open':''}"><button type="button" aria-expanded="${open}"><span class="sn">${S[0]}: ${S[1]}<small>${dm(plus(S[2]))} to ${dm(plus(S[3]-1))}</small></span><span class="sc">${dd} of ${st.length}</span></button><ul>${st.map(x=>row(tid(k,si,x[0]),x[1],true)).join('')}</ul></div>`}).join('');
+  return `<div class="tasks" id="tasks"><div class="thead"><h4>${p.name}'s tasks for the 90 days</h4><p class="cnt"><b>${d}</b> of ${t} done</p></div><div class="bar"><i style="width:${t?d/t*100:0}%"></i></div>${KEY?'':'<p class="lock">You can read everything here. To tick tasks, open the page from the team link Ayman sent you.</p>'}${stages}</div>`}
+function weekHTML(k){const w=weekKey(),e=new Date(w);e.setDate(e.getDate()+6);
+  return `<div class="blk wk"><h4>This week <small>${dm(w)} to ${dm(e)}. Starts fresh every Saturday.</small></h4><ul>${TEAM[k].week.map((x,i)=>row(wid(k,i),x,false)).join('')}</ul></div>`}
+function paintProgress(){const el=document.getElementById('prog');if(!el)return;
+  el.innerHTML=ORDER.map(k=>{const [d,t]=counts(k);return `<a href="#${k}">${TEAM[k].name} · ${d} of ${t}<span class="bar"><i style="width:${t?d/t*100:0}%;background:${TEAM[k].color}"></i></span></a>`}).join('');
+  const n=dayNo(),dn=document.getElementById('daynote');
+  dn.innerHTML=n<0?`The 90 days start on <b>Saturday ${dm(START)}</b>. Week 1 is the website.`:n>=90?`The 90 days ended on ${dm(plus(89))}.`:`Today is <b>day ${n+1} of 90</b>. We are in <b>${STAGES[stageNow()][0].toLowerCase()}: ${STAGES[stageNow()][1].toLowerCase()}</b>.`}
+function repaint(){const t=document.getElementById('tasks');if(t){const open=[...t.querySelectorAll('.stage')].map(s=>s.classList.contains('open'));t.outerHTML=tasksHTML(current);document.querySelectorAll('#tasks .stage').forEach((s,i)=>{s.classList.toggle('open',open[i]);s.firstElementChild.setAttribute('aria-expanded',open[i])})}
+  const w=sheet.querySelector('.wk');if(w)w.outerHTML=weekHTML(current);sheet.querySelectorAll('#tasks,.wk').forEach(bindCursor);paintProgress()}
+let busy=0;
+function pull(){if(busy)return;return fetch(NET.url+'/rest/v1/team_tasks?select=id,done,updated_at&limit=5000',{headers:{apikey:NET.key}}).then(r=>r.ok?r.json():null).then(rows=>{if(!rows||busy)return;DONE.clear();rows.forEach(r=>DONE.set(r.id,r));repaint()}).catch(()=>{})}
+sheet.addEventListener('click',e=>{
+  const sb=e.target.closest('.stage>button');if(sb){const st=sb.parentElement,o=st.classList.toggle('open');sb.setAttribute('aria-expanded',o);return}
+  const b=e.target.closest('.tk button');if(!b||!KEY)return;
+  const li=b.closest('.tk'),id=li.dataset.id,was=isDone(id),on=!was;
+  DONE.set(id,{id,done:on,updated_at:new Date().toISOString()});busy++;repaint();
+  fetch(NET.url+'/rest/v1/rpc/team_tick',{method:'POST',headers:{apikey:NET.key,'Content-Type':'application/json'},body:JSON.stringify({p_key:KEY,p_id:id,p_done:on})})
+   .then(r=>r.ok?r.json():false).catch(()=>false).then(ok=>{busy--;if(ok===true)return;
+     DONE.set(id,{id,done:was,updated_at:new Date().toISOString()});repaint();
+     const el=sheet.querySelector(`.tk[data-id="${id}"]`);if(el){el.classList.add('err');const p=el.querySelector('p');p.insertAdjacentHTML('beforeend',' <small style="color:var(--verm)">Not saved. Check the connection, or open your team link again.</small>')}});
+});
+pull();setInterval(()=>{if(!document.hidden)pull()},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+const picker=document.getElementById('picker');
 const li=a=>a.map(x=>`<li>${x}</li>`).join('');
 ORDER.forEach(k=>{const p=TEAM[k];const b=document.createElement('button');b.className='pick';b.id='tab-'+k;b.setAttribute('role','tab');b.dataset.k=k;
   b.innerHTML=`<span class="ini" style="background:${p.color}">${p.ini}</span><p class="nm">${p.name}</p><p class="rl">${p.title}</p>`;
   b.addEventListener('click',()=>{show(k,true)});picker.appendChild(b);});
 function show(k,user){
-  const p=TEAM[k]; if(!p) return;
+  const p=TEAM[k]; if(!p) return; current=k;
   document.querySelectorAll('.pick').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));
   sheet.innerHTML=`<div class="shead"><div><p class="tt" style="color:${p.color}">${p.name}'s sheet</p><h3>${p.title}</h3><p class="why">${p.why}</p></div><button class="copy" id="copybtn" type="button">Copy link to this sheet</button></div>
   <div class="sgrid">
+   ${tasksHTML(k)}
+   ${weekHTML(k)}
    <div class="blk"><h4>You own</h4><ul>${li(p.own)}</ul></div>
-   <div class="blk"><h4>Every week</h4><ul>${li(p.week)}</ul></div>
    <div class="blk money"><h4>How your work brings in money</h4><ul>${li(p.money)}</ul></div>
    <div class="hand"><div><h5>You get from the team</h5><p>${p.gets}</p></div><div><h5>You hand to the team</h5><p>${p.gives}</p></div></div>
    <div class="blk"><h4>What you need from Yassin</h4><ul>${li(p.yassin)}</ul></div>
@@ -337,7 +453,7 @@ function show(k,user){
     const url=location.href.split('#')[0]+'#'+k, btn=e.currentTarget;
     try{navigator.clipboard.writeText(url).then(()=>{btn.textContent='Link copied'},()=>{btn.textContent=url})}catch(_){btn.textContent=url}
   });
-  bindCursor(sheet);
+  bindCursor(sheet);paintProgress();
   if(user){try{history.replaceState(null,'','#'+k)}catch(_){}}
   try{localStorage.setItem('yassin-sheet',k)}catch(_){}
 }
