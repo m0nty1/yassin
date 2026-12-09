@@ -100,11 +100,15 @@ function cartBadge() {
     const cur = document.createElement('div'); cur.className = 'cur'; cur.innerHTML = '<span>Open</span>'; document.body.appendChild(cur); document.documentElement.classList.add('art-cur');
     // a quiet second ring that never blends, so the mouse still shows on a mid-grey backdrop where the inverted ring would vanish
     const halo = document.createElement('div'); halo.className = 'cur-halo'; cur.after(halo);
-    const NATIVE = 'input:not([type=checkbox],[type=radio],[type=submit],[type=button],[type=range],[type=file]),textarea,select,iframe';
+    const TYPE = 'input:not([type=checkbox],[type=radio],[type=submit],[type=button],[type=range],[type=file]),textarea';
+    let hue = 0, idleT = 0;
+    const seen = e => { kx = e.clientX; ky = e.clientY; if (cx < -50) { cx = kx; cy = ky; } cur.classList.add('show'); cur.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => cur.classList.add('idle'), 700); };
     let cx = -100, cy = -100, kx = -100, ky = -100;
     addEventListener('pointermove', e => {
-      kx = e.clientX; ky = e.clientY; cur.classList.add('show');
+      seen(e);
       const x = e.clientX, y = e.clientY;
+      // the ring's colours turn as the mouse travels
+      if (px >= 0) { hue += Math.hypot(x - px, y - py) * .5; cur.style.setProperty('--h', hue.toFixed(0)); }
       if (px >= 0) { travelled += Math.hypot(x - px, y - py); if (travelled > 700) { travelled = 0; ci = (ci + 1) % COLS.length; } }
       brush.stroke(x, y, COLS[ci], .8);
       px = x; py = y;
@@ -113,13 +117,15 @@ function cartBadge() {
     addEventListener('scroll', () => { px = py = -1; brush.lift(); }, { passive: true });
     document.addEventListener('pointerover', e => {
       const a = e.target.closest('a,button,.card,select,input,textarea,label');
-      // typing fields and embedded videos keep the system pointer, everything else gets the ring
-      const typing = e.target.closest(NATIVE);
+      seen(e);
+      // over a typing field the ring becomes a writing bar; only an embedded video keeps the system pointer (the page cannot follow the mouse inside it)
+      const typing = e.target.closest(TYPE), frame = e.target.closest('iframe');
       // a modal <dialog> sits in the browser's top layer, above every z-index: the ring moves inside it while it is open
       const dlg = e.target.closest('dialog'), home = dlg && dlg.matches(':modal') ? dlg : document.body;
       if (cur.parentNode !== home) { home.appendChild(cur); home.appendChild(halo); }
       cur.classList.toggle('big', !!a && !typing);
-      cur.classList.toggle('hide', !!typing);
+      cur.classList.toggle('type', !!typing);
+      cur.classList.toggle('hide', !!frame);
       cur.querySelector('span').textContent = e.target.closest('.card') ? 'Open' : 'Go';
     });
     (function loop() {

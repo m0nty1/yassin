@@ -826,16 +826,32 @@ html.menu-open,html.menu-open body{overflow:hidden}
 .fd{scroll-margin-top:70px;padding-top:150px}
 @media(max-width:760px){.fd{padding-top:120px}}
 
-/* ---------- the mouse ring: above every layer, and always the opposite of what is behind it ---------- */
-.cur{z-index:2147483647;border:1.5px solid #fff;color:#fff;mix-blend-mode:difference}
+/* ---------- the mouse ring: above every layer, always the opposite of what is behind it, colours that turn as it moves ---------- */
+.cur{z-index:2147483647;border:0;color:#fff;mix-blend-mode:difference;
+  transition:width .5s cubic-bezier(.2,.8,.2,1),height .5s cubic-bezier(.2,.8,.2,1),margin .5s cubic-bezier(.2,.8,.2,1),border-radius .4s,background .5s,opacity .4s}
+.cur::before{content:"";position:absolute;inset:0;border-radius:50%;padding:2.5px;
+  background:conic-gradient(#fff,#f2b705,#ff7a3d,#ff5fa2,#6fd3ff,#fff);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  filter:hue-rotate(calc(var(--h,0) * 1deg));animation:curTurn 5s linear infinite;transition:opacity .3s}
+@keyframes curTurn{to{transform:rotate(1turn)}}
 .cur.big{background:rgba(255,255,255,.16);backdrop-filter:none;-webkit-backdrop-filter:none}
+/* standing still: the ring breathes and sends out a slow ripple, so it is never lost */
+.cur.idle::before{animation:curTurn 5s linear infinite,curBreathe 1.8s ease-in-out infinite}
+@keyframes curBreathe{50%{padding:4px}}
 .cur-halo{position:fixed;left:0;top:0;z-index:2147483646;pointer-events:none;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;
   border:1px solid rgba(28,28,28,.34);box-shadow:0 0 0 1px rgba(255,255,255,.4);opacity:0;
   transition:width .5s cubic-bezier(.2,.8,.2,1),height .5s cubic-bezier(.2,.8,.2,1),margin .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
 .cur-halo::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(28,28,28,.65);transition:opacity .3s}
+.cur-halo::before{content:"";position:absolute;inset:-1px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(28,28,28,.5);opacity:0}
 .cur.show + .cur-halo{opacity:1}
+.cur.idle + .cur-halo::before{animation:curRipple 1.8s ease-out infinite}
+@keyframes curRipple{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.45);opacity:0}}
 .cur.big + .cur-halo{width:94px;height:94px;margin:-47px 0 0 -47px}
 .cur.big + .cur-halo::after{opacity:0}
+/* over a typing field the ring becomes a writing bar */
+.cur.type{width:4px;height:30px;margin:-15px 0 0 -2px;border-radius:2px;background:#fff}
+.cur.type::before,.cur.type span{opacity:0}
+.cur.type + .cur-halo{width:16px;height:40px;margin:-20px 0 0 -8px;border-radius:8px}
+.cur.type + .cur-halo::after,.cur.type + .cur-halo::before{display:none}
 .cur.hide + .cur-halo{opacity:0}
-@media (pointer:fine){html.art-cur :is(input:not([type=checkbox],[type=radio],[type=submit],[type=button],[type=range],[type=file]),textarea,select){cursor:auto!important}}
 @media (pointer:coarse),(prefers-reduced-motion:reduce){.cur-halo{display:none}}
