@@ -1,10 +1,14 @@
 /* Bring the colour back: a grey painting, a brush, and grey blots that try to wash it out again */
 (function () {
-  const LEVELS = [
-    { src: 'img/game/flowers.webp', name: 'Yellow Flowers', time: 40, blots: 2 },
-    { src: 'img/game/field.webp', name: 'The Field', time: 40, blots: 3 },
-    { src: 'img/game/cat.webp', name: 'Cat and Roses', time: 45, blots: 4 }
-  ];
+  // three rounds; the paintings are drawn at random from the works on the site, different every visit
+  const POOL = (window.GAME_WORKS || []).slice(), ROUNDS = [{ time: 40, blots: 2 }, { time: 40, blots: 3 }, { time: 45, blots: 4 }], ROUND = ['Round one', 'Round two', 'Round three'];
+  const FALLBACK = [{ id: 'flowers', src: 'img/game/flowers.webp', name: 'Yellow Flowers' }, { id: 'field', src: 'img/game/field.webp', name: 'The Field' }, { id: 'cat', src: 'img/game/cat.webp', name: 'Cat and Roses' }];
+  function draw3() {
+    const from = POOL.length >= 3 ? POOL.slice() : FALLBACK.slice(), out = [];
+    while (out.length < 3) out.push(from.splice(Math.floor(Math.random() * from.length), 1)[0]);
+    return out.map((w, i) => Object.assign({}, w, ROUNDS[i]));
+  }
+  let LEVELS = draw3();
   const GOAL = .8, GW = 48, GH = 36;
   const box = document.getElementById('gBox'), cv = document.getElementById('gCv'), g = cv.getContext('2d');
   const hudPct = document.getElementById('gPct'), hudBar = document.querySelector('#gBar i'), hudTime = document.getElementById('gTime'), hudLvl = document.getElementById('gLvl');
@@ -15,10 +19,12 @@
   const best = JSON.parse(localStorage.getItem('yassin-game') || '{}');
   const shareBtn = document.getElementById('gShare'), join = document.getElementById('gJoin'), rank = document.getElementById('gRank'), small = scr.querySelector('small');
   const S = window.YShare, NET = window.YNET || null;
-  // a friend's link: game.html?p=2&t=23&by=Sara opens that painting with their time to beat
+  // a friend's link: game.html?p=ART-0095&r=2&t=23&by=Sara opens that painting, in that round, with their time to beat
   const qs = new URLSearchParams(location.search), dare = (() => {
-    const p = parseInt(qs.get('p'), 10) - 1, t = parseInt(qs.get('t'), 10);
-    return p >= 0 && p < LEVELS.length && t >= 5 && t <= LEVELS[p].time ? { p, t, by: S ? S.cleanName(qs.get('by')) : '' } : null;
+    const p = parseInt(qs.get('r'), 10) - 1, t = parseInt(qs.get('t'), 10), w = POOL.find(x => x.id === qs.get('p'));
+    if (!(w && p >= 0 && p < 3 && t >= 5 && t <= ROUNDS[p].time)) return null;
+    LEVELS = LEVELS.filter(x => x.id !== w.id).slice(0, 3); LEVELS.splice(p, 0, Object.assign({}, w, ROUNDS[p])); LEVELS = LEVELS.slice(0, 3).map((x, i) => Object.assign(x, ROUNDS[i]));   // the same painting, in the same round
+    return { p, t, by: S ? S.cleanName(qs.get('by')) : '' };
   })();
   let shot = null, lastWin = null;
 
@@ -90,12 +96,12 @@
         const who = dare.by || 'your friend', d = dare.t - used;
         scrP.textContent = d > 0 ? `${used} seconds. You beat ${who} by ${d}.` : d < 0 ? `${used} seconds. ${who[0].toUpperCase() + who.slice(1)} is still ${-d} ahead.` : `${used} seconds. A tie with ${who}.`;
       }
-      scrBtn.textContent = lastLvl ? 'Play again' : 'Next painting'; scrBtn.onclick = () => start(lastLvl ? 0 : lvl + 1);
+      scrBtn.textContent = lastLvl ? 'Play again' : 'Next painting'; scrBtn.onclick = () => { if (lastLvl) LEVELS = draw3(); start(lastLvl ? 0 : lvl + 1); };
       // keep the painting as the player left it, strokes and all
       const sc = Math.max(1, Math.min(img.naturalWidth, 1400) / cv.width);
       shot = document.createElement('canvas'); shot.width = Math.round(cv.width * sc); shot.height = Math.round(cv.height * sc);
       const sg = shot.getContext('2d'); sg.drawImage(img, 0, 0, shot.width, shot.height); sg.drawImage(cover, 0, 0, shot.width, shot.height);
-      lastWin = { lvl, used };
+      lastWin = { lvl, used, L: LEVELS[lvl] };
       if (S) shareBtn.hidden = false;
       if (NET) { if (S && S.getName()) post(lvl, used); else join.hidden = false; }
     } else {
@@ -173,7 +179,7 @@
   // ---------- share: the painting as you left it, your time, and a link that dares a friend ----------
   if (S) shareBtn.onclick = () => {
     const w = lastWin; if (!w || !shot) return;
-    const L = LEVELS[w.lvl];
+    const L = w.L;
     S.open({
       title: 'Your painting, <em>your time.</em>', lede: 'Send it to a friend. The link opens the same painting with your time to beat.',
       kicker: 'Bring the colour back', art: shot, fit: 'contain',
@@ -181,7 +187,7 @@
       sub: n => `${L.name} by YASSIN. Colour saved in ${w.used} seconds${n ? ' by ' + n : ''}.`,
       facts: n => [['Painting', L.name], ['Time', w.used + ' s'], n ? ['Saved by', n] : null],
       foot: 'Can you beat it?',
-      url: n => new URL(`game.html?p=${w.lvl + 1}&t=${w.used}${n ? '&by=' + encodeURIComponent(n) : ''}`, location.href).href,
+      url: n => new URL(`game.html?p=${encodeURIComponent(L.id)}&r=${w.lvl + 1}&t=${w.used}${n ? '&by=' + encodeURIComponent(n) : ''}`, location.href).href,
       text: () => `I brought the colour back to "${L.name}" in ${w.used} seconds. Can you beat it?`,
       file: 'yassin-' + L.name.toLowerCase().replace(/[^a-z]+/g, '-') + '.png',
       onClose: () => { if (NET && S.getName() && !w.sent) post(w.lvl, w.used); }
@@ -200,7 +206,7 @@
       cols.textContent = '';
       LEVELS.forEach((L, i) => {
         const d = document.createElement('div'); d.className = 'g-col';
-        const h = document.createElement('h3'); h.textContent = L.name; d.appendChild(h);
+        const h = document.createElement('h3'); h.textContent = ROUND[i]; d.appendChild(h);
         const ol = document.createElement('ol');
         tops[i].forEach(r => { const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b'); a.textContent = r.name; a.dir = 'auto'; b.textContent = r.secs + ' s'; if (me && r.name.toLowerCase() === me) li.className = 'me'; li.append(a, b); ol.appendChild(li); });
         if (!tops[i].length) { const p = document.createElement('p'); p.textContent = 'No one yet this week. Be the first name here.'; d.appendChild(p); } else d.appendChild(ol);

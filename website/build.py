@@ -356,7 +356,7 @@ def page_studio():
       <ul class="st-how mouse-only"><li><b>W A S D</b> walk</li><li><b>Mouse</b> look around</li><li><b>Click</b> a painting to see it closer</li><li><b>Esc</b> free the mouse</li></ul>
       <ul class="st-how touch-only"><li><b>Left thumb</b> walk</li><li><b>Right thumb</b> look around</li><li><b>Tap</b> the floor to walk there, or a painting to see it</li></ul>
       <div class="st-load"><i id="stBar"></i><span>Hanging the paintings</span></div>
-      <div class="btns"><button class="btn fill" id="stEnter" type="button">Walk in</button><a class="btn ghost" href="works.html">See the works as a list</a></div>
+      <div class="btns"><button class="btn fill" id="stEnter" type="button">Walk in</button><button class="btn ghost" id="stInvite0" type="button">Invite a friend</button><a class="btn ghost" href="works.html">See the works as a list</a></div>
     </div>
   </div>
   <div class="st-aim" id="stAim" aria-hidden="true"></div>
@@ -613,18 +613,19 @@ def page_game():
       <button class="btn fill" type="button">Start painting</button>
       <button class="btn g-share" id="gShare" type="button" hidden>Share your painting</button>
       <form class="g-join" id="gJoin" hidden><input type="text" maxlength="16" placeholder="Your name" aria-label="Your name"><button type="submit">Join this week's board</button></form>
-      <small>3 paintings · bring back 80% before the time runs out</small>
+      <small>3 paintings, different every time · bring back 80% before the time runs out</small>
       <small class="g-rank" id="gRank" aria-live="polite"></small>
     </div></div>
   </div></div>
   <section class="g-board wrap" id="gBoard">
     <div class="kicker">This week</div>
     <h2>The fastest <em>hands.</em></h2>
-    <p>Ten names for each painting. The board starts again every Monday.</p>
+    <p>Ten names for each round. The board starts again every Monday.</p>
     <div class="g-cols" id="gCols"></div>
   </section>
 </main>
-''' + SCRIPTS + NET + '''<script src="assets/share.js"></script>
+''' + SCRIPTS + NET + '<script>window.GAME_WORKS = ' + json.dumps([{'id': w['id'], 'src': big(w['src']), 'name': w['en']} for w in WORKS_DATA if not w.get('sens') and not w.get('lowres') and w.get('en')], ensure_ascii=False) + ''';</script>
+<script src="assets/share.js"></script>
 <script src="assets/game.js"></script>
 </body>
 </html>
