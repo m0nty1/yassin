@@ -76,7 +76,7 @@ AR = {
     'a painting to see it closer': 'على لوحة تشوفها من قريب', 'Esc': 'Esc', 'free the mouse': 'تسيب الماوس',
     'Left thumb': 'الصباع الشمال', 'Right thumb': 'الصباع اليمين', 'Tap': 'المس',
     'the floor to walk there, or a painting to see it': 'الأرض عشان تروح هناك، أو لوحة عشان تشوفها',
-    'Hanging the paintings': 'بنعلّق اللوحات', 'Walk in': 'ادخل', 'Invite a friend': 'اعزم صاحبك',
+    'Hanging the paintings': 'بنعلّق اللوحات', 'Walk in': 'ادخل', 'Invite a friend': 'اعزم صاحبك', 'Music on': 'المزيكا شغالة', 'Music off': 'المزيكا مقفولة',
     'See the works as a list': 'شوف اللوحات في لستة', 'Next painting': 'اللوحة اللي بعدها', 'Previous painting': 'اللوحة اللي قبلها',
     'Mouse look': 'بص بالماوس', 'W A S D to walk · mouse to look · click a painting': 'W A S D تمشي · الماوس تبص · دوس على لوحة',
     'Left thumb to walk · right thumb to look · tap a painting': 'الصباع الشمال تمشي · اليمين تبص · المس لوحة',

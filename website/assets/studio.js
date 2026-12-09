@@ -761,8 +761,8 @@ function people(S) {
   const pick = (touch ? [1] : [1, 6]).map(i => routes[i % routes.length]).filter(Boolean);
   [hall(2.1)].concat([...new Set(pick)]).forEach((route, k) => {
     const n = make(k % ROBES.length); n.route = route; n.i = (k * 3) % route.length; n.dir = k % 2 ? 1 : -1;
-    const s0 = route[n.i]; n.x = s0.x; n.z = s0.z; n.ry = s0.face; n.state = 'look'; n.until = 2000 + k * 1700; n.ph = k * 1.7; n.sw = 0;
-    n.G.position.set(n.x, 0, n.z); n.G.rotation.y = n.ry; npcs.push(n);
+    const s0 = route[n.i]; n.x = s0.x; n.z = s0.z; n.ry = s0.face; n.state = 'look'; n.until = 16000 + k * 1700; n.ph = k * 1.7; n.sw = 0;
+    n.k = k; n.G.position.set(n.x, 0, n.z); n.G.rotation.y = n.ry; npcs.push(n);
   });
 }
 function peopleTick(dt, t) {
@@ -785,10 +785,25 @@ function peopleTick(dt, t) {
     }
     n.sw += (want - n.sw) * Math.min(1, dt * 6);
     const sw = Math.sin(n.ph) * n.sw;
-    const sd = n.stride || .42; n.legs[0].rotation.x = sw * sd; n.legs[1].rotation.x = -sw * sd;
-    n.arms[0].rotation.x = -sw * .34; n.arms[1].rotation.x = sw * .34;
-    n.body.position.y = Math.abs(Math.cos(n.ph)) * .014 * n.sw; n.body.rotation.y = sw * .05;
-    n.G.position.set(n.x, 0, n.z); n.G.rotation.y = n.ry;
+    const sd = n.stride || .42;
+    // he dances: full out where he stands, and with a bounce in his step when he walks. Three figures, eight beats each
+    const on = entered && !reduceMotion && music.dance;
+    n.dn = (n.dn || 0) + ((on ? (n.state === 'look' ? 1 : .4) : 0) - (n.dn || 0)) * Math.min(1, dt * 3);
+    const k = n.dn, b = music.beat(t) + n.k * 8, bp = b * Math.PI, fig = Math.floor(b / 8) % 3, s1 = Math.sin(bp), up = Math.abs(s1);
+    const full = n.state === 'look' ? k : 0, lerp = Math.min(1, dt * 9);
+    let az = [-.13, .13], ax = [-sw * .34, sw * .34], side = 0, spin = 0, twist = sw * .05;
+    if (full > .02) {
+      if (fig === 0) { az = [-(2.5 + .3 * Math.sin(bp)), 2.5 + .3 * Math.sin(bp + 1.4)]; ax = [.25 * Math.sin(bp * 2), .25 * Math.sin(bp * 2 + 1)]; }
+      else if (fig === 1) { az = [-.55, .55]; ax = [-s1 * .75, s1 * .75]; side = Math.sin(bp / 2) * .17; twist = Math.sin(bp * 2) * .13; }
+      else { const u = (b / 8) % 1, e = u * u * (3 - 2 * u); spin = e * Math.PI * 2; az = [-.75, 2.75 + .15 * s1]; ax = [.55, 0]; }
+    }
+    n.arms.forEach((a, i) => { const rz = [-.13, .13][i]; a.rotation.z += (rz + (az[i] - rz) * full - a.rotation.z) * lerp; a.rotation.x += (ax[i] - a.rotation.x) * lerp; });
+    n.legs[0].rotation.x = sw * sd + Math.max(0, s1) * .2 * full; n.legs[1].rotation.x = -sw * sd + Math.max(0, -s1) * .2 * full;
+    n.body.position.y = Math.abs(Math.cos(n.ph)) * .014 * n.sw + up * .04 * k; n.body.position.x = s1 * .03 * k;
+    n.body.rotation.y = twist * (full > .02 ? full : 1); n.body.rotation.z = s1 * .075 * k;
+    n.head.rotation.z = -s1 * .09 * k;
+    const cy = Math.cos(n.ry), sy = Math.sin(n.ry);
+    n.G.position.set(n.x + cy * side * full, 0, n.z - sy * side * full); n.G.rotation.y = n.ry + spin * (full > .5 ? 1 : 0);
     n.G.visible = !n.off && !(focus && Math.hypot(focus.x - n.x, focus.z - n.z) < 4.5);   // never between you and the painting you opened
     if (!focus && !anim) { const ox = pos.x - n.x, oz = pos.z - n.z, d = Math.hypot(ox, oz); if (d < .55 && d > 1e-4) { pos.x += ox / d * (.55 - d); pos.z += oz / d * (.55 - d); } }
   }
@@ -1167,9 +1182,27 @@ function nearest() {
   return best;
 }
 
+// ---------- music: one tune for the whole house; it starts when you walk in, and one button turns it off ----------
+const BPM = 100;
+const music = {
+  el: null, dance: true, btn: document.getElementById('stMusic'),
+  on() { try { return localStorage.getItem('yassin-music') !== 'off'; } catch (e) { return true; } },
+  beat(t) { const a = this.el; return (a && !a.paused && a.readyState > 2 && a.currentTime > 0 ? a.currentTime : t / 1000) * BPM / 60; },
+  label() { if (this.btn) { const on = this.on(); this.btn.textContent = on ? T('Music on') : T('Music off'); this.btn.setAttribute('aria-pressed', on); this.btn.classList.toggle('off', !on); } },
+  play() {
+    if (!this.on()) return;
+    if (!this.el) { const a = this.el = new Audio('audio/museum.mp3'); a.loop = true; a.volume = .42; a.preload = 'auto'; }
+    this.el.play().catch(() => {});
+  },
+  toggle() { try { localStorage.setItem('yassin-music', this.on() ? 'off' : 'on'); } catch (e) {} this.label(); if (this.on()) this.play(); else if (this.el) this.el.pause(); }
+};
+music.label();
+if (music.btn) music.btn.addEventListener('click', () => music.toggle());
+document.addEventListener('visibilitychange', () => { if (!music.el) return; if (document.hidden) music.el.pause(); else if (entered) music.play(); });
+
 // ---------- start ----------
 function start() {
-  entered = true; root.classList.add('in'); ui.intro.setAttribute('aria-hidden', 'true');
+  entered = true; music.play(); root.classList.add('in'); ui.intro.setAttribute('aria-hidden', 'true');
   if (!touch) lock();
   setTimeout(() => root.classList.add('hinted'), 6000);
 }

@@ -406,6 +406,7 @@ def page_studio():
   <div class="st-hud">
     <button class="st-pill" id="stTour" type="button">Next painting</button>
     <button class="st-pill" id="stInvite" type="button">Invite a friend</button>
+    <button class="st-pill" id="stMusic" type="button" aria-pressed="true">Music on</button>
     <button class="st-pill mouse-only" id="stLook" type="button">Mouse look</button>
   </div>
   <p class="st-hint" id="stHint"><span class="mouse-only">W A S D to walk · mouse to look · click a painting</span><span class="touch-only">Left thumb to walk · right thumb to look · tap a painting</span></p>
