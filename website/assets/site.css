@@ -810,7 +810,12 @@ html.menu-open,html.menu-open body{overflow:hidden}
 .lk-row figcaption{padding:10px 2px 2px}
 .lk-row figcaption small{display:block;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--sun-deep)}
 .lk-row figcaption b{display:block;font-family:var(--display);font-weight:500;font-size:19px;line-height:1.2;min-height:2.4em}
-.lk .btns{justify-content:flex-start;margin-top:28px}
+.lk .btns{justify-content:center;margin-top:28px}
+.lk .wrap{text-align:center}
+.lk-l{margin-left:auto;margin-right:auto}
+.lk-rows{margin-left:auto;margin-right:auto;text-align:left}
+.buy .pv-share{width:100%;justify-content:center;margin-top:4px;font:inherit;font-size:15px;font-weight:500;padding:15px;cursor:pointer;background:transparent;color:var(--ink)}
+.buy .pv-share:hover{background:var(--white)}
 .fd+.contact,.lk+.contact{margin-top:0}
 @media(max-width:760px){
   .fd,.lk{padding:64px 0;margin-top:64px}

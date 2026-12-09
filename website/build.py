@@ -279,6 +279,7 @@ def product_view(kind):
       <div class="opt"><span>Quantity</span><div class="qty"><button type="button" data-d="-1" aria-label="Less">−</button><b id="qty">1</b><button type="button" data-d="1" aria-label="More">+</button></div></div>
       <button class="btn fill add" id="addCart" type="button">Add to cart</button>
       <p class="msg" id="addMsg" role="status"></p>
+      <button class="btn pv-share" id="pvShare" type="button">Share this piece</button>
       <p class="cod">Cash on delivery across Egypt. We call you to confirm the price and delivery before anything ships.</p>
     </div>'''
     return f'''<div class="pv" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvTitle">

@@ -172,6 +172,24 @@ function products(items) {
       cart.set(c);
       document.getElementById('addMsg').innerHTML = `Added to your cart. <a href="checkout.html">Go to cart</a>`;
     });
+    // share the piece you are looking at, on a card
+    const sh = document.getElementById('pvShare');
+    if (sh) sh.addEventListener('click', () => {
+      const it = items[open], S = window.YShare; if (!it || !S) return;
+      const im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = () => S.open({
+        title: 'This piece, <em>painted by hand.</em>', lede: 'Send it to a friend. The link opens this piece.',
+        kicker: 'Paintings you can wear', art: im, fit: 'contain',
+        head: [{ t: 'I found this,' }, { t: 'painted by hand.', i: 1 }],
+        sub: n => `${it.title}${n ? '. Picked by ' + n : ''}.`,
+        facts: n => [['Piece', it.title], ['Made', 'Painted by hand'], n ? ['Picked by', n] : null],
+        foot: 'See the whole line.',
+        url: () => new URL('clothing.html#' + it.id, location.href).href,
+        text: () => `${it.title} from YASSIN. Every piece is painted by hand.`,
+        file: 'yassin-piece.png'
+      });
+      im.src = it.src;
+    });
   }
   function show(i, push) {
     const it = items[i]; open = i;
