@@ -317,7 +317,8 @@ def page_works():
     <div class="wh-main">
       <h1 class="wh-t" id="whT">Works</h1>
       <div class="wh-sub"><p class="wh-l">Original paintings by Yassin, made in Cairo. Open one. If it speaks to you, ask for it.</p>
-      <a class="wh-link" href="studio.html">Walk through the museum <span aria-hidden="true">→</span></a></div>
+      <a class="wh-link" href="studio.html">Walk through the museum <span aria-hidden="true">→</span></a>
+      <a class="wh-link" href="#find">Which painting is you? <span aria-hidden="true">→</span></a></div>
     </div>
     <div class="wh-3d" id="wh3d" aria-hidden="true"><div class="s3">{stack}</div></div>
   </div>
@@ -327,10 +328,21 @@ def page_works():
   <span class="wh-n" aria-live="polite"><b id="whN">{n}</b> paintings</span>
 </div></div>
 ''' + f'''<main class="wrap"><div class="grid g4" id="grid">{cards}</div></main>
+<section class="fd" id="find"><div class="wrap">
+  <div class="kicker">Three questions</div>
+  <h2>Which painting <em>is you?</em></h2>
+  <div class="fd-box">
+    <p class="fd-p">Answer three small questions and one of Yassin’s paintings will be yours to keep on a card.</p>
+    <div class="fd-a"><button class="btn fill" id="fdStart" type="button">Find mine</button></div>
+  </div>
+</div></section>
 ''' + contact_band() + footer() + product_view('painting') + SCRIPTS + f'''<script>
-products({json.dumps(items)});
+window.FIND_WORKS = {json.dumps([{'id': w['id'], 'pid': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'name': w['en'], 'cat': w['cat']} for w in WORKS_DATA if not w.get('sens') and w.get('en')], ensure_ascii=False)};
+window.worksPv = products({json.dumps(items)});
 </script>
 <script src="assets/works.js"></script>
+<script src="assets/share.js"></script>
+<script src="assets/play.js"></script>
 </body>
 </html>
 '''
@@ -409,9 +421,21 @@ def page_clothing():
   </div>
 </section>
 <main class="wrap">{filters(CCAT)}<div class="wear" id="grid">{''.join(cards)}</div></main>
+<section class="lk" id="look"><div class="wrap">
+  <div class="kicker">Play with it</div>
+  <h2>Put a look <em>together.</em></h2>
+  <p class="lk-l">Flip through the tops and the bottoms until the two belong together. Then keep it on a card.</p>
+  <div class="lk-rows">
+    {''.join(f'<div class="lk-row" data-row="{k}"><button type="button" data-d="-1" aria-label="Previous {k}">‹</button><figure><img alt="" decoding="async"><figcaption><small>{lab}</small><b></b></figcaption></figure><button type="button" data-d="1" aria-label="Next {k}">›</button></div>' for k, lab in (('top', 'Top'), ('bottom', 'Bottom')))}
+  </div>
+  <div class="btns"><button class="btn" id="lkMix" type="button">Surprise me</button><button class="btn fill" id="lkShare" type="button">Share my look</button></div>
+</div></section>
 ''' + contact_band() + footer() + product_view('clothing') + SCRIPTS + f'''<script>
-products({json.dumps(items)});
+window.LOOK = {json.dumps({g: [{'id': f, 'pid': 'c-' + slug(t), 'src': big(C+f+'.jpg'), 'name': t} for f, b, t, c in CLOTHES if c in cs] for g, cs in (('top', ('jackets', 'hoodies', 'tees')), ('bottom', ('denim', 'trousers')))})};
+window.wearPv = products({json.dumps(items)});
 </script>
+<script src="assets/share.js"></script>
+<script src="assets/play.js"></script>
 </body>
 </html>
 '''
