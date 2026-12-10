@@ -70,10 +70,24 @@ def head(title, desc, extra=''):
 <body>
 ''' + SYMBOL
 
+# the menu is a gallery wall: each page hangs as a framed picture of what it holds
+MENU = {'works.html': ('works', 'All the paintings'), 'studio.html': ('museum', 'Walk through the hall'),
+        'clothing.html': ('clothing', 'Painted by hand'), 'story.html': ('story', 'Where it all began'),
+        'press.html': ('press', 'On screen and in print'), 'game.html': ('play', 'Bring the colour back'),
+        'contact.html': ('contact', 'Come to the studio')}
+_MAR = {}
+def menu_ar(key):
+    if key not in _MAR:
+        w, h = _PI.open(HERE / f'img/menu/{key}.webp').size
+        _MAR[key] = round(w / h, 3)
+    return _MAR[key]
+
 def nav(active):
     items = ''.join(
-        f'<li><a href="{f}"{" class=\"here\"" if n == active else ""}>{n}</a></li>'
-        for f, n in PAGES[1:])
+        f'<li data-ar="{menu_ar(MENU[f][0])}"><i class="wire" aria-hidden="true"></i><a href="{f}"{" class=\"here\"" if n == active else ""}>'
+        f'<span class="fr" aria-hidden="true"><img data-src="img/menu/{MENU[f][0]}.webp" alt=""></span>'
+        f'<span class="mlb"><b><sup>0{k + 1}</sup><span>{n}</span></b><small>{MENU[f][1]}</small></span></a></li>'
+        for k, (f, n) in enumerate(PAGES[1:]))
     return f'''<nav class="nav" id="nav">
   <a class="logo" href="index.html" aria-label="YASSIN home">{logo_loop()}</a>
   @@LANG@@

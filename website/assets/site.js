@@ -16,9 +16,75 @@ const setMenu = o => {
   burger.textContent = o ? T('Close') : T('Menu');
   burger.setAttribute('aria-expanded', o);
   o ? lenis && lenis.stop() : lenis && lenis.start();
+  wall(o);
 };
 burger.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
-nav.querySelectorAll('ul a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+/* the menu is a gallery wall: framed pictures hang on wires, swing with the pointer, and the one you pick fills the screen */
+function wall(o) {
+  const ul = nav.querySelector('ul'); if (!ul) return;
+  const W = wall, lis = [...ul.querySelectorAll('li[data-ar]')];
+  if (!W.ready) {
+    W.ready = true; W.items = lis.map(el => ({ el, ang: 0, vel: 0 })); W.mx = innerWidth / 2; W.my = innerHeight / 3; W.lv = 0; W.px = W.mx;
+    addEventListener('pointermove', e => { W.mx = e.clientX; W.my = e.clientY; }, { passive: true });
+    ul.addEventListener('pointerover', e => ul.classList.toggle('hov', !!e.target.closest('li[data-ar]')));
+    ul.addEventListener('pointerleave', () => ul.classList.remove('hov'));
+    addEventListener('resize', () => { if (nav.classList.contains('open')) W.layout(); });
+    addEventListener('pageshow', () => document.querySelectorAll('.mzoom,.mzoom-t').forEach(z => z.remove()));
+    ul.addEventListener('click', e => {
+      const a = e.target.closest('a'); if (!a) return;
+      if (reduce || e.metaKey || e.ctrlKey || e.shiftKey) { setMenu(false); return; }
+      e.preventDefault();
+      const img = a.querySelector('.fr img'), r = img.getBoundingClientRect(), z = document.createElement('img'), t = document.createElement('div');
+      z.className = 'mzoom'; z.src = img.currentSrc || img.src; z.alt = '';
+      z.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+      t.className = 'mzoom-t'; t.textContent = a.querySelector('.mlb b span').textContent;
+      document.body.append(z, t);
+      requestAnimationFrame(() => requestAnimationFrame(() => { z.style.cssText = 'left:0;top:0;width:100vw;height:100vh'; t.style.opacity = 1; }));
+      setTimeout(() => { location.href = a.href; }, 850);
+    });
+    W.layout = () => {
+      ul.querySelectorAll('.rail,.sp').forEach(x => x.remove());
+      const vw = innerWidth, vh = innerHeight, phone = vw < 700, rtl = document.dir === 'rtl';
+      const rows = phone ? [W.items.map((_, i) => i)] : [[0, 1, 2, 3], [4, 5, 6]];
+      const ar = W.items.map(it => +it.el.dataset.ar || 1);
+      const railY = vh * .6 - 40;
+      if (!phone) { const rl = document.createElement('li'); rl.className = 'rail'; rl.setAttribute('aria-hidden', 'true'); rl.style.top = railY + 'px'; ul.prepend(rl); }
+      let end = 0;
+      rows.forEach((row, ri) => {
+        const gap = phone ? 44 : Math.max(46, vw * .045), avail = vw * .86 - gap * (row.length - 1);
+        const h = phone ? Math.min(vh * .4, vw * .72 / Math.max(...row.map(i => ar[i]))) : Math.min(vh * (ri ? .22 : .23), avail / row.reduce((s, i) => s + ar[i], 0));
+        const total = row.reduce((s, i) => s + ar[i] * h, 0) + gap * (row.length - 1);
+        let x = phone ? vw * .14 : (vw - total) / 2;
+        const top = phone ? vh * .26 : (ri ? vh * .6 : vh * .16);
+        row.forEach((i, k) => {
+          const w = ar[i] * h, yj = phone ? 0 : (k % 2 ? vh * .025 : -vh * .01), el = W.items[i].el;
+          const left = rtl && !phone ? vw - x - w : x;
+          el.style.cssText = `left:${left}px;top:${top + yj}px;width:${w}px;height:${h}px;--wire:${ri ? top + yj - railY + 2 : top + yj - 10}px`;
+          x += w + gap; end = Math.max(end, x);
+        });
+      });
+      if (phone) { const sp = document.createElement('li'); sp.className = 'sp'; sp.setAttribute('aria-hidden', 'true'); sp.style.left = end + vw * .1 + 'px'; ul.append(sp); ul.scrollLeft = rtl ? ul.scrollWidth : 0; }
+    };
+    W.tick = () => {
+      if (!nav.classList.contains('open')) { W.raf = 0; return; }
+      const v = W.mx - W.px; W.px = W.mx; W.lv += (v - W.lv) * .2;
+      const fine = matchMedia('(hover:hover)').matches, rx = fine ? (W.my / innerHeight - .5) * -4 : 0, ry = fine ? (W.mx / innerWidth - .5) * 6 : 0;
+      for (const it of W.items) {
+        const r = it.el.getBoundingClientRect(), near = Math.max(0, 1 - Math.abs(W.mx - (r.left + r.width / 2)) / (innerWidth * .35));
+        it.vel += -it.ang * .045 + W.lv * near * .012; it.vel *= .93; it.ang += it.vel;
+        it.el.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) rotate(${it.ang}deg)`;
+      }
+      if (fine) { ul.style.setProperty('--lx', W.mx + 'px'); ul.style.setProperty('--ly', W.my + 'px'); }
+      W.raf = requestAnimationFrame(W.tick);
+    };
+  }
+  if (!o) return;
+  ul.querySelectorAll('img[data-src]').forEach(i => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
+  W.layout();
+  if (reduce) return;
+  W.items.forEach((it, k) => { it.ang = (k % 2 ? 1 : -1) * (7 + Math.random() * 5); it.vel = 0; });
+  if (!W.raf) W.raf = requestAnimationFrame(W.tick);
+}
 addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) setMenu(false); });
 addEventListener('pageshow', () => setMenu(false));  // coming back with the browser's Back button
 matchMedia('(min-width:861px)').addEventListener('change', e => { if (e.matches) setMenu(false); });

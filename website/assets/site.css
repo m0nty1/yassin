@@ -1069,3 +1069,38 @@ footer .wrap{border-top:0;padding-top:34px}
 .nav.open .burger{position:relative}
 @media(max-width:860px){.nav{min-height:100px}.nav.solid{min-height:90px}.nav .burger{width:30px}}
 @media (prefers-reduced-motion: reduce){.nav .burger,.nav .burger::before,.nav .burger::after{transition:none}}
+
+/* ---------- menu: a gallery wall; each page hangs as a framed picture of what it holds ---------- */
+.nav ul{position:fixed;inset:0;display:block;margin:0;padding:0;gap:0;overflow:hidden;opacity:1;visibility:hidden;pointer-events:none;transform:translateY(-100%);transition:transform .9s cubic-bezier(.76,0,.24,1),visibility 0s .9s;background:radial-gradient(900px 620px at var(--lx,50%) var(--ly,30%),#efe8dc,#d8cfc0 60%,#c9bfae);color:#2a2620;perspective:1400px;font-size:16px;text-shadow:none}
+.nav.open ul{visibility:visible;pointer-events:auto;transform:none;transition:transform .9s cubic-bezier(.76,0,.24,1)}
+.nav ul::before{content:'';position:fixed;left:0;right:0;top:0;height:10px;background:linear-gradient(#8d8473,#b3a996);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.nav ul::after{content:'';position:fixed;left:0;right:0;bottom:0;height:16vh;background:linear-gradient(transparent,rgba(60,45,30,.16));pointer-events:none}
+.nav ul .rail{position:absolute;left:4vw;right:4vw;height:5px;border-radius:3px;background:linear-gradient(#a59b88,#7d7462);box-shadow:0 3px 6px rgba(0,0,0,.18)}
+.nav ul li{position:absolute;left:0;top:0;transform-origin:50% calc(-1 * var(--wire,100px));will-change:transform}
+.nav ul li.sp{width:1px;height:1px;pointer-events:none}
+.nav ul .wire{position:absolute;left:50%;bottom:100%;width:1px;height:var(--wire,100px);background:linear-gradient(rgba(60,50,40,.22),rgba(60,50,40,.7))}
+.nav ul .wire::before,.nav ul .wire::after{content:'';position:absolute;bottom:0;width:1px;height:34px;background:rgba(60,50,40,.6);transform-origin:bottom}
+.nav ul .wire::before{rotate:38deg}.nav ul .wire::after{rotate:-38deg}
+.nav ul a{display:block;opacity:1;padding:0;text-decoration:none;color:inherit}
+.nav ul a.here::after{display:none}
+.nav ul .fr{display:block;width:100%;height:100%;padding:9px;background:#1d1a17;box-shadow:0 18px 30px -12px rgba(40,25,10,.55),0 3px 8px rgba(40,25,10,.3);transition:transform .6s cubic-bezier(.2,.7,.1,1),box-shadow .6s,filter .5s;position:relative}
+.nav ul .fr::after{content:'';position:absolute;inset:9px;background:linear-gradient(115deg,rgba(255,255,255,.18),transparent 40%);mix-blend-mode:soft-light;pointer-events:none}
+.nav ul .fr img{display:block;width:100%;height:100%;object-fit:cover;background:#2b2722}
+.nav ul .mlb{position:absolute;left:0;top:100%;margin-top:14px;white-space:nowrap;font-family:var(--text);letter-spacing:0}
+.nav ul .mlb b{display:block;font:400 26px/1.05 var(--display)}
+.nav ul .mlb sup{font:500 10px/1 var(--text);letter-spacing:.14em;margin-inline-end:6px;vertical-align:6px;opacity:.6}
+.nav ul .mlb small{display:block;margin-top:6px;font:italic 400 13px/1.2 var(--display);opacity:.7}
+.nav ul a.here .lb b span{border-bottom:1px solid currentColor}
+.nav ul li:hover .fr,.nav ul a:focus-visible .fr{transform:translateZ(60px) scale(1.05);box-shadow:0 40px 50px -14px rgba(40,25,10,.55),0 6px 14px rgba(40,25,10,.3)}
+.nav ul.hov li:not(:hover) .fr{filter:saturate(.6) brightness(.96)}
+.nav.open .logo,.nav.open .burger,.nav.open .lang,.nav.open .cartlink{color:#2a2620}
+.mzoom{position:fixed;z-index:60;object-fit:cover;pointer-events:none;transition:left .8s cubic-bezier(.76,0,.24,1),top .8s cubic-bezier(.76,0,.24,1),width .8s cubic-bezier(.76,0,.24,1),height .8s cubic-bezier(.76,0,.24,1)}
+.mzoom-t{position:fixed;inset:0;z-index:61;display:grid;place-items:center;color:#fff;font:italic 400 clamp(48px,10vw,140px)/1 var(--display);text-shadow:0 4px 40px rgba(0,0,0,.45);opacity:0;transition:opacity .45s .35s;pointer-events:none}
+[dir=rtl] .nav ul .mlb{left:auto;right:0}
+[dir=rtl] .nav ul .mlb b,[dir=rtl] .mzoom-t{font-style:normal}
+@media(max-width:699px){
+  .nav ul{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .nav ul li{scroll-snap-align:center}
+  .nav ul .mlb b{font-size:24px}
+}
+@media (prefers-reduced-motion: reduce){.nav ul,.nav.open ul{transition:none}.nav ul .fr{transition:none}}
