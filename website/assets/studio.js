@@ -314,17 +314,21 @@ async function build() {
   triTex.repeat.set(1, 1);
   arcWall(0, -L + ad, AR, Math.PI - aa, Math.PI + aa, N.h, new THREE.MeshLambertMaterial({ map: triTex, side: THREE.DoubleSide }), 2.3, 1.8);
   box(-W - T, -W, 0, N.h, -L - T, -L, WHITE, false); box(W, W + T, 0, N.h, -L - T, -L, WHITE, false);
-  // the way in is open to the sky: no glass, no low ceiling, one great arch that the hall walls run up to
-  const ez = N.lobby, gw = 3.7, gh = 3.25;
-  box(-W - T, -4.5, 0, N.h, ez, ez + T); box(4.5, W + T, 0, N.h, ez, ez + T);
-  {                                                                      // the front of the museum: one tall white face with a deep stepped arch, open all the way up
-    const FZ = ez + T, face = new THREE.Shape(); face.moveTo(-15.6, 0); face.lineTo(15.6, 0); face.lineTo(15.6, 8); face.absellipse(0, 8, 15.6, 8.5, 0, Math.PI, false); face.lineTo(-15.6, 0);
-    const arch = (hw, sp) => { const q = new THREE.Path(); q.moveTo(-hw, 0); q.lineTo(-hw, sp); q.absarc(0, sp, hw, Math.PI, 0, true); q.lineTo(hw, 0); q.closePath(); return q; };
-    face.holes.push(arch(5.4, 5.2));
-    const step = new THREE.Shape(arch(5.4, 5.2).getPoints(40)); step.holes.push(arch(4.5, 4.3));
-    const ext = (sh, d, z) => { const g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false, curveSegments: 64 }); g.translate(0, 0, z); const m = new THREE.Mesh(g, WALL2); m.castShadow = m.receiveShadow = true; scene.add(m); };
-    ext(face, 1.1, FZ); ext(step, .55, FZ);
-    [-1, 1].forEach(sd => { solidRect(sd * 5.4, FZ, sd * 15.6, FZ + 1.1); solidRect(sd * 4.5, FZ, sd * 5.4, FZ + .55); });
+  // the way in is open to the sky: no front wall, no arch, no glass. The hall walls simply stop, and two obelisks stand at the way in
+  const ez = N.lobby;
+  box(-W - T, -W, 0, N.h, ez, ez + T); box(W, W + T, 0, N.h, ez, ez + T);
+  {
+    const stone = worldTex(new THREE.MeshLambertMaterial({ color: '#E9DFCB' }), plasterTex, .42), gold = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .38, metalness: .35 });
+    const q = Math.PI / 4, r2 = Math.SQRT2 / 2, OH = 11.2;
+    [-1, 1].forEach(sd => {
+      const x = sd * (W + T + .75), z = ez + T + .75, G = new THREE.Group(); G.position.set(x, 0, z);
+      const part = (g, m, y) => { const o = new THREE.Mesh(g, m); o.rotation.y = q; o.position.y = y; o.castShadow = o.receiveShadow = true; G.add(o); };
+      part(new THREE.CylinderGeometry(1.5 * r2, 1.5 * r2, .5, 4), stone, .25);             // plinth
+      part(new THREE.CylinderGeometry(1.14 * r2, 1.24 * r2, .5, 4), stone, .75);           // foot
+      part(new THREE.CylinderGeometry(.62 * r2, 1.0 * r2, OH, 4), stone, 1 + OH / 2);      // the tapering shaft
+      part(new THREE.CylinderGeometry(0, .62 * r2, 1.05, 4), gold, 1 + OH + .525);         // the gilded tip
+      scene.add(G); solidRect(x - .75, z - .75, x + .75, z + .75);
+    });
   }
   // hall roof: open to the sky between deep white ribs; each rib is an arch, and the arches rise and fall in a slow wave down the hall
   const ribM = worldTex(new THREE.MeshLambertMaterial({ color: '#F4F1EA' }), plasterTex, .42);
