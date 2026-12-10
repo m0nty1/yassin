@@ -1099,8 +1099,13 @@ footer .wrap{border-top:0;padding-top:34px}
 [dir=rtl] .nav ul .mlb{left:auto;right:0}
 [dir=rtl] .nav ul .mlb b,[dir=rtl] .mzoom-t{font-style:normal}
 @media(max-width:699px){
-  .nav ul{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-  .nav ul li{scroll-snap-align:center}
-  .nav ul .mlb b{font-size:24px}
+  .nav ul{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .nav ul .rail{left:12px;right:12px;height:4px}
+  .nav ul .fr{padding:6px}.nav ul .fr::after{inset:6px}
+  .nav ul .wire::before,.nav ul .wire::after{height:16px}
+  .nav ul .mlb{margin-top:9px}
+  .nav ul .mlb b{font-size:19px}
+  .nav ul .mlb sup{font-size:9px;vertical-align:4px}
+  .nav ul .mlb small{font-size:11.5px;margin-top:4px}
 }
 @media (prefers-reduced-motion: reduce){.nav ul,.nav.open ul{transition:none}.nav ul .fr{transition:none}}
