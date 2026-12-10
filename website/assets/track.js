@@ -5,7 +5,7 @@
    An empty id switches that service off. */
 (function () {
   const GA_ID = '';     // Google Analytics measurement id, "G-XXXXXXXXXX"
-  const PIXEL_ID = '';  // Meta Pixel id, digits only
+  const PIXEL_ID = '4693204660961389';  // Meta Pixel id, digits only
 
   const KEY = 'yassin-consent', AR = document.documentElement.lang === 'ar';
   const store = { get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} } };
