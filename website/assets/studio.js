@@ -320,13 +320,7 @@ async function build() {
   for (let x = -gw; x <= gw + .01; x += gw / 3) box(x - .03, x + .03, 0, gh, ez + T / 2 - .03, ez + T / 2 + .03, DARK, false);
   box(-gw, gw, 2.3, 2.36, ez + T / 2 - .03, ez + T / 2 + .03, DARK, false);
   COLL.push([-gw, ez + .1, gw, ez + .1]);
-  {                                                                      // the lobby is low, then the hall opens up; the wall over it is cut open like a stage
-    const HW = 4.15, sh = new THREE.Shape(); sh.moveTo(-W, 3.7); sh.lineTo(W, 3.7); sh.lineTo(W, N.h); sh.lineTo(-W, N.h); sh.closePath();
-    const ho = new THREE.Path(); ho.moveTo(-HW, 4.2);
-    for (let i = 0; i <= 40; i++) { const x = -HW + 2 * HW * i / 40; ho.lineTo(x, N.h - 1.05 - 1.75 * Math.pow(Math.abs(x) / W, 2.2)); }
-    ho.lineTo(HW, 4.2); ho.closePath(); sh.holes.push(ho);
-    place(new THREE.ExtrudeGeometry(sh, { depth: .35, bevelEnabled: false }), (u, v, w) => [u, v, -.35 + w], WALL2);
-  }
+  box(-W, W, 3.7, N.h, -.35, 0, WHITE, false);                           // the lobby is low, then the hall opens up
   box(-W, W, 3.7, 3.95, 0, N.lobby, SOFFIT, false);
   // hall roof: open to the sky between deep white ribs; each rib is an arch, and the arches rise and fall in a slow wave down the hall
   const ribM = worldTex(new THREE.MeshLambertMaterial({ color: '#F4F1EA' }), plasterTex, .42);
@@ -599,107 +593,114 @@ async function build() {
   const markTex = n => { const t = new THREE.TextureLoader().load('img/marks/' + n + '.webp'); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return t; };
   const ASP = { 'profile-icon': 900 / 885, 'eye-icon': 900 / 526, 'totem-icon': 692 / 900 }, MK = Object.keys(ASP);
 
-  // 1. over the way out: a small theatre. The painting that never dries is its backdrop; in front of it, on a stage, the three marks stand as cut-out
-  // sculptures and change places like scenery, between waves, a turning sun, curtains and footlights
+  // 1. on the floor, in a place of its own between the first galleries: a standing sunflower of brass. One mark at a time floats in its heart,
+  // cut from stacked sheets. Every few seconds it turns, runs down like wet paint into the pool under it, and the next one is painted in from below
   {
-    const mk = MK.map(markTex), PW = 2 * W, PY0 = 4.2, PH = N.h - PY0;
-    const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: 0 }, uShow: { value: 0 }, uMask: { value: null }, uAsp: { value: 1 }, uSize: { value: new THREE.Vector2(PW, PH) } }]);
-    U.uMask.value = mk[0]; U.uAsp.value = ASP[MK[0]];
-    const mat = new THREE.ShaderMaterial({
-      uniforms: U, fog: true, transparent: true,
-      vertexShader: `varying vec2 vP; uniform vec2 uSize; \n#include <fog_pars_vertex>\n void main() { vP = uv * uSize; vec4 mvPosition = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition; \n#include <fog_vertex>\n }`,
+    const mk = MK.map(markTex), CZ = -18.5, PT = .46, RY = 2.62, RR = 1.45;
+    const P = new THREE.Group(); P.position.set(0, 0, CZ); scene.add(P);
+    const put = (g, m, x, y, z, par = P) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); par.add(o); return o; };
+    const B = (c, o) => new THREE.MeshBasicMaterial(Object.assign({ color: c, side: THREE.DoubleSide }, o || {}));
+    const SUNM = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .42, metalness: .3 });
+    // the plinth: a low white pebble with a dark basin
+    const base = put(new THREE.CylinderGeometry(1.55, 1.42, PT, 64), PEBBLE, 0, PT / 2, 0); base.castShadow = base.receiveShadow = true;
+    put(new THREE.TorusGeometry(1.33, .03, 10, 96), SUNM, 0, PT + .01, 0).rotation.x = Math.PI / 2;
+    blob(0, CZ, 4.4, 4.4);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, b = (i + 1) / 12 * Math.PI * 2, r = 1.62; COLL.push([r * Math.sin(a), CZ + r * Math.cos(a), r * Math.sin(b), CZ + r * Math.cos(b)]); }
+    // the pool: paint that never dries, turning slowly
+    const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: 0 }, uA: { value: 0 } }]);
+    const pool = put(new THREE.CircleGeometry(1.31, 72), new THREE.ShaderMaterial({
+      uniforms: U, fog: true,
+      vertexShader: `varying vec2 vP; \n#include <fog_pars_vertex>\n void main() { vP = (uv - .5) * 2.62; vec4 mvPosition = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition; \n#include <fog_vertex>\n }`,
       fragmentShader: `
-        varying vec2 vP; uniform vec2 uSize; uniform float uT, uShow, uAsp; uniform sampler2D uMask;
+        varying vec2 vP; uniform float uT, uA;
         #include <fog_pars_fragment>
         ${GLN}
-        vec2 flow(vec2 p) { float a = fbm(p * .33 + vec2(uT * .02, -uT * .013)) * 12.566; return vec2(cos(a), sin(a)); }
+        vec2 flow(vec2 p) { float a = fbm(p * .7 + vec2(uT * .03, -uT * .02)) * 12.566; return vec2(cos(a), sin(a)); }
         void main() {
-          float edge = 1.;
-          vec2 p = vP, q = vP;
-          for (int i = 0; i < 7; i++) { p += flow(p) * .085; q -= flow(q) * .085; }           // follow the current both ways: paint dragged along it
-          float s1 = vn(p * 5.5 + uT * .12), s2 = vn(q * 5.5 - uT * .1), st = (s1 + s2) * .5, fine = vn(p * 26.) * .5 + vn(q * 26.) * .5;
-          float k = fbm(p * .42 + uT * .012) + (st - .5) * .5;
+          float r = length(vP), an = uT * .07 + .5 / (r + .35);
+          vec2 p = mat2(cos(an), -sin(an), sin(an), cos(an)) * vP * 1.9 + 4., q = p;
+          for (int i = 0; i < 6; i++) { p += flow(p) * .07; q -= flow(q) * .07; }
+          float s1 = vn(p * 6. + uT * .1), s2 = vn(q * 6. - uT * .08), fine = vn(p * 24.) * .5 + vn(q * 24.) * .5;
+          float k = fbm(p * .8 + uT * .015) + ((s1 + s2) * .5 - .5) * .5;
           vec3 c = mix(vec3(.07, .13, .28), vec3(.184, .365, .62), smoothstep(.25, .55, k));
           c = mix(c, vec3(.12, .36, .36), smoothstep(.5, .66, k) * .8);
           c = mix(c, vec3(.96, .945, .91), smoothstep(.66, .8, k) * .75);
           c = mix(c, vec3(.95, .717, .02), smoothstep(.74, .9, k + (s2 - .5) * .3));
-          // the mark, laid on in thick light paint
-          vec2 mc = (vP - vec2(uSize.x * .5, uSize.y * .47)) / 2.9; mc.x /= uAsp; mc += (vec2(s1, s2) - .5) * .014;
-          vec2 mu = mc + .5; float inb = step(0., mu.x) * step(mu.x, 1.) * step(0., mu.y) * step(mu.y, 1.);
-          float m = smoothstep(.1, .38, texture2D(uMask, mu).a) * inb;
-          float wipe = smoothstep(-.12, .12, uShow * 1.3 - .15 - fbm(vP * .9 + 3.));
-          m *= wipe;
-          vec3 ink = mix(vec3(.99, .97, .92), vec3(.98, .86, .45), smoothstep(.55, .9, s1 + (fine - .5) * .4));
-          c = mix(c, ink, m);
-          float relief = (fine - .5) * .5 + (st - .5) * .35;                                   // the ridges the bristles leave
-          c *= 1. + relief * (.5 + .4 * m);
-          c *= .93 * smoothstep(0., .05, edge) + .0;
+          float ring = sin((r - uT * .55) * 16.) * .5 + .5;                                    // rings run out from the middle while a mark is changing
+          c = mix(c, vec3(.99, .9, .55), uA * .55 * pow(ring, 6.) * smoothstep(1.3, .1, r));
+          c *= 1. + ((fine - .5) * .5 + ((s1 + s2) * .5 - .5) * .35) * .55;
+          c *= .55 + .45 * smoothstep(1.31, 1.12, r);
           gl_FragColor = vec4(c, 1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
           #include <fog_fragment>
         }`
+    }), 0, PT + .012, 0);
+    pool.rotation.x = -Math.PI / 2;
+    // the stem and the ring it carries
+    const stem = new THREE.CatmullRomCurve3([new THREE.Vector3(0, PT, 0), new THREE.Vector3(.07, PT + .22, 0), new THREE.Vector3(-.05, PT + .48, 0), new THREE.Vector3(0, RY - RR, 0)]);
+    put(new THREE.TubeGeometry(stem, 30, .04, 10), SUNM, 0, 0, 0).castShadow = true;
+    put(new THREE.CylinderGeometry(.15, .24, .06, 28), SUNM, 0, PT + .035, 0);
+    const ring = put(new THREE.TorusGeometry(RR, .045, 12, 120), SUNM, 0, RY, 0); ring.castShadow = true;
+    put(new THREE.TorusGeometry(RR - .09, .012, 8, 120), SUNM, 0, RY, 0);
+    // the petals round it: two rings of thin metal leaves that turn against each other
+    const petal = (len, wd) => { const s = new THREE.Shape(); s.moveTo(0, 0); s.bezierCurveTo(wd, len * .25, wd * .9, len * .7, 0, len); s.bezierCurveTo(-wd * .9, len * .7, -wd, len * .25, 0, 0); return new THREE.ShapeGeometry(s, 8); };
+    const crown = [[26, .62, .15, '#F2B705', 0], [26, .44, .12, '#FFD24A', .012]].map(([n, len, wd, col, dz], j) => {
+      const G = new THREE.Group(); G.position.set(0, RY, 0); P.add(G);
+      const g = petal(len, wd), m = new THREE.MeshLambertMaterial({ color: col, side: THREE.DoubleSide, emissive: col, emissiveIntensity: .32 });
+      for (let i = 0; i < n; i++) {
+        const a = (i + j * .5) / n * Math.PI * 2, H = new THREE.Group(); H.rotation.z = a; G.add(H);
+        const o = put(g, m, 0, RR + .03, dz * (i % 2 ? 1 : -1), H); o.castShadow = true; o.userData.a = a;
+      }
+      return G;
     });
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), mat); pl.position.set(0, PY0 + PH / 2, 2.48); pl.rotation.y = Math.PI; scene.add(pl);
-    const SY = PY0, HW = 4.15, B = (c, o) => new THREE.MeshBasicMaterial(Object.assign({ color: c, side: THREE.DoubleSide }, o || {}));
-    const put = (g, m, x, y, z, par = scene) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); par.add(o); return o; };
-    box(-W, W, 3.95, SY, -.6, 2.5, OAK, false);                                               // the stage, with a lip out over the hall
-    put(new THREE.BoxGeometry(2 * W, .1, 2.5), B('#0F1E3A'), 0, N.h - .35, 1.25);               // the loft
-    [-1, 1].forEach(sd => put(new THREE.PlaneGeometry(2.5, N.h - SY), B('#132748'), sd * (W - .01), (N.h + SY) / 2, 1.25).rotation.y = Math.PI / 2);
-    // a brass line round the opening
-    const fp = [new THREE.Vector3(-HW, SY, -.37)];
-    for (let i = 0; i <= 40; i++) { const x = -HW + 2 * HW * i / 40; fp.push(new THREE.Vector3(x, N.h - 1.05 - 1.75 * Math.pow(Math.abs(x) / W, 2.2), -.37)); }
-    fp.push(new THREE.Vector3(HW, SY, -.37));
-    const SUNM = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .45, metalness: .3 });
-    put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fp, false, 'catmullrom', .05), 160, .035, 8), SUNM, 0, 0, 0);
-    // footlights along the lip
-    const bulbG = new THREE.SphereGeometry(.055, 12, 8), hoodG = new THREE.CylinderGeometry(.075, .075, .05, 12);
-    for (let i = 0; i < 13; i++) { const x = -3.9 + i * .65; put(hoodG, DARK, x, SY + .025, -.48); put(bulbG, B('#FFF1C2'), x, SY + .075, -.48); }
-    // curtains at both sides
-    [-1, 1].forEach(sd => {
-      const g = new THREE.PlaneGeometry(1.5, 4.7, 36, 6), q = g.attributes.position;
-      for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), tie = 1 - .35 * Math.exp(-Math.pow((y + .9) / .7, 2)); q.setX(i, x * tie + sd * .18 * (1 - tie) * 2); q.setZ(i, Math.sin(x * 11) * .075); }
-      g.computeVertexNormals();
-      put(g, new THREE.MeshLambertMaterial({ color: '#E8C24A', side: THREE.DoubleSide }), sd * (HW - .35), SY + 2.3, .3);
-    });
-    // the sun that turns behind everything
-    const sun = new THREE.Group(); sun.position.set(0, 6.45, 2.3); scene.add(sun);
-    put(new THREE.CircleGeometry(.8, 48), B('#F2B705'), 0, 0, 0, sun);
-    const rayS = new THREE.Shape(); rayS.moveTo(-.09, 1.0); rayS.lineTo(.09, 1.0); rayS.lineTo(0, 1.75); rayS.closePath();
-    for (let i = 0; i < 16; i++) { const r = put(new THREE.ShapeGeometry(rayS), B(i % 2 ? '#F2B705' : '#FFD24A'), 0, 0, 0, sun); r.rotation.z = i / 16 * Math.PI * 2; if (i % 2) r.scale.setScalar(.8); }
-    // three rows of waves, cut from board
-    const waves = [[2.15, 1.5, .18, '#132C55', 1.6], [1.9, 1.15, .15, '#1F4A86', 2.1], [1.65, .8, .11, '#2F6DB0', 2.7]].map(([z, h, am, col, f], i) => {
-      const sh = new THREE.Shape(); sh.moveTo(-5, 0); for (let x = -5; x <= 5.01; x += .1) sh.lineTo(x, h + am * Math.sin(x * f + i) + am * .4 * Math.sin(x * f * 2.3)); sh.lineTo(5, 0); sh.closePath();
-      return put(new THREE.ShapeGeometry(sh), B(col), 0, SY, z);
-    });
-    // the three marks as cut-out sculptures: a stack of thin sheets, ink at the back, cream in front
+    // the heart: a dark disc that turns like a coin, with the mark on both faces in cream over a gold line, so both ways down the hall see it
     const cutM = (tex, col) => new THREE.ShaderMaterial({
-      uniforms: { map: { value: tex }, col: { value: new THREE.Color(col) } }, side: THREE.DoubleSide,
+      uniforms: { map: { value: tex }, col: { value: new THREE.Color(col) }, uShow: { value: 0 } }, side: THREE.DoubleSide,
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'varying vec2 vUv; uniform sampler2D map; uniform vec3 col; void main() { if (texture2D(map, vUv).a < .3) discard; gl_FragColor = vec4(col, 1.); \n#include <colorspace_fragment>\n }'
+      fragmentShader: `varying vec2 vUv; uniform sampler2D map; uniform vec3 col; uniform float uShow;
+        ${GLN}
+        void main() {
+          if (texture2D(map, vUv).a < .3) discard;
+          float e = vUv.y * .7 + fbm(vec2(vUv.x * 15., vUv.y * 1.6)) * .42 + vn(vUv * 34.) * .05;       // long runs, like paint going down a wall
+          float r = uShow * 1.32 - .1 - e; if (r < 0.) discard;
+          vec3 c = mix(vec3(1., .78, .12), col, smoothstep(0., .07, r));                                 // the wet edge is gold
+          gl_FragColor = vec4(c, 1.);
+          #include <colorspace_fragment>
+        }`
     });
+    const turn = new THREE.Group(); turn.position.set(0, RY, 0); P.add(turn);
+    const heart = put(new THREE.CylinderGeometry(RR - .1, RR - .1, .04, 96), new THREE.MeshLambertMaterial({ color: '#1E1D1C' }), 0, 0, 0, turn); heart.rotation.x = Math.PI / 2; heart.castShadow = true;
+    [-1, 1].forEach(sd => put(new THREE.TorusGeometry(RR - .2, .012, 8, 96), SUNM, 0, 0, sd * .024, turn));
+    const COLS = [['#FFFDF8', -.05], ['#F2B705', -.036], ['#F2B705', .036], ['#FFFDF8', .05]];
     const marks = MK.map((n, i) => {
-      const G = new THREE.Group(), h = Math.min(2.5, 2.7 / ASP[n]), g = new THREE.PlaneGeometry(h * ASP[n], h);
-      for (let k = 0; k < 8; k++) put(g, cutM(mk[i], k === 7 ? '#FFFDF8' : k === 6 ? '#F2B705' : '#1E1D1C'), 0, 0, k * .016, G);
-      put(new THREE.CylinderGeometry(.42, .48, .1, 32), B('#1E1D1C'), 0, -h / 2 - .05, .06, G);
-      G.userData.h = h; scene.add(G); return G;
+      const G = new THREE.Group(), a = ASP[n], h = 2.36 / Math.sqrt(1 + a * a), g = new THREE.PlaneGeometry(h * a, h), ms = [];
+      COLS.forEach(([c, z]) => { const m = cutM(mk[i], c); ms.push(m); put(g, m, 0, 0, z, G); });
+      G.userData = { ms, w: h * a, h }; G.visible = false; turn.add(G); return G;
     });
-    // two beams from the loft on whoever stands in front
-    const beams = [-1, 1].map(sd => { const g = new THREE.ConeGeometry(1.25, 4.6, 28, 1, true); g.translate(0, -2.3, 0); const o = put(g, B('#FFE9A8', { transparent: true, opacity: .1, depthWrite: false, blending: THREE.AdditiveBlending }), sd * 2.3, N.h - .45, .9); o.userData.sd = sd; return o; });
-    const sm = x => x * x * (3 - 2 * x), CYC = 13;
+    // drops that leave the mark while it runs, and fall into the pool
+    const ND = 22, drops = new THREE.InstancedMesh(new THREE.SphereGeometry(.028, 8, 6), B('#F2B705'), ND), D0 = new THREE.Object3D(); P.add(drops);
+    const sm = x => x * x * (3 - 2 * x), cl = x => Math.min(1, Math.max(0, x)), CYC = 11, IN = 2.1, OUT = 1.9;
+    let cur = -1;
     const pose = s => {
-      const k = Math.floor(s / CYC), th0 = (k + sm(Math.min(1, (s - k * CYC) / 3.2))) * Math.PI * 2 / 3;
-      marks.forEach((G, i) => {
-        const th = th0 + i * Math.PI * 2 / 3, c = Math.cos(th), sc = .66 + .44 * (c * .5 + .5);
-        G.scale.setScalar(sc); G.position.set(3.0 * Math.sin(th), SY + .1 + G.userData.h * sc / 2 + .1 * sc, 1.0 - .45 * c);
-        G.rotation.y = Math.PI + Math.sin(s * .45 + i * 2.1) * .22;
-      });
-      sun.rotation.z = s * .12; sun.scale.setScalar(1 + .03 * Math.sin(s * 1.3));
-      waves.forEach((w, i) => { w.position.x = Math.sin(s * (.22 + i * .07) + i * 1.7) * .45; w.position.y = SY + Math.sin(s * .5 + i) * .03; });
-      beams.forEach(b => { b.rotation.z = b.userData.sd * .5 + Math.sin(s * .3 + b.userData.sd) * .07; b.rotation.x = -.08; });
+      const k = Math.floor(s / CYC), ph = s - k * CYC, tin = cl(ph / IN), tout = cl((ph - (CYC - OUT)) / OUT), act = Math.max(1 - tin, tout);
+      if (k % 3 !== cur) { cur = k % 3; marks.forEach((G, i) => G.visible = i === cur); }
+      const show = sm(tin) * (1 - sm(tout)); marks[cur].userData.ms.forEach(m => m.uniforms.uShow.value = show);
+      turn.rotation.y = (tout > 0 ? Math.PI * tout * tout : Math.PI + Math.PI * (1 - (1 - tin) * (1 - tin))) + Math.sin(s * .5) * .3 * (1 - act);
+      turn.position.y = RY + Math.sin(s * .9) * .035;
+      crown[0].rotation.z = s * .09 + act * .0; crown[1].rotation.z = -s * .13;
+      crown.forEach((G, j) => G.children.forEach((H, i) => { const o = H.children[0], w = Math.sin(s * 1.5 - o.userData.a * 3 + j * 1.3); o.rotation.x = (j ? -.2 : .2) + w * .13 + act * (j ? -.5 : .5) * (.6 + .4 * w); o.scale.y = 1 + .07 * w + act * .22; }));
+      U.uT.value = s; U.uA.value = sm(act);
+      const md = marks[cur].userData;
+      for (let i = 0; i < ND; i++) {
+        const r1 = (i * .618) % 1, r2 = (i * .377 + .2) % 1, t = (s * (.55 + r2 * .35) + r1) % 1, top = RY - md.h * .5 * r2, y = top - (top - PT) * t * t;
+        const a = turn.rotation.y, x = (r1 - .5) * md.w * .8;
+        D0.position.set(x * Math.cos(a), y, -x * Math.sin(a)); D0.scale.set(1, 1 + t * 2.2, 1).multiplyScalar(act > .02 && ph > .2 ? sm(act) * (1 - t * .4) : 0); D0.updateMatrix(); drops.setMatrixAt(i, D0.matrix);
+      }
+      drops.instanceMatrix.needsUpdate = true;
     };
-    pose(0);
-    ticks.push(s => { if (pos.z > 2) return; U.uT.value = s; pose(s); });
+    pose(5);
+    ticks.push(s => { if (Math.abs(pos.z - CZ) < 46) pose(s); });
   }
 
   // 2. in the middle of the hall, up under the ribs: a flock of petals. It wanders, then gathers into a mark, holds it, and lets go
