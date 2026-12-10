@@ -252,7 +252,7 @@ function garden(S, X1, zc) {
     const x = -190 + rnd() * 240, z = zc - 200 + rnd() * 400;
     if (Math.abs(x) < X1 + 3.5 && z < N.lobby + 4 && z > -L - 4) continue;
     if (Math.abs(x) < 5 && z > 0) continue;
-    if (Math.abs(x) < 14.5 && z > 6 && z < 30) continue;              // the walled garden of the marks
+    if (Math.abs(x) < 14.5 && z > 6 && z < 42) continue;              // the walled garden of the marks
     spots.push([x, z, rnd() < .45 ? 0 : 1]);
   }
   const trunkM = new THREE.MeshLambertMaterial({ color: '#7B6248' }), palmM = new THREE.MeshLambertMaterial({ color: '#5C7046', flatShading: true, side: THREE.DoubleSide }), leafM = new THREE.MeshLambertMaterial({ color: '#566B45', flatShading: true });
@@ -596,7 +596,7 @@ async function build() {
   const markTex = n => { const t = new THREE.TextureLoader().load('img/marks/' + n + '.webp'); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return t; };
   const ASP = { 'profile-icon': 900 / 885, 'eye-icon': 900 / 526, 'totem-icon': 692 / 900 }, MK = Object.keys(ASP);
 
-  // 1. a garden of its own, in front of the glass at the way in, and the gate of the museum: you arrive in it under a clay arch and walk through to the open panes. Clay walls wind like ribbons, rise and fall,
+  // 1. a garden of its own, in front of the glass at the way in, and the gate of the museum: you arrive outside its tall clay gate, come in under the arch and walk through to the open panes. Clay walls wind like ribbons, rise and fall,
   // and carry planting on their tops; plain clay discs lie on the ground like stepping stones. On the tall curve that faces the door, one mark at a time
   // is painted in ink over gold, runs off like wet paint, and the next follows
   {
@@ -608,8 +608,8 @@ async function build() {
     const CAP = new THREE.MeshLambertMaterial({ color: '#FBF4E6', side: THREE.DoubleSide, emissive: '#FBF4E6', emissiveIntensity: .25 });
     let q = 11; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
     // a wall drawn as a line on the ground, then pulled up to a height that changes along it
-    const ribbon = (P2, hf, th = .2, solid = true) => {
-      const cv = new THREE.CatmullRomCurve3(P2.map(([x, z]) => M(x, z)).map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal'), n = Math.ceil(cv.getLength() / .22), pts = cv.getSpacedPoints(n);
+    const ribbon = (P2, hf, th = .2, solid = true, raw = false) => {
+      const cv = new THREE.CatmullRomCurve3(P2.map(([x, z]) => raw ? [x, z] : M(x, z)).map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal'), n = Math.ceil(cv.getLength() / .22), pts = cv.getSpacedPoints(n);
       const V = [], UV = [], I = [], IT = [], hs = [], nr = [];
       pts.forEach((p, i) => {
         const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], tx = b.x - a.x, tz = b.z - a.z, l = Math.hypot(tx, tz) || 1, nx = -tz / l * th / 2, nz = tx / l * th / 2, h = hf(i / n), u = i * .22 / 2;
@@ -627,12 +627,22 @@ async function build() {
     const hump = (lo, hi, k = 1, ph = 0) => t => lo + (hi - lo) * (.5 - .5 * Math.cos(t * Math.PI * 2 * k + ph)) * Math.min(1, t * 9 + .25, (1 - t) * 9 + .25);
     // the wall round the court: one closed sweep, open only where the walk comes in
     const arc = (a0, a1) => { const o = []; for (let i = 0; i <= 22; i++) { const a = a0 + (a1 - a0) * i / 22; o.push([GX - (8.8 + .9 * Math.sin(a * 3)) * Math.cos(a), CZ + (12.2 + 1.1 * Math.sin(a * 2 + 1)) * Math.sin(a)]); } return o; };
-    const ringL = arc(.146, Math.PI - .34), ringR = arc(Math.PI + .34, Math.PI * 2 - .146);                 // two arms: from the gate round to the glass front
-    ringL[0] = [X1 + T, CZ + R]; ringL[22] = [X1 + T + DEP, CZ + 4.05]; ringR[0] = [X1 + T + DEP, CZ - 4.05]; ringR[22] = [X1 + T, CZ - R];
+    const ringL = arc(.36, Math.PI - .34), ringR = arc(Math.PI + .34, Math.PI * 2 - .36);                 // two arms: from the gate round to the glass front
+    ringL[0] = [X1 + T, CZ + 4.3]; ringL[22] = [X1 + T + DEP, CZ + 4.05]; ringR[0] = [X1 + T + DEP, CZ - 4.05]; ringR[22] = [X1 + T, CZ - 4.3];
     const ring = ringL.concat(ringR), wallH = k => t => 2.5 + .55 * Math.sin(t * 15 + k) + .3 * Math.sin(t * 6.5 + 2 + k);
     const ribs = [ribbon(ringL, wallH(0), .24)], ribR = ribbon(ringR, wallH(3), .24);
-    // the gate: an arch of clay over the gap you arrive through
-    { const [gx, gz] = M(X1 + T, CZ), g = put(new THREE.TorusGeometry(R, .16, 12, 56, Math.PI), CLAY, gx, 2.35, gz); g.castShadow = true; }
+    // the gate of the museum: a tall clay front with one great arch, a pale line round it, and two low planted walls that lead you up to it
+    const GZ = ZE + DEP, GO = 3.1, GS = 4.3;
+    {
+      const sh = new THREE.Shape(); sh.moveTo(-5.3, 0); sh.lineTo(5.3, 0); sh.lineTo(5.3, 4.6); sh.absellipse(0, 4.6, 5.3, 4.5, 0, Math.PI, false); sh.lineTo(-5.3, 0);
+      const ho = new THREE.Path(); ho.moveTo(-GO, 0); ho.lineTo(-GO, GS); ho.absarc(0, GS, GO, Math.PI, 0, true); ho.lineTo(GO, 0); ho.closePath(); sh.holes.push(ho);
+      const g = new THREE.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false, curveSegments: 48 }); g.translate(0, 0, GZ - .5);
+      const m = new THREE.Mesh(g, CLAY); m.castShadow = m.receiveShadow = true; scene.add(m);
+      [-.53, .53].forEach(dz => { put(new THREE.TorusGeometry(GO + .14, .07, 10, 72, Math.PI), CAP, 0, GS, GZ + dz); [-1, 1].forEach(sd => put(new THREE.CylinderGeometry(.07, .07, GS, 10), CAP, sd * (GO + .14), GS / 2, GZ + dz)); });
+      [-1, 1].forEach(sd => solidRect(sd * GO, GZ - .5, sd * 5.3, GZ + .5));
+    }
+    const walkIn = [-1, 1].map(sd => ribbon([[sd * 4.9, GZ + .5], [sd * 4.5, GZ + 3.5], [sd * 5.6, GZ + 7], [sd * 4.2, GZ + 10.6], [sd * 1.2, GZ + 12.2], [0, GZ + 12.4]].slice(0, sd > 0 ? 6 : 5).concat(sd > 0 ? [] : [[-1.2, GZ + 12.2], [0, GZ + 12.4]]), t => .55 + .75 * Math.sin(Math.min(1, t * 1.25) * Math.PI) ** 2 + .25, .2, true, true));
+    { const gp = gravelTex.clone(); gp.repeat.set(4, 5); gp.needsUpdate = true; const pv = new THREE.Mesh(new THREE.PlaneGeometry(12, 13.4), new THREE.MeshLambertMaterial({ map: gp, emissive: '#CBC4B6', emissiveIntensity: .18 })); pv.rotation.x = -Math.PI / 2; pv.position.set(0, .014, GZ + 6.4); pv.receiveShadow = true; scene.add(pv); }
     // the tall curve that faces the walk
     const feat = []; for (let i = 0; i <= 16; i++) { const a = -1.12 + 2.24 * i / 16; feat.push([FX + FR * Math.cos(a), CZ + FR * Math.sin(a)]); }
     ribs.push(ribbon(feat, t => .9 + 3.5 * Math.pow(Math.sin(t * Math.PI), 1.6), .24));
@@ -674,7 +684,7 @@ async function build() {
         if ((nf += .22) > fl * stepF * (.7 + rn() * .6)) { nf = 0; flower(p.x, h + .05, p.z, .45 + rn() * .6, Math.atan2(GCX - p.x, GCZ - p.z)); }
       }
     };
-    plantTop(ribs[0], .12, .45, 1.6); plantTop(ribs[0], .6, .96, 1.6); plantTop(ribR, .04, .4, 1.6); plantTop(ribR, .55, .88, 1.6);
+    walkIn.forEach(w => plantTop(w, .08, .8, 1.3)); plantTop(ribs[0], .12, .45, 1.6); plantTop(ribs[0], .6, .96, 1.6); plantTop(ribR, .04, .4, 1.6); plantTop(ribR, .55, .88, 1.6);
     plantTop(ribs[1], .0, .24); plantTop(ribs[1], .76, 1);
     plantTop(ribs[2], .1, .45); plantTop(ribs[2], .62, .92); plantTop(ribs[3], .08, .4); plantTop(ribs[3], .58, .95); plantTop(ribs[4], 0, 1, 9);
     isles.forEach(([x, z, a, b], k) => { for (let i = 0; i < (touch ? 3 : 6); i++) { const an = rn() * 6.3, r = Math.sqrt(rn()) * .8; flower(x + Math.cos(an) * a * r, .03, z + Math.sin(an) * b * r, .8 + rn() * 1.1, Math.atan2(GCX - x, GCZ - z)); } for (let i = 0; i < 5; i++) { const an = rn() * 6.3; bushes.push([x + Math.cos(an) * a * .7, .1, z + Math.sin(an) * b * .7, .2 + rn() * .2]); } });
@@ -867,7 +877,7 @@ async function build() {
   }
 
   // start in the low lobby, looking down the hall at the far wall
-  spawn = { x: 0, z: N.lobby + T + 16.6 };                                    // you arrive in the garden: it is the gate of the museum
+  spawn = { x: 0, z: N.lobby + T + 17.6 + 9 };                                    // you arrive in the garden: it is the gate of the museum
   pos.set(spawn.x, EYE, spawn.z); yaw = 0; pitch = 0;
   const at = (new URLSearchParams(location.search).get('at') || '').split(',').map(Number);  // ?at=x,z,degrees starts you somewhere else
   if (at.length >= 2 && at.every(isFinite)) { pos.set(at[0], EYE, at[1]); yaw = (at[2] || 0) * Math.PI / 180; }
