@@ -299,10 +299,11 @@ async function build() {
   [-1, 1].forEach(s => {
     const rs = S.rooms.filter(r => r.s === s).sort((p, q) => q.z0 - p.z0);
     const ops = rs.map(r => ({ c: r.z0 - RM.l / 2, w: 6 }));
+    if (s > 0) ops.push({ c: -18.5, w: 2.9 });                              // on the right, between the first two galleries: the way into the little garden
     let z = -.5;                                                           // windows wherever the wall has the garden behind it
     rs.concat([{ z0: -L - T + .4 }]).forEach(r => {
       const a = z, b = r.z0 + T, len = a - b - 1.2, n = len > 7 ? 2 : 1, ww = Math.min(3.2, len / n - (n - 1) * .5);
-      if (ww > .9) for (let i = 0; i < n; i++) ops.push({ c: a - .6 - len * (i + .5) / n, w: ww, win: [.45, 5.4] });
+      if (ww > .9 && !(s > 0 && a < -10 && a > -20)) for (let i = 0; i < n; i++) ops.push({ c: a - .6 - len * (i + .5) / n, w: ww, win: [.45, 5.4] });
       z = r.z0 - RM.l - T;
     });
     curvedWall(s * W, s * (W + T), N.lobby, -L, N.h, ops, 5.35);
@@ -593,68 +594,42 @@ async function build() {
   const markTex = n => { const t = new THREE.TextureLoader().load('img/marks/' + n + '.webp'); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return t; };
   const ASP = { 'profile-icon': 900 / 885, 'eye-icon': 900 / 526, 'totem-icon': 692 / 900 }, MK = Object.keys(ASP);
 
-  // 1. on the floor, in a place of its own between the first galleries: a standing sunflower of brass. One mark at a time floats in its heart,
-  // cut from stacked sheets. Every few seconds it turns, runs down like wet paint into the pool under it, and the next one is painted in from below
+  // 1. a garden of its own: between the first two galleries on the right the hall wall opens, with no door, on to a small court under the sky.
+  // Its back wall is one curve. Sunflowers grow along it, and in the middle one mark at a time is drawn in the air in ink and gold, then runs off
+  // like wet paint while the next one is painted in
   {
-    const mk = MK.map(markTex), CZ = -18.5, PT = .46, RY = 2.62, RR = 1.45;
-    const P = new THREE.Group(); P.position.set(0, 0, CZ); scene.add(P);
-    const put = (g, m, x, y, z, par = P) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); par.add(o); return o; };
-    const B = (c, o) => new THREE.MeshBasicMaterial(Object.assign({ color: c, side: THREE.DoubleSide }, o || {}));
-    const SUNM = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .42, metalness: .3 });
-    // the plinth: a low white pebble with a dark basin
-    const base = put(new THREE.CylinderGeometry(1.55, 1.42, PT, 64), PEBBLE, 0, PT / 2, 0); base.castShadow = base.receiveShadow = true;
-    put(new THREE.TorusGeometry(1.33, .03, 10, 96), SUNM, 0, PT + .01, 0).rotation.x = Math.PI / 2;
-    blob(0, CZ, 4.4, 4.4);
-    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, b = (i + 1) / 12 * Math.PI * 2, r = 1.62; COLL.push([r * Math.sin(a), CZ + r * Math.cos(a), r * Math.sin(b), CZ + r * Math.cos(b)]); }
-    // the pool: paint that never dries, turning slowly
-    const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: 0 }, uA: { value: 0 } }]);
-    const pool = put(new THREE.CircleGeometry(1.31, 72), new THREE.ShaderMaterial({
-      uniforms: U, fog: true,
-      vertexShader: `varying vec2 vP; \n#include <fog_pars_vertex>\n void main() { vP = (uv - .5) * 2.62; vec4 mvPosition = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition; \n#include <fog_vertex>\n }`,
-      fragmentShader: `
-        varying vec2 vP; uniform float uT, uA;
-        #include <fog_pars_fragment>
-        ${GLN}
-        vec2 flow(vec2 p) { float a = fbm(p * .7 + vec2(uT * .03, -uT * .02)) * 12.566; return vec2(cos(a), sin(a)); }
-        void main() {
-          float r = length(vP), an = uT * .07 + .5 / (r + .35);
-          vec2 p = mat2(cos(an), -sin(an), sin(an), cos(an)) * vP * 1.9 + 4., q = p;
-          for (int i = 0; i < 6; i++) { p += flow(p) * .07; q -= flow(q) * .07; }
-          float s1 = vn(p * 6. + uT * .1), s2 = vn(q * 6. - uT * .08), fine = vn(p * 24.) * .5 + vn(q * 24.) * .5;
-          float k = fbm(p * .8 + uT * .015) + ((s1 + s2) * .5 - .5) * .5;
-          vec3 c = mix(vec3(.07, .13, .28), vec3(.184, .365, .62), smoothstep(.25, .55, k));
-          c = mix(c, vec3(.12, .36, .36), smoothstep(.5, .66, k) * .8);
-          c = mix(c, vec3(.96, .945, .91), smoothstep(.66, .8, k) * .75);
-          c = mix(c, vec3(.95, .717, .02), smoothstep(.74, .9, k + (s2 - .5) * .3));
-          float ring = sin((r - uT * .55) * 16.) * .5 + .5;                                    // rings run out from the middle while a mark is changing
-          c = mix(c, vec3(.99, .9, .55), uA * .55 * pow(ring, 6.) * smoothstep(1.3, .1, r));
-          c *= 1. + ((fine - .5) * .5 + ((s1 + s2) * .5 - .5) * .35) * .55;
-          c *= .55 + .45 * smoothstep(1.31, 1.12, r);
-          gl_FragColor = vec4(c, 1.);
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-          #include <fog_fragment>
-        }`
-    }), 0, PT + .012, 0);
-    pool.rotation.x = -Math.PI / 2;
-    // the stem and the ring it carries
-    const stem = new THREE.CatmullRomCurve3([new THREE.Vector3(0, PT, 0), new THREE.Vector3(.07, PT + .22, 0), new THREE.Vector3(-.05, PT + .48, 0), new THREE.Vector3(0, RY - RR, 0)]);
-    put(new THREE.TubeGeometry(stem, 30, .04, 10), SUNM, 0, 0, 0).castShadow = true;
-    put(new THREE.CylinderGeometry(.15, .24, .06, 28), SUNM, 0, PT + .035, 0);
-    const ring = put(new THREE.TorusGeometry(RR, .045, 12, 120), SUNM, 0, RY, 0); ring.castShadow = true;
-    put(new THREE.TorusGeometry(RR - .09, .012, 8, 120), SUNM, 0, RY, 0);
-    // the petals round it: two rings of thin metal leaves that turn against each other
-    const petal = (len, wd) => { const s = new THREE.Shape(); s.moveTo(0, 0); s.bezierCurveTo(wd, len * .25, wd * .9, len * .7, 0, len); s.bezierCurveTo(-wd * .9, len * .7, -wd, len * .25, 0, 0); return new THREE.ShapeGeometry(s, 8); };
-    const crown = [[26, .62, .15, '#F2B705', 0], [26, .44, .12, '#FFD24A', .012]].map(([n, len, wd, col, dz], j) => {
-      const G = new THREE.Group(); G.position.set(0, RY, 0); P.add(G);
-      const g = petal(len, wd), m = new THREE.MeshLambertMaterial({ color: col, side: THREE.DoubleSide, emissive: col, emissiveIntensity: .32 });
-      for (let i = 0; i < n; i++) {
-        const a = (i + j * .5) / n * Math.PI * 2, H = new THREE.Group(); H.rotation.z = a; G.add(H);
-        const o = put(g, m, 0, RR + .03, dz * (i % 2 ? 1 : -1), H); o.castShadow = true; o.userData.a = a;
-      }
-      return G;
-    });
-    // the heart: a dark disc that turns like a coin, with the mark on both faces in cream over a gold line, so both ways down the hall see it
+    const mk = MK.map(markTex), CZ = -18.5, X0 = W + T, CX = X0 + 2.5, R = 1.825, GH = 6.4;
+    const GW = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', side: THREE.DoubleSide, emissive: '#FFF3DC', emissiveIntensity: .3 }), plasterTex, .42);
+    const put = (g, m, x, y, z, par = scene) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); par.add(o); return o; };
+    box(X0, CX, 0, GH, CZ + R, CZ + R + .16, GW); box(X0, CX, 0, GH, CZ - R - .16, CZ - R, GW);
+    arcWall(CX, CZ, R, 0, Math.PI, GH, GW, 3, 3);
+    // lawn, a rim of dark earth along the wall, stepping stones in from the hall
+    const gt = grassTex.clone(); gt.repeat.set(2.4, 2); gt.needsUpdate = true;
+    const lawnS = new THREE.Shape(); lawnS.moveTo(X0 - T, -CZ - R); lawnS.lineTo(CX, -CZ - R); lawnS.absarc(CX, -CZ, R, -Math.PI / 2, Math.PI / 2, false); lawnS.lineTo(X0 - T, -CZ + R); lawnS.closePath();
+    const lawnG = new THREE.ShapeGeometry(lawnS, 40); { const uv = lawnG.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * .5, uv.getY(i) * .5); }
+    const lawn = new THREE.Mesh(lawnG, new THREE.MeshLambertMaterial({ map: gt, emissive: '#5E7A3A', emissiveIntensity: .45 })); lawn.rotation.x = -Math.PI / 2; lawn.position.y = .016; lawn.receiveShadow = true; scene.add(lawn);
+    [[X0 - .25, .1, .46], [X0 + .7, -.22, .4], [X0 + 1.55, .16, .36]].forEach(([x, dz, r]) => { const o = put(new THREE.CylinderGeometry(r, r * .92, .05, 24), PEBBLE, x, .04, CZ + dz); o.scale.z = .78; o.receiveShadow = true; });
+    // sunflowers and low green along the curve
+    let q = 11; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
+    const headS = new THREE.Shape(); for (let i = 0; i <= 208; i++) { const a = i / 208 * Math.PI * 2, r = .14 + .19 * Math.pow(Math.abs(Math.sin(a * 6.5)), .55); i ? headS.lineTo(r * Math.cos(a), r * Math.sin(a)) : headS.moveTo(r * Math.cos(a), r * Math.sin(a)); }
+    const headG = new THREE.ShapeGeometry(headS), head2G = headG.clone().rotateZ(Math.PI / 13).scale(.8, .8, 1), seedG = new THREE.CircleGeometry(.13, 20), stemG = new THREE.CylinderGeometry(.018, .026, 1, 6).translate(0, .5, 0);
+    const leafS = new THREE.Shape(); leafS.moveTo(0, 0); leafS.bezierCurveTo(.12, .05, .14, .2, 0, .34); leafS.bezierCurveTo(-.14, .2, -.12, .05, 0, 0); const leafG = new THREE.ShapeGeometry(leafS, 6);
+    const Y1 = new THREE.MeshLambertMaterial({ color: '#F2B705', side: THREE.DoubleSide, emissive: '#F2B705', emissiveIntensity: .25 }), Y2 = new THREE.MeshLambertMaterial({ color: '#FFD24A', side: THREE.DoubleSide, emissive: '#FFD24A', emissiveIntensity: .25 });
+    const GRN = new THREE.MeshLambertMaterial({ color: '#5C7046', side: THREE.DoubleSide }), SEED = new THREE.MeshLambertMaterial({ color: '#3A2A1C' });
+    const flowers = [];
+    for (let i = 0; i < 11; i++) {
+      const a = .16 + (Math.PI - .32) * (i + .5 * (rn() - .5)) / 10, rr = R - .32 - rn() * .38, h = (i === 4 || i === 5 || i === 6 ? .7 : 1.25) + rn() * (i > 3 && i < 7 ? .35 : 1.15);
+      const G = new THREE.Group(); G.position.set(CX + rr * Math.sin(a), 0, CZ + rr * Math.cos(a)); scene.add(G);
+      put(stemG, GRN, 0, 0, 0, G).scale.y = h;
+      for (let k = 0; k < 3; k++) { const lf = put(leafG, GRN, 0, h * (.3 + k * .2), 0, G); lf.rotation.set(-.9, k * 2.3 + i, 0); lf.scale.setScalar(.8 + rn() * .5); }
+      const H = new THREE.Group(); H.position.y = h; H.rotation.y = -Math.PI / 2 + (rn() - .5) * .7; G.add(H);
+      const F = new THREE.Group(); F.rotation.x = .25; F.scale.setScalar(.85 + rn() * .45); H.add(F);
+      put(headG, Y1, 0, 0, -.006, F); put(head2G, Y2, 0, 0, 0, F); put(seedG, SEED, 0, 0, .008, F);
+      G.traverse(o => { if (o.isMesh) o.castShadow = true; });
+      flowers.push({ G, F, p: rn() * 6.3, k: .6 + rn() * .5 });
+    }
+    for (let i = 0; i < 16; i++) { const a = .1 + (Math.PI - .2) * i / 15, rr = R - .2 - rn() * .25, s = .2 + rn() * .2; const b = put(new THREE.IcosahedronGeometry(s, 1), leafM, CX + rr * Math.sin(a), s * .55, CZ + rr * Math.cos(a)); b.scale.y = .75; b.castShadow = true; }
+    // the mark: ink over a gold line, standing free in front of the curve, facing the hall
     const cutM = (tex, col) => new THREE.ShaderMaterial({
       uniforms: { map: { value: tex }, col: { value: new THREE.Color(col) }, uShow: { value: 0 } }, side: THREE.DoubleSide,
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
@@ -669,38 +644,31 @@ async function build() {
           #include <colorspace_fragment>
         }`
     });
-    const turn = new THREE.Group(); turn.position.set(0, RY, 0); P.add(turn);
-    const heart = put(new THREE.CylinderGeometry(RR - .1, RR - .1, .04, 96), new THREE.MeshLambertMaterial({ color: '#1E1D1C' }), 0, 0, 0, turn); heart.rotation.x = Math.PI / 2; heart.castShadow = true;
-    [-1, 1].forEach(sd => put(new THREE.TorusGeometry(RR - .2, .012, 8, 96), SUNM, 0, 0, sd * .024, turn));
-    const COLS = [['#FFFDF8', -.05], ['#F2B705', -.036], ['#F2B705', .036], ['#FFFDF8', .05]];
+    const MY = 3.05, turn = new THREE.Group(); turn.position.set(CX + .35, MY, CZ); turn.rotation.y = -Math.PI / 2; scene.add(turn);
     const marks = MK.map((n, i) => {
-      const G = new THREE.Group(), a = ASP[n], h = 2.36 / Math.sqrt(1 + a * a), g = new THREE.PlaneGeometry(h * a, h), ms = [];
-      COLS.forEach(([c, z]) => { const m = cutM(mk[i], c); ms.push(m); put(g, m, 0, 0, z, G); });
+      const G = new THREE.Group(), a = ASP[n], h = Math.min(2.9, 2.75 / a), g = new THREE.PlaneGeometry(h * a, h), ms = [];
+      [['#F2B705', -.05, .035], ['#1E1D1C', 0, 0], ['#1E1D1C', .012, 0]].forEach(([c, z, dy]) => { const m = cutM(mk[i], c); ms.push(m); put(g, m, dy, -dy, z, G); });
       G.userData = { ms, w: h * a, h }; G.visible = false; turn.add(G); return G;
     });
-    // drops that leave the mark while it runs, and fall into the pool
-    const ND = 22, drops = new THREE.InstancedMesh(new THREE.SphereGeometry(.028, 8, 6), B('#F2B705'), ND), D0 = new THREE.Object3D(); P.add(drops);
-    const sm = x => x * x * (3 - 2 * x), cl = x => Math.min(1, Math.max(0, x)), CYC = 11, IN = 2.1, OUT = 1.9;
+    // petals let go and drift down through the court
+    const NP = 18, pet = new THREE.InstancedMesh(leafG, Y1, NP), D0 = new THREE.Object3D(); pet.frustumCulled = false; scene.add(pet);
+    const sm = x => x * x * (3 - 2 * x), cl = x => Math.min(1, Math.max(0, x)), CYC = 11, IN = 2.4, OUT = 2;
     let cur = -1;
     const pose = s => {
-      const k = Math.floor(s / CYC), ph = s - k * CYC, tin = cl(ph / IN), tout = cl((ph - (CYC - OUT)) / OUT), act = Math.max(1 - tin, tout);
+      const k = Math.floor(s / CYC), ph = s - k * CYC, tin = cl(ph / IN), tout = cl((ph - (CYC - OUT)) / OUT);
       if (k % 3 !== cur) { cur = k % 3; marks.forEach((G, i) => G.visible = i === cur); }
-      const show = sm(tin) * (1 - sm(tout)); marks[cur].userData.ms.forEach(m => m.uniforms.uShow.value = show);
-      turn.rotation.y = (tout > 0 ? Math.PI * tout * tout : Math.PI + Math.PI * (1 - (1 - tin) * (1 - tin))) + Math.sin(s * .5) * .3 * (1 - act);
-      turn.position.y = RY + Math.sin(s * .9) * .035;
-      crown[0].rotation.z = s * .09 + act * .0; crown[1].rotation.z = -s * .13;
-      crown.forEach((G, j) => G.children.forEach((H, i) => { const o = H.children[0], w = Math.sin(s * 1.5 - o.userData.a * 3 + j * 1.3); o.rotation.x = (j ? -.2 : .2) + w * .13 + act * (j ? -.5 : .5) * (.6 + .4 * w); o.scale.y = 1 + .07 * w + act * .22; }));
-      U.uT.value = s; U.uA.value = sm(act);
-      const md = marks[cur].userData;
-      for (let i = 0; i < ND; i++) {
-        const r1 = (i * .618) % 1, r2 = (i * .377 + .2) % 1, t = (s * (.55 + r2 * .35) + r1) % 1, top = RY - md.h * .5 * r2, y = top - (top - PT) * t * t;
-        const a = turn.rotation.y, x = (r1 - .5) * md.w * .8;
-        D0.position.set(x * Math.cos(a), y, -x * Math.sin(a)); D0.scale.set(1, 1 + t * 2.2, 1).multiplyScalar(act > .02 && ph > .2 ? sm(act) * (1 - t * .4) : 0); D0.updateMatrix(); drops.setMatrixAt(i, D0.matrix);
+      marks[cur].userData.ms.forEach((m, j) => m.uniforms.uShow.value = sm(cl(tin * 1.25 - (j ? .25 : 0))) * (1 - sm(tout)));   // the gold line goes down first, the ink follows it
+      turn.rotation.y = -Math.PI / 2 + Math.sin(s * .45) * .1; turn.position.y = MY + Math.sin(s * .8) * .04;
+      flowers.forEach(f => { f.G.rotation.z = Math.sin(s * f.k + f.p) * .05; f.G.rotation.x = Math.cos(s * f.k * .8 + f.p) * .04; f.F.rotation.z = Math.sin(s * .3 + f.p) * .25; });
+      for (let i = 0; i < NP; i++) {
+        const r1 = (i * .618) % 1, r2 = (i * .377 + .2) % 1, t = (s * (.05 + r2 * .04) + r1) % 1, a = r1 * 6.283 + s * .25 * (r2 - .5);
+        D0.position.set(CX - .4 + Math.sin(a) * (.5 + r2) + Math.sin(s * .7 + i) * .15, 4.9 * (1 - t) + .05, CZ + Math.cos(a) * (.4 + r1 * 1.1));
+        D0.rotation.set(s * (.9 + r1) + i, s * (.6 + r2), i); D0.scale.setScalar(.38 * Math.min(1, t * 8, (1 - t) * 8)); D0.updateMatrix(); pet.setMatrixAt(i, D0.matrix);
       }
-      drops.instanceMatrix.needsUpdate = true;
+      pet.instanceMatrix.needsUpdate = true;
     };
     pose(5);
-    ticks.push(s => { if (Math.abs(pos.z - CZ) < 46) pose(s); });
+    ticks.push(s => { if (Math.abs(pos.z - CZ) < 40) pose(s); });
   }
 
   // 2. in the middle of the hall, up under the ribs: a flock of petals. It wanders, then gathers into a mark, holds it, and lets go
