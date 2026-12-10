@@ -597,7 +597,7 @@ async function build() {
 
   // 1. a garden of its own. Between the first two galleries on the right the hall wall opens, with no door, and a short walk leads out under the sky
   // to a court of clay walls that wind like ribbons, rise and fall, and carry planting on their tops. Round clay discs lie on the ground like stepping
-  // stones. On the tall curve that faces you, one mark at a time is painted in ink over gold, runs off like wet paint, and the next follows
+  // stones. The marks themselves are just inside the door: on a clay wall in the lobby one at a time is painted in ink over gold, runs off like wet paint, and the next follows
   {
     const mk = MK.map(markTex), CZ = -18.5, X0 = W + T, R = 1.825, GX = 24, FX = 22.2, FR = 4.6;
     const put = (g, m, x, y, z, par = scene) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); par.add(o); return o; };
@@ -700,14 +700,19 @@ async function build() {
       const d = put(new THREE.CircleGeometry(r, 64), DISC, x, .035, z); d.rotation.x = -Math.PI / 2; d.receiveShadow = true;
       put(rimG(r), CAP, x, .04, z).rotation.x = Math.PI / 2; put(rimG(r * .86), new THREE.MeshLambertMaterial({ color: '#8E4E38' }), x, .0, z).rotation.x = Math.PI / 2;
     });
-    // one mark at a time on the tall curve, bent to it
-    const MY = 2.45, marks = MK.map((n, i) => {
-      const G = new THREE.Group(), a = ASP[n], h = Math.min(2.7, 3.2 / a), w = h * a, ms = [];
-      [['#F2B705', .06, .04], ['#1E1D1C', .09, 0], ['#1E1D1C', .1, 0]].forEach(([c, off, d]) => {
-        const g = new THREE.PlaneGeometry(w, h, 48, 1), p = g.attributes.position, rr = FR - .12 - off;
-        for (let k = 0; k < p.count; k++) { const u = p.getX(k) + d; p.setXYZ(k, FX + rr * Math.cos(u / rr), MY + p.getY(k) - d, CZ + rr * Math.sin(u / rr)); }
+    // just inside the door, in the middle of the lobby: a clay wall that curves round you as you come in, planted at both ends.
+    // One mark at a time is painted on it, bent to the curve
+    const LZ = 4.1, LR = 3.3, lob = []; for (let i = 0; i <= 14; i++) { const a = -.8 + 1.6 * i / 14; lob.push([LR * Math.sin(a), LZ - LR * Math.cos(a)]); }
+    const lw = ribbon(lob, t => .7 + 2.1 * Math.pow(Math.sin(t * Math.PI), 1.1), .22);
+    plantTop(lw, 0, .17, .7); plantTop(lw, .83, 1, .7);
+    { const d = put(new THREE.CircleGeometry(1.15, 64), DISC, 0, .02, LZ - 1.15); d.rotation.x = -Math.PI / 2; d.receiveShadow = true; put(rimG(1.15), CAP, 0, .025, LZ - 1.15).rotation.x = Math.PI / 2; }
+    const MY = 1.6, marks = MK.map((n, i) => {
+      const G = new THREE.Group(), a = ASP[n], h = Math.min(1.75, 2.3 / a), w = h * a, ms = [];
+      [-1, 1].forEach(sd => [['#F2B705', .04, .028], ['#1E1D1C', .06, 0], ['#1E1D1C', .068, 0]].forEach(([c, off, d]) => {      // the same mark on both faces: for whoever comes in, and whoever walks back
+        const g = new THREE.PlaneGeometry(w, h, 48, 1), p = g.attributes.position, rr = LR + sd * (.11 + off);
+        for (let k = 0; k < p.count; k++) { const u = -sd * (p.getX(k) + d) / rr; p.setXYZ(k, rr * Math.sin(u), MY + p.getY(k) - d, LZ - rr * Math.cos(u)); }
         const m = cutM(mk[i], c); ms.push(m); put(g, m, 0, 0, 0, G).frustumCulled = false;
-      });
+      }));
       G.userData = { ms }; G.visible = false; scene.add(G); return G;
     });
     // petals let go and drift across the court
@@ -717,7 +722,7 @@ async function build() {
     const pose = s => {
       const k = Math.floor(s / CYC), ph = s - k * CYC, tin = cl(ph / IN), tout = cl((ph - (CYC - OUT)) / OUT);
       if (k % 3 !== cur) { cur = k % 3; marks.forEach((G, i) => G.visible = i === cur); }
-      marks[cur].userData.ms.forEach((m, j) => m.uniforms.uShow.value = sm(cl(tin * 1.25 - (j ? .25 : 0))) * (1 - sm(tout)));   // the gold line goes down first, the ink follows it
+      marks[cur].userData.ms.forEach((m, j) => m.uniforms.uShow.value = sm(cl(tin * 1.25 - (j % 3 ? .25 : 0))) * (1 - sm(tout)));   // the gold line goes down first, the ink follows it
       flowers.forEach(f => { f.G.rotation.z = Math.sin(s * f.k + f.p) * .06; f.G.rotation.x = Math.cos(s * f.k * .8 + f.p) * .05; f.F.rotation.z = Math.sin(s * .3 + f.p) * .25; });
       for (let i = 0; i < NP; i++) {
         const r1 = (i * .618) % 1, r2 = (i * .377 + .2) % 1, t = (s * (.04 + r2 * .03) + r1) % 1;
@@ -727,7 +732,7 @@ async function build() {
       pet.instanceMatrix.needsUpdate = true;
     };
     pose(5);
-    ticks.push(s => { if (pos.x > -6 && Math.abs(pos.z - CZ) < 30) pose(s); });
+    ticks.push(s => { if (pos.z > -50) pose(s); });
   }
 
   // 2. in the middle of the hall, up under the ribs: a flock of petals. It wanders, then gathers into a mark, holds it, and lets go
