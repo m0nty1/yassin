@@ -29,19 +29,7 @@ function wall(o) {
     ul.addEventListener('pointerover', e => ul.classList.toggle('hov', !!e.target.closest('li[data-ar]')));
     ul.addEventListener('pointerleave', () => ul.classList.remove('hov'));
     addEventListener('resize', () => { if (nav.classList.contains('open')) W.layout(); });
-    addEventListener('pageshow', () => document.querySelectorAll('.mzoom,.mzoom-t').forEach(z => z.remove()));
-    ul.addEventListener('click', e => {
-      const a = e.target.closest('li[data-ar] a'); if (!a) return;
-      if (reduce || e.metaKey || e.ctrlKey || e.shiftKey) { setMenu(false); return; }
-      e.preventDefault();
-      const img = a.querySelector('.fr img'), r = img.getBoundingClientRect(), z = document.createElement('img'), t = document.createElement('div');
-      z.className = 'mzoom'; z.src = img.currentSrc || img.src; z.alt = '';
-      z.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
-      t.className = 'mzoom-t'; t.textContent = a.querySelector('.mlb b span').textContent;
-      document.body.append(z, t);
-      requestAnimationFrame(() => requestAnimationFrame(() => { z.style.cssText = 'left:0;top:0;width:100vw;height:100vh'; t.style.opacity = 1; }));
-      setTimeout(() => { location.href = a.href; }, 850);
-    });
+    ul.addEventListener('click', e => { if (e.target.closest('li[data-ar] a')) setMenu(false); });  // the page opens straight away
     W.layout = () => {
       ul.querySelectorAll('.rail,.sp').forEach(x => x.remove());
       const vw = innerWidth, vh = innerHeight, phone = vw < 700, rtl = document.dir === 'rtl';
