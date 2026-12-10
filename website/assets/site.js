@@ -31,7 +31,7 @@ function wall(o) {
     addEventListener('resize', () => { if (nav.classList.contains('open')) W.layout(); });
     addEventListener('pageshow', () => document.querySelectorAll('.mzoom,.mzoom-t').forEach(z => z.remove()));
     ul.addEventListener('click', e => {
-      const a = e.target.closest('a'); if (!a) return;
+      const a = e.target.closest('li[data-ar] a'); if (!a) return;
       if (reduce || e.metaKey || e.ctrlKey || e.shiftKey) { setMenu(false); return; }
       e.preventDefault();
       const img = a.querySelector('.fr img'), r = img.getBoundingClientRect(), z = document.createElement('img'), t = document.createElement('div');
@@ -49,9 +49,9 @@ function wall(o) {
       const rail = y => { const rl = document.createElement('li'); rl.className = 'rail'; rl.setAttribute('aria-hidden', 'true'); rl.style.top = y + 'px'; ul.prepend(rl); };
       if (phone) {
         // phones: a small salon wall, two frames per rail, all seven on one screen (scrolls only on very short screens)
-        const rows = [[0, 1], [2, 3], [4, 5], [6]], top0 = 108, lab = 54, hang = 30, pad = 18, side = 18;
+        const rows = [[0, 1], [2, 3], [4, 5], [6]], top0 = 104, lab = 50, hang = 26, pad = 14, side = 18, socH = 44;
         const colW = (vw - side * 3) / 2;
-        const rowH = Math.max(96, Math.min(200, (vh - top0 - pad - rows.length * (lab + hang)) / rows.length));
+        const rowH = Math.max(84, Math.min(200, (vh - top0 - pad - socH - rows.length * (lab + hang)) / rows.length));
         rows.forEach((row, ri) => {
           const y = top0 + ri * (rowH + lab + hang); rail(y);
           row.forEach((i, k) => {
@@ -62,7 +62,9 @@ function wall(o) {
           });
         });
         const sp = document.createElement('li'); sp.className = 'sp'; sp.setAttribute('aria-hidden', 'true');
-        sp.style.top = top0 + rows.length * (rowH + lab + hang) + pad + 'px'; ul.append(sp);
+        const soc = ul.querySelector('.soc'), sy = top0 + rows.length * (rowH + lab + hang) + 4;
+        if (soc) soc.style.top = Math.max(sy, vh - socH - 4) + 'px';
+        sp.style.top = Math.max(sy, vh - socH - 4) + socH + 'px'; ul.append(sp);
         return;
       }
       const rows = [[0, 1, 2, 3], [4, 5, 6]];
