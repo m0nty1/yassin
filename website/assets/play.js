@@ -31,6 +31,7 @@
       box.appendChild(row);
     }
     function result(w, mine) {
+      if (mine && window.YTrack) YTrack.ev('which_painting_result', { item_id: w.pid });
       box.textContent = '';
       const fig = el('figure', 'fd-res'), im = el('img'); im.src = w.src; im.alt = w.name; fig.appendChild(im);
       const side = el('div', 'fd-side');

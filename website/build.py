@@ -85,7 +85,7 @@ def nav(active):
 
 def footer():
     links = ''.join(f'<a href="{f}">{n}</a>' for f, n in PAGES[1:])
-    return f'''<footer><div class="wrap"><nav>{links}</nav><span>© YASSIN · Cairo</span></div></footer>
+    return f'''<footer><div class="wrap"><nav>{links}<a href="#" data-cookies>Cookies</a></nav><span>© YASSIN · Cairo</span></div></footer>
 '''
 
 
@@ -786,7 +786,7 @@ KEYS = i18n_build.js_keys()
 (HERE / 'ar').mkdir(exist_ok=True)
 for name, fn in [('index.html', page_index), ('works.html', page_works), ('studio.html', page_studio), ('clothing.html', page_clothing),
                  ('story.html', page_story), ('press.html', page_press), ('contact.html', page_contact), ('checkout.html', page_checkout), ('game.html', page_game)]:
-    page = fresh(fn())
+    page = fresh(fn().replace('</body>', '<script defer src="assets/track.js"></script>\n</body>'))  # visitor numbers and the cookie notice, last and after the page
     (HERE / name).write_text(seo.apply(name, page.replace('@@LANG@@', lang_link(name, 'ar'))), encoding='utf-8')
     ar = i18n_build.ar_page(name, page.replace('@@LANG@@', '@@LANGEN@@'), KEYS).replace('@@LANGEN@@', lang_link(name, 'en'))
     (HERE / 'ar' / name).write_text(seo.apply(name, ar, 'ar'), encoding='utf-8')
