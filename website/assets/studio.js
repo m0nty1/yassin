@@ -314,32 +314,18 @@ async function build() {
   triTex.repeat.set(1, 1);
   arcWall(0, -L + ad, AR, Math.PI - aa, Math.PI + aa, N.h, new THREE.MeshLambertMaterial({ map: triTex, side: THREE.DoubleSide }), 2.3, 1.8);
   box(-W - T, -W, 0, N.h, -L - T, -L, WHITE, false); box(W, W + T, 0, N.h, -L - T, -L, WHITE, false);
-  // the way in: a wall of glass on to the garden
+  // the way in is open to the sky: no glass, no low ceiling, one great arch that the hall walls run up to
   const ez = N.lobby, gw = 3.7, gh = 3.25;
-  box(-W - T, -gw, 0, N.h, ez, ez + T); box(gw, W + T, 0, N.h, ez, ez + T); box(-gw, gw, gh, N.h, ez, ez + T, WHITE, false);
-  const dw = gw * 2 / 3;                                                  // the four middle panes are gone: a wide open door on to the garden of the marks
-  [-1, 1].forEach(sd => { const eg = new THREE.Mesh(new THREE.PlaneGeometry(gw - dw, gh), GLASS); eg.position.set(sd * (gw + dw) / 2, gh / 2, ez + T / 2); scene.add(eg); box(sd * dw, sd * gw, 2.3, 2.36, ez + T / 2 - .03, ez + T / 2 + .03, DARK, false); });
-  for (let x = -gw; x <= gw + .01; x += gw / 3) if (Math.abs(x) > dw - .1) box(x - .03, x + .03, 0, gh, ez + T / 2 - .03, ez + T / 2 + .03, DARK, false);
-  COLL.push([-gw, ez + .1, -dw, ez + .1], [dw, ez + .1, gw, ez + .1]);
-  {                                                                      // the front of the museum: one tall white face with a deep stepped arch round the door
+  box(-W - T, -4.5, 0, N.h, ez, ez + T); box(4.5, W + T, 0, N.h, ez, ez + T);
+  {                                                                      // the front of the museum: one tall white face with a deep stepped arch, open all the way up
     const FZ = ez + T, face = new THREE.Shape(); face.moveTo(-15.6, 0); face.lineTo(15.6, 0); face.lineTo(15.6, 8); face.absellipse(0, 8, 15.6, 8.5, 0, Math.PI, false); face.lineTo(-15.6, 0);
     const arch = (hw, sp) => { const q = new THREE.Path(); q.moveTo(-hw, 0); q.lineTo(-hw, sp); q.absarc(0, sp, hw, Math.PI, 0, true); q.lineTo(hw, 0); q.closePath(); return q; };
     face.holes.push(arch(5.4, 5.2));
     const step = new THREE.Shape(arch(5.4, 5.2).getPoints(40)); step.holes.push(arch(4.5, 4.3));
     const ext = (sh, d, z) => { const g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false, curveSegments: 64 }); g.translate(0, 0, z); const m = new THREE.Mesh(g, WALL2); m.castShadow = m.receiveShadow = true; scene.add(m); };
     ext(face, 1.1, FZ); ext(step, .55, FZ);
-    [-1, 1].forEach(sd => { solidRect(sd * 5.4, FZ, sd * 15.6, FZ + 1.1); solidRect(sd * 3.7, FZ, sd * 5.4, FZ + .55); });
-    // over the open door the arch is glazed to the top, so the door reads as one tall arched window
-    const fan = new THREE.Shape(); fan.moveTo(-4.5, gh); fan.lineTo(-4.5, 4.3); fan.absarc(0, 4.3, 4.5, Math.PI, 0, true); fan.lineTo(4.5, gh); fan.closePath();
-    const fm = new THREE.Mesh(new THREE.ShapeGeometry(fan, 48), new THREE.MeshStandardMaterial({ color: '#93A7B2', roughness: .18, metalness: .35 })); fm.position.z = FZ + .02; scene.add(fm);
-    const bar = (x0, x1, y0, y1) => box(x0, x1, y0, y1, FZ + .02, FZ + .09, DARK, false);
-    for (let k = -3; k <= 3; k++) { const x = k * gw / 3; bar(x - .035, x + .035, gh, 4.3 + Math.sqrt(4.5 * 4.5 - x * x)); }
-    bar(-4.5, 4.5, gh - .03, gh + .05); bar(-4.5, 4.5, 5.9, 5.97);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(4.46, .045, 8, 72, Math.PI), DARK); rim.position.set(0, 4.3, FZ + .055); scene.add(rim);
-    [-1, 1].forEach(sd => bar(sd * 4.5 - .04, sd * 4.5 + .04, gh, 4.3));
+    [-1, 1].forEach(sd => { solidRect(sd * 5.4, FZ, sd * 15.6, FZ + 1.1); solidRect(sd * 4.5, FZ, sd * 5.4, FZ + .55); });
   }
-  box(-W, W, 3.7, N.h, -.35, 0, WHITE, false);                           // the lobby is low, then the hall opens up
-  box(-W, W, 3.7, 3.95, 0, N.lobby, SOFFIT, false);
   // hall roof: open to the sky between deep white ribs; each rib is an arch, and the arches rise and fall in a slow wave down the hall
   const ribM = worldTex(new THREE.MeshLambertMaterial({ color: '#F4F1EA' }), plasterTex, .42);
   for (let i = 0, n = Math.floor(L / 1.6); i < n; i++) {
