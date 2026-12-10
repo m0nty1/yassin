@@ -31,7 +31,7 @@ function wall(o) {
     addEventListener('resize', () => { if (nav.classList.contains('open')) W.layout(); });
     addEventListener('pageshow', () => document.querySelectorAll('.mzoom,.mzoom-t').forEach(z => z.remove()));
     ul.addEventListener('click', e => {
-      const a = e.target.closest('a'); if (!a) return;
+      const a = e.target.closest('li[data-ar] a'); if (!a) return;
       if (reduce || e.metaKey || e.ctrlKey || e.shiftKey) { setMenu(false); return; }
       e.preventDefault();
       const img = a.querySelector('.fr img'), r = img.getBoundingClientRect(), z = document.createElement('img'), t = document.createElement('div');
@@ -45,25 +45,44 @@ function wall(o) {
     W.layout = () => {
       ul.querySelectorAll('.rail,.sp').forEach(x => x.remove());
       const vw = innerWidth, vh = innerHeight, phone = vw < 700, rtl = document.dir === 'rtl';
-      const rows = phone ? [W.items.map((_, i) => i)] : [[0, 1, 2, 3], [4, 5, 6]];
       const ar = W.items.map(it => +it.el.dataset.ar || 1);
+      const rail = y => { const rl = document.createElement('li'); rl.className = 'rail'; rl.setAttribute('aria-hidden', 'true'); rl.style.top = y + 'px'; ul.prepend(rl); };
+      if (phone) {
+        // phones: a small salon wall, two frames per rail, all seven on one screen (scrolls only on very short screens)
+        const rows = [[0, 1], [2, 3], [4, 5], [6]], top0 = 104, lab = 50, hang = 26, pad = 14, side = 18, socH = 44;
+        const colW = (vw - side * 3) / 2;
+        const rowH = Math.max(84, Math.min(200, (vh - top0 - pad - socH - rows.length * (lab + hang)) / rows.length));
+        rows.forEach((row, ri) => {
+          const y = top0 + ri * (rowH + lab + hang); rail(y);
+          row.forEach((i, k) => {
+            const h = Math.min(rowH, colW / ar[i]), w = h * ar[i];
+            const cx = row.length === 1 ? vw / 2 : side + colW / 2 + k * (colW + side);
+            const x = rtl ? vw - cx - w / 2 : cx - w / 2;
+            W.items[i].el.style.cssText = `left:${x}px;top:${y + hang}px;width:${w}px;height:${h}px;--wire:${hang - 2}px`;
+          });
+        });
+        const sp = document.createElement('li'); sp.className = 'sp'; sp.setAttribute('aria-hidden', 'true');
+        const soc = ul.querySelector('.soc'), sy = top0 + rows.length * (rowH + lab + hang) + 4;
+        if (soc) soc.style.top = Math.max(sy, vh - socH - 4) + 'px';
+        sp.style.top = Math.max(sy, vh - socH - 4) + socH + 'px'; ul.append(sp);
+        return;
+      }
+      const rows = [[0, 1, 2, 3], [4, 5, 6]];
       const railY = vh * .6 - 40;
-      if (!phone) { const rl = document.createElement('li'); rl.className = 'rail'; rl.setAttribute('aria-hidden', 'true'); rl.style.top = railY + 'px'; ul.prepend(rl); }
-      let end = 0;
+      rail(railY);
       rows.forEach((row, ri) => {
-        const gap = phone ? 44 : Math.max(46, vw * .045), avail = vw * .86 - gap * (row.length - 1);
-        const h = phone ? Math.min(vh * .4, vw * .72 / Math.max(...row.map(i => ar[i]))) : Math.min(vh * (ri ? .22 : .23), avail / row.reduce((s, i) => s + ar[i], 0));
+        const gap = Math.max(46, vw * .045), avail = vw * .86 - gap * (row.length - 1);
+        const h = Math.min(vh * (ri ? .22 : .23), avail / row.reduce((s, i) => s + ar[i], 0));
         const total = row.reduce((s, i) => s + ar[i] * h, 0) + gap * (row.length - 1);
-        let x = phone ? vw * .14 : (vw - total) / 2;
-        const top = phone ? vh * .26 : (ri ? vh * .6 : vh * .16);
+        let x = (vw - total) / 2;
+        const top = ri ? vh * .6 : vh * .16;
         row.forEach((i, k) => {
-          const w = ar[i] * h, yj = phone ? 0 : (k % 2 ? vh * .025 : -vh * .01), el = W.items[i].el;
-          const left = rtl && !phone ? vw - x - w : x;
+          const w = ar[i] * h, yj = k % 2 ? vh * .025 : -vh * .01, el = W.items[i].el;
+          const left = rtl ? vw - x - w : x;
           el.style.cssText = `left:${left}px;top:${top + yj}px;width:${w}px;height:${h}px;--wire:${ri ? top + yj - railY + 2 : top + yj - 10}px`;
-          x += w + gap; end = Math.max(end, x);
+          x += w + gap;
         });
       });
-      if (phone) { const sp = document.createElement('li'); sp.className = 'sp'; sp.setAttribute('aria-hidden', 'true'); sp.style.left = end + vw * .1 + 'px'; ul.append(sp); ul.scrollLeft = rtl ? ul.scrollWidth : 0; }
     };
     W.tick = () => {
       if (!nav.classList.contains('open')) { W.raf = 0; return; }

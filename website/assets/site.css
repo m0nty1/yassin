@@ -1098,9 +1098,22 @@ footer .wrap{border-top:0;padding-top:34px}
 .mzoom-t{position:fixed;inset:0;z-index:61;display:grid;place-items:center;color:#fff;font:italic 400 clamp(48px,10vw,140px)/1 var(--display);text-shadow:0 4px 40px rgba(0,0,0,.45);opacity:0;transition:opacity .45s .35s;pointer-events:none}
 [dir=rtl] .nav ul .mlb{left:auto;right:0}
 [dir=rtl] .nav ul .mlb b,[dir=rtl] .mzoom-t{font-style:normal}
+/* social links at the foot of the wall */
+.nav ul li.soc{left:0;right:0;top:auto;bottom:22px;width:auto;height:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:6px 26px;padding:0 24px;transform:none;will-change:auto;font:500 11px/1 var(--text);letter-spacing:.16em;text-transform:uppercase;color:#2a2620}
+.nav ul li.soc span{opacity:.5}
+.nav ul li.soc a{display:inline-block;padding:6px 0;opacity:.75;transition:opacity .3s}
+.nav ul li.soc a:hover{opacity:1}
+[dir=rtl] .nav ul li.soc{letter-spacing:0;font-size:13px}
 @media(max-width:699px){
-  .nav ul{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-  .nav ul li{scroll-snap-align:center}
-  .nav ul .mlb b{font-size:24px}
+  .nav ul li.soc{bottom:auto;flex-wrap:nowrap;gap:0 14px;font-size:10px;letter-spacing:.1em;padding:0 10px}
+  .nav ul li.soc span{display:none}
+  .nav ul{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .nav ul .rail{left:12px;right:12px;height:4px}
+  .nav ul .fr{padding:6px}.nav ul .fr::after{inset:6px}
+  .nav ul .wire::before,.nav ul .wire::after{height:16px}
+  .nav ul .mlb{margin-top:9px}
+  .nav ul .mlb b{font-size:19px}
+  .nav ul .mlb sup{font-size:9px;vertical-align:4px}
+  .nav ul .mlb small{font-size:11.5px;margin-top:4px}
 }
 @media (prefers-reduced-motion: reduce){.nav ul,.nav.open ul{transition:none}.nav ul .fr{transition:none}}

@@ -75,6 +75,10 @@ MENU = {'works.html': ('works', 'All the paintings'), 'studio.html': ('museum', 
         'clothing.html': ('clothing', 'Painted by hand'), 'story.html': ('story', 'Where it all began'),
         'press.html': ('press', 'On screen and in print'), 'game.html': ('play', 'Bring the colour back'),
         'contact.html': ('contact', 'Come to the studio')}
+SOCIAL = ''.join(f'<a href="{u}" target="_blank" rel="noopener">{n}</a>' for n, u in (
+    ('Instagram', 'https://instagram.com/yassindraws'), ('TikTok', 'https://www.tiktok.com/@yassindraw'),
+    ('YouTube', 'https://www.youtube.com/@yassindraws'), ('Facebook', 'https://facebook.com/yassin1911'),
+    ('X', 'https://x.com/yassindraws')))
 _MAR = {}
 def menu_ar(key):
     if key not in _MAR:
@@ -93,7 +97,7 @@ def nav(active):
   @@LANG@@
   <a class="cartlink" href="checkout.html" aria-label="Cart">Cart <b id="cartN">0</b></a>
   <button class="burger" aria-label="Menu">Menu</button>
-  <ul>{items}</ul>
+  <ul>{items}<li class="soc"><span>Follow me</span>{SOCIAL}</li></ul>
 </nav>
 '''
 
