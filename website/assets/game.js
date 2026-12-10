@@ -94,6 +94,7 @@
   function newRun() { score = 0; lives = LIVES; cleared = 0; LEVELS = drawRun(); start(0); }
   function end(win) {
     state = 'end'; scr.hidden = false;
+    if (window.YTrack) YTrack.ev(win ? 'game_win' : 'game_over', { level: lvl + 1 });
     const pct = Math.round((1 - left / (GW * GH)) * 100), used = Math.round(LEVELS[lvl].time - tLeft);
     shareBtn.hidden = join.hidden = true; rank.textContent = ''; small.hidden = true;
     if (win) {

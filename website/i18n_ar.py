@@ -6,7 +6,7 @@ AR = {
     # ---------- menu, footer, shared ----------
     'Home': 'الرئيسية', 'Works': 'اللوحات', 'Museum': 'المتحف', 'Clothing': 'الهدوم', 'Story': 'الحكاية',
     'Press': 'الصحافة', 'Play': 'العب', 'Contact': 'كلمني', 'Cart': 'السلة', 'Menu': 'القايمة', 'Close': 'اقفل',
-    'YASSIN home': 'الصفحة الرئيسية لياسين', '© YASSIN · Cairo': '© ياسين · القاهرة', 'Sections': 'الأقسام',
+    'YASSIN home': 'الصفحة الرئيسية لياسين', '© YASSIN · Cairo': '© ياسين · القاهرة', 'Cookies': 'الكوكيز', 'Sections': 'الأقسام',
     'Ask about a painting, or': 'اسأل عن لوحة، أو', 'a commission.': 'اطلب لوحة مخصوص.',
     'Instagram · @yassindraws': 'إنستجرام · ‎@yassindraws', 'Write to me': 'ابعتلي', 'Open': 'افتح',
     'All': 'الكل', 'Share': 'شارك', 'Back': 'ورا', 'Front': 'قدام', 'Escape': 'Escape',
