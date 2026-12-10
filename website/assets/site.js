@@ -29,7 +29,15 @@ function wall(o) {
     ul.addEventListener('pointerover', e => ul.classList.toggle('hov', !!e.target.closest('li[data-ar]')));
     ul.addEventListener('pointerleave', () => ul.classList.remove('hov'));
     addEventListener('resize', () => { if (nav.classList.contains('open')) W.layout(); });
-    ul.addEventListener('click', e => { if (e.target.closest('li[data-ar] a')) setMenu(false); });  // the page opens straight away
+    ul.addEventListener('click', e => {  // the picked frame is lifted off its wire, the rest fall from the wall, then the loader carries you over
+      const a = e.target.closest('li[data-ar] a'); if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault(); if (ul.classList.contains('go')) return;
+      const li = a.closest('li'), it = W.items.find(x => x.el === li);
+      if (reduce) return go(a.href, 0);
+      W.items.forEach((x, k) => x.el.style.setProperty('--k', Math.abs(k - W.items.indexOf(it))));
+      li.classList.add('pick'); ul.classList.add('go'); if (it) it.vel += (it.ang > 0 ? 1 : -1) * 2.2;
+      go(a.href, 520, 240);
+    });
     W.layout = () => {
       ul.querySelectorAll('.rail,.sp').forEach(x => x.remove());
       const vw = innerWidth, vh = innerHeight, phone = vw < 700, rtl = document.dir === 'rtl';
@@ -87,13 +95,39 @@ function wall(o) {
   }
   if (!o) return;
   ul.querySelectorAll('img[data-src]').forEach(i => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
+  ul.classList.remove('go'); ul.querySelectorAll('.pick').forEach(x => x.classList.remove('pick'));
+  lis.forEach(li => prefetch(li.querySelector('a').href));
   W.layout();
   if (reduce) return;
   W.items.forEach((it, k) => { it.ang = (k % 2 ? 1 : -1) * (7 + Math.random() * 5); it.vel = 0; });
   if (!W.raf) W.raf = requestAnimationFrame(W.tick);
 }
 addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) setMenu(false); });
-addEventListener('pageshow', () => setMenu(false));  // coming back with the browser's Back button
+addEventListener('pageshow', () => { setMenu(false); const ul = nav.querySelector('ul'); ul && ul.classList.remove('go'); });  // coming back with the browser's Back button
+/* page to page: the loader fades in over the old page and is already there when the new one starts */
+const seen = new Set([location.href.split('#')[0]]);
+function prefetch(h) {
+  h = h.split('#')[0]; if (seen.has(h)) return; seen.add(h);
+  const l = document.createElement('link'); l.rel = 'prefetch'; l.href = h; document.head.append(l);
+}
+function go(href, wait = 260, fadeAt = 0) {
+  let L = document.querySelector('.pgl');
+  if (!L && window.PGL) {
+    const box = document.createElement('div'); box.innerHTML = window.PGL;
+    L = box.firstChild; L.removeAttribute('id'); L.classList.add('in'); document.body.append(L);
+  }
+  if (!L) { location.href = href; return; }
+  setTimeout(() => { L.offsetWidth; L.classList.add('on'); }, fadeAt);
+  setTimeout(() => { location.href = href; }, wait);
+}
+const inner = a => a && a.href && !a.target && !a.hasAttribute('download') && a.origin === location.origin && /\.html$|\/$/.test(a.pathname) && !(a.pathname === location.pathname && a.hash);
+document.addEventListener('pointerover', e => { const a = e.target.closest && e.target.closest('a'); if (inner(a)) prefetch(a.href); }, { passive: true });
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a');
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !inner(a)) return;
+  if (a.href.split('#')[0] === location.href.split('#')[0]) return;
+  e.preventDefault(); go(a.href);
+});
 matchMedia('(min-width:861px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
 if (!document.querySelector('.film')) {
   const solid = () => nav.classList.toggle('solid', scrollY > 30);
