@@ -320,6 +320,11 @@ async function build() {
   {
     const stone = worldTex(new THREE.MeshLambertMaterial({ color: '#E9DFCB' }), plasterTex, .42), gold = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .38, metalness: .35 });
     const q = Math.PI / 4, r2 = Math.SQRT2 / 2, OH = 11.2;
+    const OMK = [['profile-icon', 900 / 885], ['eye-icon', 900 / 526], ['totem-icon', 692 / 900]].map(([nm, a]) => { const t = new THREE.TextureLoader().load('img/marks/' + nm + '.webp'); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return [t, a]; });
+    const ink = (col, op) => { const mm = new Map(); return tex => { if (!mm.has(tex)) mm.set(tex, new THREE.ShaderMaterial({ uniforms: { map: { value: tex }, col: { value: new THREE.Color(col) } }, transparent: true, depthWrite: false,
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'varying vec2 vUv; uniform sampler2D map; uniform vec3 col; void main() { float a = texture2D(map, vUv).a; if (a < .08) discard; gl_FragColor = vec4(col, a * ' + op.toFixed(2) + '); \n#include <colorspace_fragment>\n }' })); return mm.get(tex); }; };
+    const cut = ink('#5E4023', .92), lit = ink('#FFF6DF', .85);
     [-1, 1].forEach(sd => {
       const x = sd * (W + T + .75), z = ez + T + .75, G = new THREE.Group(); G.position.set(x, 0, z);
       const part = (g, m, y) => { const o = new THREE.Mesh(g, m); o.rotation.y = q; o.position.y = y; o.castShadow = o.receiveShadow = true; G.add(o); };
@@ -327,6 +332,16 @@ async function build() {
       part(new THREE.CylinderGeometry(1.14 * r2, 1.24 * r2, .5, 4), stone, .75);           // foot
       part(new THREE.CylinderGeometry(.62 * r2, 1.0 * r2, OH, 4), stone, 1 + OH / 2);      // the tapering shaft
       part(new THREE.CylinderGeometry(0, .62 * r2, 1.05, 4), gold, 1 + OH + .525);         // the gilded tip
+      // our three marks cut into every face, one over the other, like the signs on an old obelisk: a dark cut with a lit lower edge
+      let y = 2.5, n = sd > 0 ? 0 : 1;
+      while (y < 1 + OH - .9) {
+        const k = OMK[n++ % 3], hw = .5 - .19 * (y - 1) / OH, w = hw * 1.36 * (k[1] < 1 ? .8 : 1), h = w / k[1];
+        for (let f = 0; f < 4; f++) {
+          const F = new THREE.Group(); F.rotation.y = f * Math.PI / 2; G.add(F);
+          [[lit, -.012, .004], [cut, 0, .008]].forEach(([m, dy, dz]) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m(k[0])); o.position.set(0, y + h / 2 + dy, .5 - .19 * (y + h / 2 - 1) / OH + dz); o.rotation.x = -Math.atan(.19 / OH); F.add(o); });
+        }
+        y += h + .42;
+      }
       scene.add(G); solidRect(x - .75, z - .75, x + .75, z + .75);
     });
   }
