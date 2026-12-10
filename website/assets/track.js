@@ -4,7 +4,7 @@
    - The other scripts never talk to Google or Meta directly. They call YTrack.ev(name, details), or this file listens for what happens on the page.
    An empty id switches that service off. */
 (function () {
-  const GA_ID = '';     // Google Analytics measurement id, "G-XXXXXXXXXX"
+  const GA_ID = 'GTM-W7X98ZBW';  // the Google tag for the Analytics property yassindraw.com (a "G-…" measurement id works here too)
   const PIXEL_ID = '4693204660961389';  // Meta Pixel id, digits only
 
   const KEY = 'yassin-consent', AR = document.documentElement.lang === 'ar';
@@ -20,7 +20,7 @@
   if (GA_ID) {
     gtag('consent', 'default', grant(consent === 'yes'));
     gtag('js', new Date());
-    gtag('config', GA_ID, { site_language: lang });
+    if (!/^GTM-/.test(GA_ID)) gtag('config', GA_ID, { site_language: lang });  // a Google tag (GTM-…) carries its own settings
   }
 
   /* ---------- Meta Pixel (only after a yes) ---------- */
@@ -45,7 +45,7 @@
   function whenIdle() {
     ready = true; later.splice(0).forEach(f => f());
   }
-  if (GA_ID) load('https://www.googletagmanager.com/gtag/js?id=' + GA_ID);
+  if (GA_ID) load('https://www.googletagmanager.com/' + (/^GTM-/.test(GA_ID) ? 'gtm.js' : 'gtag/js') + '?id=' + GA_ID);
   pixel();
   const idle = () => (window.requestIdleCallback ? requestIdleCallback(whenIdle, { timeout: 3000 }) : setTimeout(whenIdle, 1200));
   document.readyState === 'complete' ? idle() : addEventListener('load', idle);
