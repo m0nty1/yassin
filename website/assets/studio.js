@@ -596,8 +596,8 @@ async function build() {
   const ASP = { 'profile-icon': 900 / 885, 'eye-icon': 900 / 526, 'totem-icon': 692 / 900 }, MK = Object.keys(ASP);
 
   // 1. a garden of its own. Between the first two galleries on the right the hall wall opens, with no door, and a short walk leads out under the sky
-  // to a court of clay walls that wind like ribbons, rise and fall, and carry planting on their tops. Round clay discs lie on the ground with the marks
-  // pressed into them. On the tall curve that faces you, one mark at a time is painted in ink over gold, runs off like wet paint, and the next follows
+  // to a court of clay walls that wind like ribbons, rise and fall, and carry planting on their tops. Round clay discs lie on the ground like stepping
+  // stones. On the tall curve that faces you, one mark at a time is painted in ink over gold, runs off like wet paint, and the next follows
   {
     const mk = MK.map(markTex), CZ = -18.5, X0 = W + T, R = 1.825, GX = 24, FX = 22.2, FR = 4.6;
     const put = (g, m, x, y, z, par = scene) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); par.add(o); return o; };
@@ -694,13 +694,11 @@ async function build() {
           #include <colorspace_fragment>
         }`
     });
-    // clay discs on the ground, each with a mark pressed into it
+    // plain clay discs on the ground
     const DISC = new THREE.MeshLambertMaterial({ color: '#A85F45', emissive: '#A85F45', emissiveIntensity: .25 }), rimG = (r) => new THREE.TorusGeometry(r, .05, 8, 72);
-    [[19.3, CZ, 1.9, 1], [21.6, -12.6, 1.25, 0], [27.4, -22.8, 1.45, 2], [28.2, -15.6, 1.1, 0], [19.2, -24.2, 1.05, 2]].forEach(([x, z, r, i]) => {
+    [[19.3, CZ, 1.9, 1], [21.6, -12.6, 1.25, 0], [27.4, -22.8, 1.45, 2], [28.2, -15.6, 1.1, 0], [19.2, -24.2, 1.05, 2]].forEach(([x, z, r]) => {
       const d = put(new THREE.CircleGeometry(r, 64), DISC, x, .035, z); d.rotation.x = -Math.PI / 2; d.receiveShadow = true;
       put(rimG(r), CAP, x, .04, z).rotation.x = Math.PI / 2; put(rimG(r * .86), new THREE.MeshLambertMaterial({ color: '#8E4E38' }), x, .0, z).rotation.x = Math.PI / 2;
-      const a = ASP[MK[i]], s = r * 1.5 / Math.sqrt(1 + a * a), m = cutM(mk[i], '#DDA283'); m.uniforms.uShow.value = 1.2;
-      const o = put(new THREE.PlaneGeometry(s * a, s), m, x, .045, z); o.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
     });
     // one mark at a time on the tall curve, bent to it
     const MY = 2.45, marks = MK.map((n, i) => {
