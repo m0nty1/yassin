@@ -80,3 +80,9 @@
   [dir=rtl] .pn.r .duo.sc.v-o{right:auto;left:calc(100% + 8vw)}
 }
 @media(min-width:761px) and (max-width:1100px){[dir=rtl] .pn.r{right:auto;left:110px}}
+
+/* Arabic keeps the same picture as English: the menu lines on the right, the mark in the middle, the language switch and the cart on the left */
+[dir=rtl] .nav .burger{order:1;margin:0 0 0 auto}
+[dir=rtl] .nav .cartlink{order:2;margin:0 0 0 14px}
+[dir=rtl] .nav .lang{order:3;margin:0}
+[dir=rtl] .nav ul{font-size:30px;margin:0}
