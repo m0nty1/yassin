@@ -33,13 +33,13 @@ renderer.domElement.setAttribute('aria-label', T('A 3D walk through the studio')
 const scene = new THREE.Scene();
 const BG = new THREE.Color('#AEB4B9');
 scene.background = BG;
-scene.fog = new THREE.Fog(BG, 45, 330);
+scene.fog = new THREE.Fog(BG, 26, 260);
 const camera = new THREE.PerspectiveCamera(70, 1, .05, 600);
 const EYE = 1.6;
 
 // soft light from everywhere, warmed from below by the wooden floor, and daylight falling through the hall roof
-const hemi = new THREE.HemisphereLight('#E3E8EE', '#B3A898', 2.2); scene.add(hemi);
-const sun = new THREE.DirectionalLight('#FFF4E6', 2.5); sun.castShadow = true; scene.add(sun); scene.add(sun.target);
+const hemi = new THREE.HemisphereLight('#E6EAEE', '#AFA392', 1.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#FFEAD0', 3.1); sun.castShadow = true; scene.add(sun); scene.add(sun.target);
 
 // ---------- textures drawn in code ----------
 function canvasTex(w, h, draw, repeat) {
@@ -79,6 +79,7 @@ const speck = (seed, base, dots, n = 9000) => canvasTex(512, 512, (g, w, h) => {
   for (let i = 0; i < n; i++) { const d = dots[i % dots.length], x = rnd() * w, y = rnd() * h, r = d[2] + rnd() * d[3]; g.fillStyle = `rgba(${d[0]},${d[1] * (.4 + rnd() * .6)})`; g.beginPath(); g.ellipse(x, y, r * (d[4] || 1), r, rnd() * 3, 0, 7); g.fill(); if (x < 8 || y < 8) { g.beginPath(); g.ellipse(x + (x < 8 ? w : 0), y + (y < 8 ? h : 0), r * (d[4] || 1), r, 0, 0, 7); g.fill(); } }
 }, true);
 const plasterTex = speck(3, '#FBFAF7', [['150,144,134', .05, .5, 1.1], ['255,255,255', .6, .7, 1.6], ['170,164,154', .04, .6, 1.3, 3]], 9000);
+const limeTex = speck(21, '#F8F4EC', [['205,196,180', .05, 7, 26, 2.6], ['255,255,255', .55, .7, 1.6], ['150,140,124', .07, .5, 1.2], ['222,214,200', .08, 2, 5, 4]], 8000);
 const grassTex = speck(9, '#66744E', [['48,62,36', .35, .8, 2.2], ['128,142,92', .3, .7, 1.8], ['84,100,60', .2, 8, 26]], 12000);
 const gravelTex = speck(13, '#CBC4B6', [['120,112,100', .4, .8, 1.8], ['238,234,226', .5, .8, 1.8], ['160,152,140', .3, 1.5, 3]], 12000);
 const waterTex = speck(17, '#61747D', [['214,224,230', .16, .5, 1, 18], ['40,56,66', .2, .6, 1.2, 22], ['96,116,126', .2, 6, 14, 4]], 5000);
@@ -291,7 +292,7 @@ async function build() {
   // daylight comes down through the hall roof at a slant; one shadow map covers the whole building
   sun.position.set(.52 * 34, 34, zc + .5 * 34); sun.target.position.set(0, 0, zc);
   const sc = sun.shadow.camera; sc.up.set(0, 0, -1);
-  sc.left = -(X1 + 10); sc.right = X1 + 10; sc.top = fl / 2 + 6; sc.bottom = -(fl / 2 + 22); sc.near = 4; sc.far = 70; sc.updateProjectionMatrix();
+  sc.left = -(X1 + 10); sc.right = X1 + 10; sc.top = fl / 2 + 6; sc.bottom = -(fl / 2 + 40); sc.near = 4; sc.far = 70; sc.updateProjectionMatrix();
   sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 2048 : 4096); sun.shadow.bias = -.0006; sun.shadow.normalBias = .035;
 
   garden(S, X1, zc);
@@ -321,13 +322,13 @@ async function build() {
     const stone = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', emissive: '#FFF3DC', emissiveIntensity: .2 }), plasterTex, .42), gold = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .38, metalness: .35 });
     const q = Math.PI / 4, r2 = Math.SQRT2 / 2, OH = 15, y0 = 1.3, HB = .8, HT = .5, hwAt = y => HB - (HB - HT) * (y - y0) / OH, lean = Math.atan((HB - HT) / OH);
     [-1, 1].forEach(sd => {
-      const x = sd * (W - 1.1), z = ez + T + 2.4, G = new THREE.Group(); G.position.set(x, 0, z);
+      const x = sd * (W + T / 2), z = ez + T + 1.1, G = new THREE.Group(); G.position.set(x, 0, z);
       const part = (g, m, y) => { const o = new THREE.Mesh(g, m); o.rotation.y = q; o.position.y = y; o.castShadow = o.receiveShadow = true; G.add(o); };
       part(new THREE.CylinderGeometry(2.4 * r2, 2.5 * r2, .8, 4), stone, .4);                  // plinth
       part(new THREE.CylinderGeometry(1.8 * r2, 1.9 * r2, .5, 4), stone, 1.05);                // foot
       part(new THREE.CylinderGeometry(HT * 2 * r2, HB * 2 * r2, OH, 4), stone, y0 + OH / 2);   // the tapering shaft
       part(new THREE.CylinderGeometry(0, HT * 2 * r2, 1.5, 4), gold, y0 + OH + .75);           // the gilded tip
-      scene.add(G); solidRect(x - 1.25, z - 1.25, x + 1.25, z + 1.25);
+      scene.add(G); solidRect(x - 1.25, z - 1.25, x + 1.25, z + 1.25); blob(x, z, 3.6, 3.6);
     });
   }
   // hall roof: open to the sky between deep white ribs; each rib is an arch, and the arches rise and fall in a slow wave down the hall
@@ -608,9 +609,9 @@ async function build() {
     const mk = MK.map(markTex), CZ = -18.5, R = 1.9, GX = 24, DEP = 17.6, FR = 4.6, FP = .96, FX = 24.3 - 4.6 * Math.cos(.96), FZ0 = -18.5 + 7.2 - 4.6 * Math.sin(.96), ZE = N.lobby + T;
     const M = (x, z) => [z - CZ, ZE + DEP - (x - (X1 + T))];                          // the court is drawn lying along x, then turned to stand in front of the door
     const put = (g, m, x, y, z, par = scene) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); par.add(o); return o; };
-    const GW = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', side: THREE.DoubleSide, emissive: '#FFF3DC', emissiveIntensity: .3 }), plasterTex, .42);
-    const CLAY = worldTex(new THREE.MeshLambertMaterial({ color: '#C4785A', side: THREE.DoubleSide, emissive: '#C4785A', emissiveIntensity: .22 }), plasterTex, .42);
-    const CAP = new THREE.MeshLambertMaterial({ color: '#FBF4E6', side: THREE.DoubleSide, emissive: '#FBF4E6', emissiveIntensity: .25 });
+    const GW = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', side: THREE.DoubleSide, emissive: '#FFF3DC', emissiveIntensity: .06 }), limeTex, .3);
+    const CLAY = GW;                                                                   // everything in the garden is white lime plaster, like the building
+    const CAP = new THREE.MeshLambertMaterial({ color: '#F4ECDD', side: THREE.DoubleSide, emissive: '#FBF4E6', emissiveIntensity: .05 });
     let q = 11; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
     // a wall drawn as a line on the ground, then pulled up to a height that changes along it
     const ribbon = (P2, hf, th = .2, solid = true, raw = false, mat = CLAY) => {
@@ -638,7 +639,7 @@ async function build() {
     const armH = t => { const u = Math.max(0, (t - .42) / .58), e = u * u * (3 - 2 * u); return 2.4 + .25 * Math.sin(t * 9) * (1 - e) + (N.h - 2.4) * Math.pow(e, 1.4); };     // the hall walls run on as two great white curves that hold the start of the garden, falling to a planted wall by the gate     // the two arms are white, like the building: calm near the gate, sweeping up as they reach the obelisks
     const ribs = [ribbon(ringL, armH, T, true, false, GW)], ribR = ribbon(ringR, t => armH(1 - t), T, true, false, GW);
     // the gate of the museum: a tall clay front with one great arch, a pale line round it, and two low planted walls that lead you up to it
-    const GZ = ZE + DEP, GO = 3.1, GS = 4.3;
+    const GZ = ZE + DEP, GO = 3.8, GS = 4.3;
     {
       const sh = new THREE.Shape(); sh.moveTo(-5.3, 0); sh.lineTo(5.3, 0); sh.lineTo(5.3, 4.6); sh.absellipse(0, 4.6, 5.3, 4.5, 0, Math.PI, false); sh.lineTo(-5.3, 0);
       const ho = new THREE.Path(); ho.moveTo(-GO, 0); ho.lineTo(-GO, GS); ho.absarc(0, GS, GO, Math.PI, 0, true); ho.lineTo(GO, 0); ho.closePath(); sh.holes.push(ho);
@@ -682,7 +683,7 @@ async function build() {
       flowers.push({ G, F, p: rn() * 6.3, k: .6 + rn() * .5 });
     };
     const stepF = touch ? 2 : 1, [GCX, GCZ] = M(GX, CZ);
-    const plantTop = (rb, t0, t1, fl = 1.1) => {
+    const plantTop = (rb, t0, t1, fl = .55) => {
       let nf = 0;
       for (let i = Math.round(t0 * rb.n); i <= Math.round(t1 * rb.n); i++) {
         const p = rb.pts[i], h = rb.hs[i];
@@ -691,10 +692,10 @@ async function build() {
         if ((nf += .22) > fl * stepF * (.7 + rn() * .6)) { nf = 0; flower(p.x, h + .05, p.z, .45 + rn() * .6, Math.atan2(GCX - p.x, GCZ - p.z)); }
       }
     };
-    walkIn.forEach(w => plantTop(w, .08, .8, 1.3)); plantTop(ribs[0], .08, .42, 1.6); plantTop(ribR, .58, .92, 1.6);
+    walkIn.forEach(w => plantTop(w, .08, .8, .6)); plantTop(ribs[0], .04, .44, .7); plantTop(ribR, .56, .96, .7);
     plantTop(ribs[1], .0, .24); plantTop(ribs[1], .76, 1);
-    plantTop(ribs[2], 0, 1, 9); plantTop(ribs[3], .08, .4); plantTop(ribs[3], .58, .95); plantTop(ribs[4], .1, .9, 1.4); plantTop(ribs[5], .1, .9, 1.4);
-    isles.forEach(([x, z, a, b], k) => { for (let i = 0; i < (touch ? 3 : 6); i++) { const an = rn() * 6.3, r = Math.sqrt(rn()) * .8; flower(x + Math.cos(an) * a * r, .03, z + Math.sin(an) * b * r, .8 + rn() * 1.1, Math.atan2(GCX - x, GCZ - z)); } for (let i = 0; i < 5; i++) { const an = rn() * 6.3; bushes.push([x + Math.cos(an) * a * .7, .1, z + Math.sin(an) * b * .7, .2 + rn() * .2]); } });
+    plantTop(ribs[2], 0, 1, 2); plantTop(ribs[3], .08, .4); plantTop(ribs[3], .58, .95); plantTop(ribs[4], .05, .95, .6); plantTop(ribs[5], .05, .95, .6);
+    isles.forEach(([x, z, a, b], k) => { for (let i = 0; i < (touch ? 6 : 13); i++) { const an = rn() * 6.3, r = Math.sqrt(rn()) * .85; flower(x + Math.cos(an) * a * r, .03, z + Math.sin(an) * b * r, .8 + rn() * 1.1, Math.atan2(GCX - x, GCZ - z)); } for (let i = 0; i < 5; i++) { const an = rn() * 6.3; bushes.push([x + Math.cos(an) * a * .7, .1, z + Math.sin(an) * b * .7, .2 + rn() * .2]); } });
     const D0 = new THREE.Object3D(), bm = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leafM, bushes.length); bm.castShadow = true; bm.frustumCulled = false;
     bushes.forEach(([x, y, z, s], i) => { D0.position.set(x, y, z); D0.rotation.set(0, i, 0); D0.scale.set(s, s * .8, s); D0.updateMatrix(); bm.setMatrixAt(i, D0.matrix); }); scene.add(bm);
     const hm = new THREE.InstancedMesh(leafG, GRN, hang.length * 3); hm.frustumCulled = false;
@@ -717,10 +718,10 @@ async function build() {
         }`
     });
     // plain clay discs on the ground
-    const DISC = new THREE.MeshLambertMaterial({ color: '#A85F45', emissive: '#A85F45', emissiveIntensity: .25 }), rimG = (r) => new THREE.TorusGeometry(r, .05, 8, 72);
-    [[18.6, CZ, 1.5], [23.4, CZ, 1.15], [28.2, CZ, 1.5], [24.3 - 3.1 * Math.cos(.96), -11.3 - 3.1 * Math.sin(.96), 1.6], [29.6, -27.4, 1.2], [19.2, -24.6, 1.05]].forEach(([x0, z0, r]) => {
+    const DISC = worldTex(new THREE.MeshLambertMaterial({ color: '#F6F1E7', emissive: '#FFF3DC', emissiveIntensity: .05 }), limeTex, .3), rimG = (r) => new THREE.TorusGeometry(r, .05, 8, 72);
+    [[18.6, CZ, 1.5], [23.4, CZ, 1.15], [28.2, CZ, 1.5]].forEach(([x0, z0, r]) => {
       const [x, z] = M(x0, z0), d = put(new THREE.CircleGeometry(r, 64), DISC, x, .035, z); d.rotation.x = -Math.PI / 2; d.receiveShadow = true;
-      put(rimG(r), CAP, x, .04, z).rotation.x = Math.PI / 2; put(rimG(r * .86), new THREE.MeshLambertMaterial({ color: '#8E4E38' }), x, .0, z).rotation.x = Math.PI / 2;
+      put(rimG(r), CAP, x, .04, z).rotation.x = Math.PI / 2; put(rimG(r * .86), new THREE.MeshLambertMaterial({ color: '#CFC5B2' }), x, .0, z).rotation.x = Math.PI / 2;
     });
     // one mark at a time on the tall curve, bent to it
     const MY = 2.45, marks = MK.map((n, i) => {
