@@ -314,19 +314,12 @@ async function build() {
   triTex.repeat.set(1, 1);
   arcWall(0, -L + ad, AR, Math.PI - aa, Math.PI + aa, N.h, new THREE.MeshLambertMaterial({ map: triTex, side: THREE.DoubleSide }), 2.3, 1.8);
   box(-W - T, -W, 0, N.h, -L - T, -L, WHITE, false); box(W, W + T, 0, N.h, -L - T, -L, WHITE, false);
-  // the way in is open to the sky: no front wall, no arch, no glass. The hall walls simply stop, and two obelisks stand at the way in
+  // the way in is open to the sky: no front wall, no arch, no glass. The hall walls simply stop, and two plain white obelisks with gilded tips stand at the way in
   const ez = N.lobby;
   box(-W - T, -W, 0, N.h, ez, ez + T); box(W, W + T, 0, N.h, ez, ez + T);
   {
-    const stone = worldTex(new THREE.MeshLambertMaterial({ color: '#E9DFCB' }), plasterTex, .42), gold = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .38, metalness: .35 });
+    const stone = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', emissive: '#FFF3DC', emissiveIntensity: .2 }), plasterTex, .42), gold = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .38, metalness: .35 });
     const q = Math.PI / 4, r2 = Math.SQRT2 / 2, OH = 15, y0 = 1.3, HB = .8, HT = .5, hwAt = y => HB - (HB - HT) * (y - y0) / OH, lean = Math.atan((HB - HT) / OH);
-    const OMK = [['profile-icon', 900 / 885], ['eye-icon', 900 / 526], ['totem-icon', 692 / 900]].map(([nm, a]) => { const t = new THREE.TextureLoader().load('img/marks/' + nm + '.webp'); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return [t, a]; });
-    const ink = (col, op) => { const mm = new Map(); return tex => { if (!mm.has(tex)) mm.set(tex, new THREE.ShaderMaterial({ uniforms: { map: { value: tex }, col: { value: new THREE.Color(col) } }, transparent: true, depthWrite: false,
-      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'varying vec2 vUv; uniform sampler2D map; uniform vec3 col; void main() { float a = texture2D(map, vUv).a; if (a < .08) discard; gl_FragColor = vec4(col, a * ' + op.toFixed(2) + '); \n#include <colorspace_fragment>\n }' })); return mm.get(tex); }; };
-    const cut = ink('#5E4023', .92), lit = ink('#FFF6DF', .85);
-    const ringM = (col, op) => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false });
-    const ringCut = ringM('#5E4023', .92), ringLit = ringM('#FFF6DF', .85);
     [-1, 1].forEach(sd => {
       const x = sd * (W + T + 1.3), z = ez + T + 1.3, G = new THREE.Group(); G.position.set(x, 0, z);
       const part = (g, m, y) => { const o = new THREE.Mesh(g, m); o.rotation.y = q; o.position.y = y; o.castShadow = o.receiveShadow = true; G.add(o); };
@@ -334,14 +327,6 @@ async function build() {
       part(new THREE.CylinderGeometry(1.8 * r2, 1.9 * r2, .5, 4), stone, 1.05);                // foot
       part(new THREE.CylinderGeometry(HT * 2 * r2, HB * 2 * r2, OH, 4), stone, y0 + OH / 2);   // the tapering shaft
       part(new THREE.CylinderGeometry(0, HT * 2 * r2, 1.5, 4), gold, y0 + OH + .75);           // the gilded tip
-      // one carving on the face you walk up to, and one on the face that looks across the way in: each mark sits alone in a tall oval cartouche, cut dark with a lit lower edge
-      [[0, sd < 0 ? 0 : 2, .6], [sd < 0 ? 1 : 3, 1, .42]].forEach(([f, mi, at]) => {
-        const k = OMK[mi], yc = y0 + OH * at, hw = hwAt(yc), cw = hw * 1.72, ch = cw * 1.8, mw = Math.min(cw * .7, ch * .62 * k[1]), mh = mw / k[1];
-        const F = new THREE.Group(); F.rotation.y = f * Math.PI / 2; G.add(F);
-        const on = (geo, m, dy, dz) => { const o = new THREE.Mesh(geo, m); o.position.set(0, yc + dy, hwAt(yc + dy) + dz); o.rotation.x = -lean; F.add(o); return o; };
-        [[ringLit, -.02, .004], [ringCut, 0, .008]].forEach(([m, dy, dz]) => on(new THREE.RingGeometry(.94, 1, 96), m, dy, dz).scale.set(cw / 2, ch / 2, 1));
-        [[lit, -.015, .005], [cut, 0, .009]].forEach(([m, dy, dz]) => on(new THREE.PlaneGeometry(mw, mh), m(k[0]), dy, dz));
-      });
       scene.add(G); solidRect(x - 1.25, z - 1.25, x + 1.25, z + 1.25);
     });
   }
@@ -666,7 +651,7 @@ async function build() {
     { const gp = gravelTex.clone(); gp.repeat.set(4, 5); gp.needsUpdate = true; const pv = new THREE.Mesh(new THREE.PlaneGeometry(12, 13.4), new THREE.MeshLambertMaterial({ map: gp, emissive: '#CBC4B6', emissiveIntensity: .18 })); pv.rotation.x = -Math.PI / 2; pv.position.set(0, .014, GZ + 6.4); pv.receiveShadow = true; scene.add(pv); }
     // the tall curve stands to the right of the walk, turned towards you as you come in, so the way to the door stays open
     const feat = []; for (let i = 0; i <= 16; i++) { const a = FP - .95 + 1.9 * i / 16; feat.push([FX + FR * Math.cos(a), FZ0 + FR * Math.sin(a)]); }
-    ribs.push(ribbon(feat, t => .9 + 3.5 * Math.pow(Math.sin(t * Math.PI), 1.6), .24));
+    ribs.push(ribbon(feat, t => .9 + 3.5 * Math.pow(Math.sin(t * Math.PI), 1.6), .24, true, false, GW));
     // and the ribbons that wander between
     ribs.push(ribbon([[17.6, -14.4], [19.2, -13.5], [20.6, -14.3]], hump(.4, .8, 1, 0), .2, true, false, GW));
     ribs.push(ribbon([[17.3, -23.4], [19.8, -26.6], [23.4, -27.2], [26, -25], [28.8, -26.6], [30.6, -24]], hump(.5, 2.1, 1.5, 2.2), .2, true, false, GW));
