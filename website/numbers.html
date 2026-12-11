@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>YASSIN · The numbers</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* A private page: what happened on the site today, this week and this month. It reads the site's own count (assets/track.js writes it). */
+:root{--canvas:#FAF7F0;--paper:#FFFDF8;--ink:#1C1C1C;--soft:#3B3731;--grey:#6B645A;--rule:#DCD4C4;--sun:#F2B705;--deep:#946B00;
+  --display:'Playfair Display',Georgia,serif;--text:'Inter','Helvetica Neue',Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{background:var(--canvas)}
+body{margin:0;color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,p,ul{margin:0}ul{padding:0;list-style:none}
+.wrap{max-width:1080px;margin:0 auto;padding:max(28px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 80px max(20px,env(safe-area-inset-left,0px))}
+.k{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--deep)}
+h1{font-family:var(--display);font-weight:500;font-size:clamp(40px,7vw,72px);line-height:1.02;letter-spacing:-.015em;margin-top:10px}
+h1 em{font-style:italic;color:var(--deep)}
+.top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between;padding-bottom:26px;border-bottom:1px solid var(--rule)}
+.when{color:var(--grey);font-size:14px;margin-top:10px}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:999px;padding:3px;background:var(--paper)}
+.seg button{border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--ink);padding:9px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--canvas)}
+.seg button:focus-visible,.again:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:26px}
+.tile{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:16px 16px 14px}
+.tile b{display:block;font-family:var(--display);font-weight:500;font-size:40px;line-height:1.05;font-variant-numeric:tabular-nums}
+.tile span{display:block;color:var(--grey);font-size:13px;margin-top:4px}
+.tile.big{grid-column:span 2;background:var(--ink);border-color:var(--ink);color:var(--canvas)}
+.tile.big span{color:#CFC8BA}.tile.big b{font-size:56px}
+@media (max-width:380px){.tile.big{grid-column:span 1}}
+section{margin-top:44px}
+h2{font-family:var(--display);font-weight:500;font-size:26px}
+.note{color:var(--grey);font-size:14px;margin-top:4px}
+.chart{display:flex;align-items:flex-end;gap:3px;height:170px;margin-top:18px;padding-top:22px;border-bottom:1px solid var(--ink)}
+.chart i{flex:1;min-width:0;background:var(--ink);border-radius:3px 3px 0 0;position:relative;min-height:1px}
+.chart i.zero{background:var(--rule)}
+.chart i.today{background:var(--deep)}
+.chart i:hover::after,.chart i:focus::after{content:attr(data-t);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:var(--canvas);font-size:12px;padding:4px 8px;border-radius:6px;z-index:2}
+.chart i:nth-child(-n+4):hover::after{left:0;transform:none}.chart i:nth-last-child(-n+4):hover::after{left:auto;right:0;transform:none}
+.axis{display:flex;justify-content:space-between;color:var(--grey);font-size:12px;margin-top:6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:36px 44px}
+.rows li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.rows li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows li b{font-weight:600;font-variant-numeric:tabular-nums}
+.rows li u{grid-column:1/-1;height:4px;border-radius:2px;background:var(--ink);text-decoration:none;display:block}
+.rows .none{color:var(--grey);border:0;display:block}
+.gate{min-height:70vh;display:grid;place-content:center;text-align:center;gap:14px}
+.gate p{color:var(--grey);max-width:40ch}
+.again{border:1px solid var(--ink);background:none;font:inherit;font-size:14px;padding:9px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+[hidden]{display:none!important}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="gate" id="gate"><div class="k">YASSIN</div><h1 id="gateT">One <em>moment.</em></h1><p id="gateP">Reading the numbers.</p></div>
+  <main id="main" hidden>
+    <header class="top">
+      <div><div class="k">YASSIN · private</div><h1>The <em>numbers.</em></h1><p class="when" id="when"></p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <div class="seg" role="group" aria-label="Period">
+          <button data-r="today" aria-pressed="true">Today</button><button data-r="d7" aria-pressed="false">7 days</button><button data-r="d30" aria-pressed="false">30 days</button>
+        </div>
+        <button class="again" id="again">Refresh</button>
+      </div>
+    </header>
+    <div class="tiles" id="tiles"></div>
+    <section>
+      <h2>Visits, day by day</h2><p class="note" id="chartNote"></p>
+      <div class="chart" id="chart" role="img" aria-label="Visits per day, last 30 days"></div>
+      <div class="axis"><span id="ax0"></span><span id="ax1"></span></div>
+    </section>
+    <section class="cols">
+      <div><h2>Pages</h2><p class="note">Views in the last 30 days</p><ul class="rows" id="pages"></ul></div>
+      <div><h2>Language</h2><p class="note">Views in the last 30 days</p><ul class="rows" id="langs"></ul>
+           <h2 style="margin-top:36px">Share cards</h2><p class="note">Opened in the last 30 days</p><ul class="rows" id="shares"></ul></div>
+      <div><h2>Pieces opened</h2><p class="note">Paintings and clothing, last 30 days</p><ul class="rows" id="items"></ul></div>
+      <div><h2>Links out</h2><p class="note">Social, WhatsApp and email, last 30 days</p><ul class="rows" id="social"></ul></div>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  const DB = 'https://ghrdgnwveywfqmthozso.supabase.co', DB_KEY = 'sb_publishable_zpkP-JrkZpOqAVbIe_W-Tg_ssC1iQHe';
+  const $ = id => document.getElementById(id);
+  // the key arrives once in the link (after the #), then stays on this device
+  let key = decodeURIComponent(location.hash.slice(1));
+  try { if (key) { localStorage.setItem('yassin-numbers', key); history.replaceState(null, '', location.pathname); } else key = localStorage.getItem('yassin-numbers') || ''; } catch (e) {}
+
+  const PAGES = { index: 'Home', works: 'Works', studio: 'Museum', clothing: 'Clothing', story: 'Story', press: 'Press', contact: 'Contact', checkout: 'Checkout', game: 'Game', '404': 'Page not found' };
+  const CARDS = { piece: 'A piece', look: 'Clothing look', which_painting: 'Which painting is you', museum_photo: 'Museum souvenir photo', invite: 'Museum invite', game_score: 'Game score' };
+  const TILES = [
+    ['visits', 'Visits', 1], ['views', 'Page views'], ['museum_enter', 'Museum entries'], ['game_win', 'Game wins'], ['share_open', 'Share cards opened'], ['share', 'Shared'],
+    ['view_item', 'Pieces opened'], ['add_to_cart', 'Added to cart'], ['begin_checkout', 'Checkouts started'], ['purchase', 'Orders'], ['generate_lead', 'Messages sent'],
+    ['social_click', 'Links out'], ['language_switch', 'Language switches']
+  ];
+  const n = x => Number(x || 0).toLocaleString('en');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const day = (iso, o) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', o || { day: 'numeric', month: 'short' });
+  let data = null, range = 'today';
+
+  function gate(t, p) { $('main').hidden = true; $('gate').hidden = false; $('gateT').innerHTML = t; $('gateP').textContent = p; }
+  function rows(el, list, empty) {
+    const max = Math.max(1, ...list.map(r => r[1]));
+    $(el).innerHTML = list.length ? list.map(r => `<li><span>${esc(r[0])}</span><b>${n(r[1])}</b><u style="width:${Math.max(2, r[1] / max * 100)}%"></u></li>`).join('') : `<li class="none">${empty}</li>`;
+  }
+  function tiles() {
+    const r = data.ranges[range] || { events: {} };
+    $('tiles').innerHTML = TILES.map(([k, label, big]) => `<div class="tile${big ? ' big' : ''}"><b>${n(k === 'visits' || k === 'views' ? r[k] : r.events[k])}</b><span>${label}</span></div>`).join('');
+    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === range));
+  }
+  function draw() {
+    $('gate').hidden = true; $('main').hidden = false;
+    $('when').textContent = 'Updated ' + new Date(data.now).toLocaleString('en-GB', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ', Cairo time';
+    tiles();
+    const d = data.days, max = Math.max(1, ...d.map(x => x.visits)), first = d.find(x => x.views || x.visits);
+    $('chart').innerHTML = d.map((x, i) => `<i tabindex="0" class="${x.visits ? '' : 'zero'}${i === d.length - 1 ? ' today' : ''}" style="height:${x.visits ? Math.max(3, x.visits / max * 100) : 0}%" data-t="${day(x.d)} · ${n(x.visits)} visits · ${n(x.views)} views"></i>`).join('');
+    $('ax0').textContent = day(d[0].d); $('ax1').textContent = 'Today';
+    $('chartNote').textContent = first ? 'Last 30 days. Counting started on ' + day(first.d, { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : 'Nothing counted yet. The first visit will show here.';
+    rows('pages', data.pages.map(p => [PAGES[p.page] || p.page, p.views]), 'No views yet.');
+    const L = data.langs; rows('langs', [['English', L.en || 0], ['Arabic', L.ar || 0]].filter(x => x[1]), 'No views yet.');
+    const pick = name => data.details.filter(x => x.name === name);
+    rows('shares', pick('share_open').map(x => [CARDS[x.detail] || x.detail, x.n]), 'No cards opened yet.');
+    rows('items', pick('view_item').slice(0, 12).map(x => [x.detail, x.n]), 'No pieces opened yet.');
+    rows('social', pick('social_click').map(x => [({ whatsapp: 'WhatsApp', tiktok: 'TikTok', youtube: 'YouTube' })[x.detail] || x.detail.charAt(0).toUpperCase() + x.detail.slice(1), x.n]), 'No links pressed yet.');
+  }
+  async function read() {
+    if (!key) return gate('This page is <em>private.</em>', 'Open it from the link you were given.');
+    try {
+      const r = await fetch(DB + '/rest/v1/rpc/site_stats', { method: 'POST', headers: { apikey: DB_KEY, Authorization: 'Bearer ' + DB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_key: key }) });
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json();
+      if (!j) { try { localStorage.removeItem('yassin-numbers'); } catch (e) {} return gate('This page is <em>private.</em>', 'That link does not open it. Ask for the right one.'); }
+      data = j; draw();
+    } catch (e) { gate('Could not read <em>the numbers.</em>', 'Check the connection and open the page again.'); }
+  }
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { range = b.dataset.r; if (data) tiles(); }));
+  $('again').addEventListener('click', read);
+  read();
+})();
+</script>
+</body></html>

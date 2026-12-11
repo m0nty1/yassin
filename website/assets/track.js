@@ -4,6 +4,7 @@
    - The other scripts never talk to Google or Meta directly. They call YTrack.ev(name, details), or this file listens for what happens on the page.
    An empty id switches that service off. */
 (function () {
+  const NOT_FOUND = /^\//.test((document.currentScript && document.currentScript.getAttribute('src')) || '');  // only the 404 page links this file from the root
   const GA_ID = 'GTM-W7X98ZBW';  // the Google tag for the Analytics property yassindraw.com (a "G-…" measurement id works here too)
   const PIXEL_ID = '4693204660961389';  // Meta Pixel id, digits only
 
@@ -61,7 +62,31 @@
       const call = std ? ['track', meta[0], clean(meta[1] || {})] : ['trackCustom', name, d];
       if (pixelOn) fbq.apply(null, call); else if (consent !== 'no' && waiting.length < 40) waiting.push(call);
     }
+    count(name, d.item_id || d.content_type || d.card || d.network || d.to || d.form || d.level || d.invited);
     if (ev.log) ev.log.push([name, d, meta || null]);
+  }
+
+  /* ---------- our own count, for the private numbers page ----------
+     One small row per event in the site's own database: what happened, on which page, in which language. No name, no address, no cookie.
+     The visit id is a random word that lives only until the tab closes, and it is left out after a "No thanks". */
+  const DB = 'https://ghrdgnwveywfqmthozso.supabase.co', DB_KEY = 'sb_publishable_zpkP-JrkZpOqAVbIe_W-Tg_ssC1iQHe';
+  const here = NOT_FOUND ? '404' : (page.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32) || 'index');
+  let sent = 0;
+  function visit() {
+    if (consent === 'no') return null;
+    try {
+      let v = sessionStorage.getItem('yassin-visit');
+      if (!v) { v = Math.random().toString(36).slice(2, 12).padEnd(10, '0'); sessionStorage.setItem('yassin-visit', v); }
+      return /^[a-z0-9]{8,16}$/.test(v) ? v : null;
+    } catch (e) { return null; }
+  }
+  function count(name, detail) {
+    if (!DB || !/^[a-z_]{2,32}$/.test(name) || ++sent > 60) return;
+    const row = { name, page: here, lang, detail: detail === undefined || detail === null || detail === '' ? null : String(detail).slice(0, 48), visit: visit() };
+    try {
+      fetch(DB + '/rest/v1/site_events', { method: 'POST', keepalive: true, body: JSON.stringify(row),
+        headers: { apikey: DB_KEY, Authorization: 'Bearer ' + DB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' } }).catch(() => {});
+    } catch (e) {}
   }
   window.YTrack = { ev, consent: () => consent, ask: () => banner(true) };
 
@@ -110,6 +135,7 @@
   const KIND = { 'yassin-piece.png': 'piece', 'yassin-my-look.png': 'look', 'yassin-my-painting.png': 'which_painting', 'yassin-museum.png': 'museum_photo' };
 
   function wire() {
+    count('page_view');
     banner();
     document.querySelectorAll('[data-cookies]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); banner(true); }));
 
