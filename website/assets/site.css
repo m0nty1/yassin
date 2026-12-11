@@ -1094,10 +1094,8 @@ footer .wrap{border-top:0;padding-top:34px}
 .nav ul li:hover .fr,.nav ul a:focus-visible .fr{transform:translateZ(60px) scale(1.05);box-shadow:0 40px 50px -14px rgba(40,25,10,.55),0 6px 14px rgba(40,25,10,.3)}
 .nav ul.hov li:not(:hover) .fr{filter:saturate(.6) brightness(.96)}
 .nav.open .logo,.nav.open .burger,.nav.open .lang,.nav.open .cartlink{color:#2a2620}
-.mzoom{position:fixed;z-index:60;object-fit:cover;pointer-events:none;transition:left .8s cubic-bezier(.76,0,.24,1),top .8s cubic-bezier(.76,0,.24,1),width .8s cubic-bezier(.76,0,.24,1),height .8s cubic-bezier(.76,0,.24,1)}
-.mzoom-t{position:fixed;inset:0;z-index:61;display:grid;place-items:center;color:#fff;font:italic 400 clamp(48px,10vw,140px)/1 var(--display);text-shadow:0 4px 40px rgba(0,0,0,.45);opacity:0;transition:opacity .45s .35s;pointer-events:none}
 [dir=rtl] .nav ul .mlb{left:auto;right:0}
-[dir=rtl] .nav ul .mlb b,[dir=rtl] .mzoom-t{font-style:normal}
+[dir=rtl] .nav ul .mlb b{font-style:normal}
 /* social links at the foot of the wall */
 .nav ul li.soc{left:0;right:0;top:auto;bottom:22px;width:auto;height:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:6px 26px;padding:0 24px;transform:none;will-change:auto;font:500 11px/1 var(--text);letter-spacing:.16em;text-transform:uppercase;color:#2a2620}
 .nav ul li.soc span{opacity:.5}
@@ -1117,3 +1115,12 @@ footer .wrap{border-top:0;padding-top:34px}
   .nav ul .mlb small{font-size:11.5px;margin-top:4px}
 }
 @media (prefers-reduced-motion: reduce){.nav ul,.nav.open ul{transition:none}.nav ul .fr{transition:none}}
+/* menu: the picked frame is lifted off its wire, the others fall from the wall one after another */
+.nav ul.go li[data-ar]{transition:translate .5s cubic-bezier(.55,0,.8,.3) calc(var(--k,0)*35ms),opacity .4s ease calc(var(--k,0)*35ms + 80ms)}
+.nav ul.go li[data-ar]:not(.pick){translate:0 70vh;opacity:0}
+.nav ul.go li.pick{translate:0 -14px;transition:translate .35s cubic-bezier(.2,.8,.2,1);z-index:3}
+.nav ul.go li.pick .fr{box-shadow:0 30px 60px -18px rgba(0,0,0,.45)}
+.nav ul.go .rail,.nav ul.go li.soc{opacity:0;transition:opacity .3s}
+/* frames keep their size while their picture is still loading, and shimmer in the dark */
+.nav ul li[data-ar] a{height:100%}
+.nav ul .fr img.ldg{background:linear-gradient(100deg,#2b2722 35%,#3d3731 50%,#2b2722 65%) 0 0/300% 100%;animation:ldg 1.4s linear infinite}
