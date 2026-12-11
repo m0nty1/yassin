@@ -379,6 +379,20 @@ async function build() {
       dreams: 'Paintings from the imagination: eyes, angels, the moon, and colour let loose.'
     };
     const LIN = new THREE.MeshLambertMaterial({ color: '#E9DFC8' });
+    // each board sits in a thin oak frame, the same wood as the floor, with a small brass-and-black lamp over it throwing a warm pool on the wall
+    const bw = wood.clone(); bw.repeat.set(.05, .25); bw.offset.set(.03, 0); bw.needsUpdate = true;
+    const BFR = new THREE.MeshStandardMaterial({ map: bw, color: '#FFFFFF', roughness: .5 }), LAMPM = new THREE.MeshStandardMaterial({ color: '#2B2A28', roughness: .45, metalness: .4 });
+    const poolTex = canvasTex(256, 256, (g, w, h) => { const r = g.createRadialGradient(128, 60, 6, 128, 120, 150); r.addColorStop(0, 'rgba(255,226,170,.55)'); r.addColorStop(.45, 'rgba(255,214,150,.22)'); r.addColorStop(1, 'rgba(255,210,140,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+    const POOL = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+    const dress = (px, pz, nx) => {
+      const G = new THREE.Group(); G.position.set(px, 1.78, pz); G.rotation.y = nx > 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(G);
+      const bar = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .06), BFR); m.position.set(x, y, .01); m.castShadow = true; G.add(m); };
+      bar(1.6, .05, 0, 1.075); bar(1.6, .05, 0, -1.075); bar(.05, 2.2, -.775, 0); bar(.05, 2.2, .775, 0);
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 3.4), POOL); pool.position.set(0, .35, -.017); pool.renderOrder = 1; G.add(pool);
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .5, 8), LAMPM); arm.rotation.x = Math.PI / 2; arm.position.set(0, 1.42, .23); G.add(arm);
+      const shade = new THREE.Mesh(new THREE.CylinderGeometry(.045, .1, .2, 20, 1, true), LAMPM); shade.position.set(0, 1.4, .5); shade.rotation.x = -.7; shade.material.side = THREE.DoubleSide; G.add(shade);
+      const bulb = new THREE.Mesh(new THREE.CircleGeometry(.085, 20), new THREE.MeshBasicMaterial({ color: '#FFF1D2', toneMapped: false })); bulb.position.set(0, 1.33, .44); bulb.rotation.x = Math.PI / 2 + .7; G.add(bulb);
+    };
     S.rooms.forEach((r, ri) => {
       const cnt = {}; S.works.forEach(w => { if (w.room === ri) cnt[w.cat] = (cnt[w.cat] || 0) + 1; });
       const cats = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3); if (!cats.length) return;
@@ -407,6 +421,7 @@ async function build() {
       // and the same board outside, on the hall wall beside the door, so you know what is inside before you go in
       const mo = [LIN, LIN, LIN, LIN, LIN, LIN]; mo[r.s > 0 ? 1 : 0] = face;
       const o = new THREE.Mesh(new THREE.BoxGeometry(.03, 2.1, 1.5), mo); o.position.set(r.s * (W - .02), 1.78, r.z0 - 1.25); o.castShadow = true; scene.add(o);
+      dress(r.s * (W + T + .02), r.z0 - 1.25, r.s); dress(r.s * (W - .02), r.z0 - 1.25, -r.s);
     });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => boards.forEach(f => f()));
   }
