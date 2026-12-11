@@ -366,7 +366,7 @@ async function build() {
     solidRect(xm - .36, zm - 1.4, xm + .36, zm + 1.4); blob(xm, zm, 1.5, 3.6);
   });
 
-  // every gallery says what it holds, on a linen board on the wall beside its door
+  // every gallery says what it holds, on a linen board beside its door, inside and out
   {
     const TR = window.T, ar = document.documentElement.lang === 'ar', boards = [];
     const ABOUT = {
@@ -404,6 +404,9 @@ async function build() {
       paint(); boards.push(paint);
       const face = new THREE.MeshBasicMaterial({ map: tx }), mats = [LIN, LIN, LIN, LIN, LIN, LIN]; mats[r.s > 0 ? 0 : 1] = face;
       const m = new THREE.Mesh(new THREE.BoxGeometry(.03, 2.1, 1.5), mats); m.position.set(r.s * (W + T + .02), 1.78, r.z0 - 1.25); m.castShadow = true; scene.add(m);
+      // and the same board outside, on the hall wall beside the door, so you know what is inside before you go in
+      const mo = [LIN, LIN, LIN, LIN, LIN, LIN]; mo[r.s > 0 ? 1 : 0] = face;
+      const o = new THREE.Mesh(new THREE.BoxGeometry(.03, 2.1, 1.5), mo); o.position.set(r.s * (W - .02), 1.78, r.z0 - 1.25); o.castShadow = true; scene.add(o);
     });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => boards.forEach(f => f()));
   }
