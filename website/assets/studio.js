@@ -321,7 +321,7 @@ async function build() {
     const stone = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', emissive: '#FFF3DC', emissiveIntensity: .2 }), plasterTex, .42), gold = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .38, metalness: .35 });
     const q = Math.PI / 4, r2 = Math.SQRT2 / 2, OH = 15, y0 = 1.3, HB = .8, HT = .5, hwAt = y => HB - (HB - HT) * (y - y0) / OH, lean = Math.atan((HB - HT) / OH);
     [-1, 1].forEach(sd => {
-      const x = sd * (W + T + 1.3), z = ez + T + 1.3, G = new THREE.Group(); G.position.set(x, 0, z);
+      const x = sd * (W - 1.1), z = ez + T + 2.4, G = new THREE.Group(); G.position.set(x, 0, z);
       const part = (g, m, y) => { const o = new THREE.Mesh(g, m); o.rotation.y = q; o.position.y = y; o.castShadow = o.receiveShadow = true; G.add(o); };
       part(new THREE.CylinderGeometry(2.4 * r2, 2.5 * r2, .8, 4), stone, .4);                  // plinth
       part(new THREE.CylinderGeometry(1.8 * r2, 1.9 * r2, .5, 4), stone, 1.05);                // foot
@@ -633,10 +633,10 @@ async function build() {
     // the wall round the court: one closed sweep, open only where the walk comes in
     const arc = (a0, a1) => { const o = []; for (let i = 0; i <= 22; i++) { const a = a0 + (a1 - a0) * i / 22; o.push([GX - (8.8 + .9 * Math.sin(a * 3)) * Math.cos(a), CZ + (12.2 + 1.1 * Math.sin(a * 2 + 1)) * Math.sin(a)]); } return o; };
     const ringL = arc(.36, Math.PI - .5), ringR = arc(Math.PI + .5, Math.PI * 2 - .36);                 // two arms: from the gate round to the glass front
-    ringL[0] = [X1 + T, CZ + 4.3]; ringL[22] = [X1 + T + DEP - 1.3, CZ + 8.3]; ringR[0] = [X1 + T + DEP - 1.3, CZ - 8.3]; ringR[22] = [X1 + T, CZ - 4.3];
+    ringL[0] = [X1 + T, CZ + 4.3]; ringL[22] = [X1 + T + DEP, CZ + W + T / 2]; ringR[0] = [X1 + T + DEP, CZ - W - T / 2];          // the arms grow out of the hall walls themselves ringR[22] = [X1 + T, CZ - 4.3];
     const ring = ringL.concat(ringR), wallH = k => t => 2.5 + .55 * Math.sin(t * 15 + k) + .3 * Math.sin(t * 6.5 + 2 + k);
-    const armH = t => 2.4 + .25 * Math.sin(t * 9) + 4.2 * Math.pow(Math.max(0, (t - .55) / .45), 2);     // the two arms are white, like the building: calm near the gate, sweeping up as they reach the obelisks
-    const ribs = [ribbon(ringL, armH, .34, true, false, GW)], ribR = ribbon(ringR, t => armH(1 - t), .34, true, false, GW);
+    const armH = t => { const u = Math.max(0, (t - .42) / .58), e = u * u * (3 - 2 * u); return 2.4 + .25 * Math.sin(t * 9) * (1 - e) + (N.h - 2.4) * Math.pow(e, 1.4); };     // the hall walls run on as two great white curves that hold the start of the garden, falling to a planted wall by the gate     // the two arms are white, like the building: calm near the gate, sweeping up as they reach the obelisks
+    const ribs = [ribbon(ringL, armH, T, true, false, GW)], ribR = ribbon(ringR, t => armH(1 - t), T, true, false, GW);
     // the gate of the museum: a tall clay front with one great arch, a pale line round it, and two low planted walls that lead you up to it
     const GZ = ZE + DEP, GO = 3.1, GS = 4.3;
     {
@@ -691,7 +691,7 @@ async function build() {
         if ((nf += .22) > fl * stepF * (.7 + rn() * .6)) { nf = 0; flower(p.x, h + .05, p.z, .45 + rn() * .6, Math.atan2(GCX - p.x, GCZ - p.z)); }
       }
     };
-    walkIn.forEach(w => plantTop(w, .08, .8, 1.3)); plantTop(ribs[0], .12, .45, 1.6); plantTop(ribs[0], .6, .8, 1.6); plantTop(ribR, .2, .4, 1.6); plantTop(ribR, .55, .88, 1.6);
+    walkIn.forEach(w => plantTop(w, .08, .8, 1.3)); plantTop(ribs[0], .08, .42, 1.6); plantTop(ribR, .58, .92, 1.6);
     plantTop(ribs[1], .0, .24); plantTop(ribs[1], .76, 1);
     plantTop(ribs[2], 0, 1, 9); plantTop(ribs[3], .08, .4); plantTop(ribs[3], .58, .95); plantTop(ribs[4], .1, .9, 1.4); plantTop(ribs[5], .1, .9, 1.4);
     isles.forEach(([x, z, a, b], k) => { for (let i = 0; i < (touch ? 3 : 6); i++) { const an = rn() * 6.3, r = Math.sqrt(rn()) * .8; flower(x + Math.cos(an) * a * r, .03, z + Math.sin(an) * b * r, .8 + rn() * 1.1, Math.atan2(GCX - x, GCZ - z)); } for (let i = 0; i < 5; i++) { const an = rn() * 6.3; bushes.push([x + Math.cos(an) * a * .7, .1, z + Math.sin(an) * b * .7, .2 + rn() * .2]); } });
