@@ -29,7 +29,7 @@
 @media(max-width:760px){[dir=rtl] .pn,[dir=rtl] .pn.l,[dir=rtl] .pn.r{text-align:right}[dir=rtl] .pn.hero,[dir=rtl] .pn.end{text-align:center}}
 [dir=rtl] .ticks{right:auto;left:max(18px,2.2vw)}
 @media(max-width:760px){[dir=rtl] .ticks{left:50%}}
-[dir=rtl] .ticks button{flex-direction:row-reverse}
+/* in rtl a plain row already puts the line at the outer (left) edge */
 [dir=rtl] .ticks button span{transform:translateX(-6px)}
 [dir=rtl] .prog i{transform-origin:right}
 [dir=rtl] .stamp{left:auto;right:max(22px,3vw)}
@@ -86,3 +86,11 @@
 [dir=rtl] .nav .cartlink{order:2;margin:0 0 0 14px}
 [dir=rtl] .nav .lang{order:3;margin:0}
 [dir=rtl] .nav ul{font-size:30px;margin:0}
+
+/* audit 2026-12-11 */
+@media(min-width:861px){[dir=rtl] .ring-copy{padding:0 max(24px,7vw) 0 0}}
+[dir=rtl] :is(.pl i,.ct-ways i){display:inline-block}  /* the arrow points up-left; its hover nudge follows the flip */
+[dir=rtl] :is(.pl i,.ct-ways i){scale:-1 1}
+[dir=rtl] .ct-ways a:hover{padding-left:2px;padding-right:14px}
+[dir=rtl] .pn .more + .more{margin-left:0;margin-right:26px}
+@media(max-width:760px){[dir=rtl] .pn .more + .more{margin-right:18px}}

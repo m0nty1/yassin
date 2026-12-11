@@ -9,7 +9,7 @@
   };
   window.LANG = document.documentElement.lang || 'en';
   window.RTL = document.documentElement.dir === 'rtl';
-  window.fmtDate = d => d.toLocaleDateString(window.RTL ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  window.fmtDate = d => d.toLocaleDateString(window.RTL ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   if (!R) return;
   // Arabic pages live one folder down: files the scripts ask for by a relative path are found one level up.
   const fix = u => (typeof u === 'string' && /^(img|film|assets|studio)\/|^marks\.json/.test(u) ? R + u : u);
