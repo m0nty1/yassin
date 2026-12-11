@@ -7,6 +7,7 @@ HERE = pathlib.Path(__file__).parent
 _W = json.load(open(HERE / 'works.json', encoding='utf-8'))
 TR = dict(AR)
 TR.update({w['en']: w['ar'] for w in _W if w.get('en') and w.get('ar')})  # Yassin's own Arabic names first
+TR.update({c['en']: c['ar'] for c in json.load(open(HERE / 'clothing.json', encoding='utf-8')) if c.get('ar')})  # clothing names from the dashboard
 MISSING = set()
 
 LATIN = re.compile(r'[A-Za-z]{2,}')

@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>YASSIN · Dashboard</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,500&family=Inter:wght@400;500;600&family=Alexandria:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* The site's dashboard: orders and messages, the numbers, the clothing and the paintings.
+   Signs in with the site's database (Supabase Auth). Only emails in the admins table see or change anything. */
+:root{--canvas:#FAF7F0;--paper:#FFFDF8;--ink:#1C1C1C;--soft:#3B3731;--grey:#6B645A;--rule:#DCD4C4;--sun:#F2B705;--deep:#946B00;--red:#B3261E;--green:#2E6B3A;
+  --display:'Playfair Display',Georgia,serif;--text:'Inter','Helvetica Neue',Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{background:var(--canvas)}
+body{margin:0;color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,dl,dd{margin:0}ul{padding:0;list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right,0px)) 90px max(18px,env(safe-area-inset-left,0px))}
+.k{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--deep)}
+h1{font-family:var(--display);font-weight:500;font-size:clamp(36px,6vw,60px);line-height:1.04;letter-spacing:-.015em;margin-top:8px}
+h1 em,h2 em{font-style:italic;color:var(--deep)}
+h2{font-family:var(--display);font-weight:500;font-size:26px;line-height:1.15}
+.note{color:var(--grey);font-size:14px;margin-top:4px}
+.ar{font-family:Alexandria,var(--text);direction:rtl}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 18px;border-radius:999px;border:1px solid var(--ink);background:none;cursor:pointer;font-size:14px;font-weight:500;text-decoration:none;color:var(--ink)}
+.btn.fill{background:var(--ink);color:var(--canvas)}
+.btn.small{min-height:34px;padding:6px 13px;font-size:13px}
+.btn.quiet{border-color:var(--rule)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tab:focus-visible,.item:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+/* sign in */
+.gate{min-height:100vh;display:grid;place-items:center;padding:30px 18px}
+.gate form,.gate .box{width:min(400px,100%);background:var(--paper);border:1px solid var(--rule);border-radius:18px;padding:30px 26px;display:grid;gap:14px}
+.gate h1{font-size:40px}
+label.f{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--soft)}
+input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;border:1px solid var(--rule);background:#fff;border-radius:10px;padding:10px 12px;font-size:15px;min-height:44px}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+.msg{font-size:14px;min-height:1.3em;color:var(--soft)}
+.msg.bad{color:var(--red)}.msg.good{color:var(--green)}
+.link{background:none;border:0;padding:0;color:var(--deep);text-decoration:underline;cursor:pointer;font-size:14px;justify-self:start}
+/* top */
+.top{position:sticky;top:0;z-index:20;background:rgba(250,247,240,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:12px}
+.brand{font-family:var(--display);font-size:22px;margin-right:auto;white-space:nowrap}
+.brand em{font-style:italic;color:var(--deep)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tab{border:0;background:none;padding:9px 14px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap;min-height:40px}
+.tab[aria-selected=true]{background:var(--ink);color:var(--canvas)}
+.tab sup{font-size:11px;margin-left:4px;background:var(--sun);color:var(--ink);border-radius:999px;padding:1px 6px}
+.who{font-size:13px;color:var(--grey);display:flex;gap:10px;align-items:center}
+@media (max-width:720px){.top .wrap{gap:10px}.tabs{order:3;width:100%}.who span{display:none}}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;margin:34px 0 22px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar select{width:auto;min-height:38px;padding:6px 10px;font-size:14px}
+.chip{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--canvas)}
+.banner{background:#FFF6D6;border:1px solid #EBD58A;border-radius:12px;padding:12px 16px;font-size:14px;margin:18px 0 0}
+/* orders */
+.orders{display:grid;gap:12px}
+.order{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:18px 18px 16px;display:grid;grid-template-columns:1fr auto;gap:10px 18px}
+.order.new{border-color:var(--sun);box-shadow:0 0 0 1px var(--sun) inset}
+.order h3{font-size:17px;font-weight:600}
+.order .meta{font-size:13px;color:var(--grey)}
+.order .kind{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:3px 9px;background:var(--canvas);border:1px solid var(--rule);margin-right:6px}
+.order dl{grid-column:1/-1;display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:14px}
+.order dt{color:var(--grey)}
+.order dd{overflow-wrap:anywhere}
+.order .side{display:grid;gap:8px;justify-items:end;align-content:start}
+.order .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.order .acts textarea{min-height:44px;height:44px;flex:1 1 240px}
+.status{min-height:38px;padding:6px 10px;width:auto;font-size:14px;font-weight:500}
+.status[data-v=new]{background:#FFF6D6}.status[data-v=confirmed]{background:#EAF1FB}.status[data-v=shipped]{background:#EEF6EC}.status[data-v=done]{background:#F1EFEA}.status[data-v=cancelled]{background:#FBECEA}
+.empty{color:var(--grey);padding:40px 0;text-align:center}
+@media (max-width:560px){.order{grid-template-columns:1fr}.order .side{justify-items:start;grid-auto-flow:column;justify-content:start}}
+/* numbers */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:16px 16px 14px}
+.tile b{display:block;font-family:var(--display);font-weight:500;font-size:38px;line-height:1.05;font-variant-numeric:tabular-nums}
+.tile span{display:block;color:var(--grey);font-size:13px;margin-top:4px}
+.tile.big{grid-column:span 2;background:var(--ink);border-color:var(--ink);color:var(--canvas)}
+.tile.big span{color:#CFC8BA}.tile.big b{font-size:54px}
+@media (max-width:380px){.tile.big{grid-column:span 1}}
+section.blk{margin-top:42px}
+.chart{display:flex;align-items:flex-end;gap:3px;height:170px;margin-top:18px;padding-top:22px;border-bottom:1px solid var(--ink)}
+.chart i{flex:1;min-width:0;background:var(--ink);border-radius:3px 3px 0 0;position:relative;min-height:1px}
+.chart i.zero{background:var(--rule)}.chart i.today{background:var(--deep)}
+.chart i:hover::after,.chart i:focus::after{content:attr(data-t);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:var(--canvas);font-size:12px;padding:4px 8px;border-radius:6px;z-index:2}
+.chart i:nth-child(-n+4):hover::after{left:0;transform:none}.chart i:nth-last-child(-n+4):hover::after{left:auto;right:0;transform:none}
+.axis{display:flex;justify-content:space-between;color:var(--grey);font-size:12px;margin-top:6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:34px 44px}
+.rows li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.rows li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows li b{font-weight:600;font-variant-numeric:tabular-nums}
+.rows li u{grid-column:1/-1;height:4px;border-radius:2px;background:var(--ink);text-decoration:none;display:block}
+.rows .none{color:var(--grey);border:0;display:block}
+.tests{background:var(--paper);border:1px dashed var(--rule);border-radius:14px;padding:16px 18px;font-size:14px;color:var(--soft)}
+.tests b{color:var(--ink)}
+/* clothing and paintings */
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.item{background:var(--paper);border:1px solid var(--rule);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column}
+.item img{width:100%;aspect-ratio:4/5;object-fit:cover;background:#EFE9DD;display:block}
+.item.paint img{object-fit:contain;padding:8px}
+.item div{padding:10px 12px 12px;display:grid;gap:2px}
+.item b{font-size:14px;font-weight:600;line-height:1.3}
+.item small{font-size:12px;color:var(--grey)}
+.item .flags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.flag{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:2px 7px;background:var(--canvas);border:1px solid var(--rule)}
+.flag.off{background:#F1EFEA;color:var(--grey)}.flag.sold{background:#FBECEA;border-color:#EFC8C3;color:var(--red)}.flag.lock{background:#EEE;color:var(--grey)}
+.item.is-hidden img{opacity:.4}
+/* editor */
+.ed{position:fixed;inset:0;z-index:50;background:rgba(28,28,28,.42);display:flex;justify-content:flex-end}
+.ed form{width:min(560px,100%);height:100%;overflow:auto;overflow-x:hidden;grid-template-columns:minmax(0,1fr);background:var(--canvas);padding:max(22px,env(safe-area-inset-top,0px)) 24px 120px;display:grid;gap:16px;align-content:start}
+.ed .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.ed form>*,.ed .row2>*,.ed .pics>*{min-width:0}
+@media (max-width:480px){.ed .row2{grid-template-columns:1fr}}
+.ed .pics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.ed .pic{display:grid;gap:8px;font-size:13px;color:var(--soft);font-weight:500}
+.ed .pic img{width:100%;aspect-ratio:4/5;object-fit:contain;background:#EFE9DD;border-radius:10px;border:1px solid var(--rule)}
+.ed .pic.empty img{visibility:hidden}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label,.tog{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;min-height:40px}
+.checks input,.tog input{width:18px;height:18px;accent-color:var(--ink)}
+.ed .foot{position:sticky;bottom:-120px;margin:0 -24px -120px;padding:14px 24px max(14px,env(safe-area-inset-bottom,0px));background:var(--canvas);border-top:1px solid var(--rule);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ed .foot .msg{flex:1 1 160px}
+.lockline{font-size:13px;color:var(--grey);background:#F1EFEA;border-radius:10px;padding:10px 12px}
+.newmate{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;align-items:end;background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:16px 18px;margin-bottom:18px}
+@media (max-width:640px){.newmate{grid-template-columns:1fr}}
+.mates{display:grid;gap:10px}
+.mate{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center}
+.mate b{font-weight:600}.mate small{display:block;color:var(--grey);font-size:13px;overflow-wrap:anywhere}
+.mate .checks{grid-column:1/-1}
+.mate .checks label{padding:6px 12px;min-height:36px;font-size:13px}
+.mate .rm.sure{background:var(--red);border-color:var(--red);color:#fff}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--canvas);padding:12px 18px;border-radius:12px;font-size:14px;z-index:80;max-width:calc(100% - 30px);box-shadow:0 10px 30px rgba(0,0,0,.2)}
+</style></head>
+<body>
+
+<!-- sign in -->
+<div class="gate" id="gate">
+  <form id="signin" novalidate>
+    <div class="k">YASSIN</div><h1>The <em>dashboard.</em></h1>
+    <label class="f">Email<input type="email" name="email" autocomplete="username" required></label>
+    <label class="f">Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn fill" type="submit">Sign in</button>
+    <button class="link" type="button" id="toJoin">First time here? Create your account</button>
+    <button class="link" type="button" id="forgot">Forgot the password?</button>
+    <p class="msg" id="signMsg" role="status"></p>
+  </form>
+  <form id="join" hidden novalidate>
+    <div class="k">YASSIN</div><h1>Create your <em>account.</em></h1>
+    <p class="note">Use the email Ayman added to the team. After this, open the email we send you and press the link once, then come back here and sign in.</p>
+    <label class="f">Email<input type="email" name="email" autocomplete="username" required></label>
+    <label class="f">Choose a password (at least 10 characters)<input type="password" name="password" autocomplete="new-password" minlength="10" required></label>
+    <button class="btn fill" type="submit">Create account</button>
+    <button class="link" type="button" id="toSign">I already have an account</button>
+    <p class="msg" id="joinMsg" role="status"></p>
+  </form>
+  <form id="setpw" hidden novalidate>
+    <div class="k">YASSIN</div><h1>Choose a <em>password.</em></h1>
+    <p class="note">At least 10 characters. You will sign in with it from now on.</p>
+    <label class="f">New password<input type="password" name="pw" autocomplete="new-password" minlength="10" required></label>
+    <button class="btn fill" type="submit">Save password</button>
+    <p class="msg" id="pwMsg" role="status"></p>
+  </form>
+  <div class="box" id="noaccess" hidden>
+    <div class="k">YASSIN</div><h1>No <em>access.</em></h1>
+    <p class="note" id="noaccessWho"></p>
+    <button class="btn" type="button" data-out>Sign out</button>
+  </div>
+  <div class="box" id="loading"><div class="k">YASSIN</div><p class="note">Opening the dashboard…</p></div>
+</div>
+
+<!-- dashboard -->
+<div id="app" hidden>
+  <header class="top"><div class="wrap">
+    <div class="brand">YASSIN <em>dashboard</em></div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-t="orders" aria-selected="true">Orders &amp; messages<sup id="newCount" hidden></sup></button>
+      <button class="tab" role="tab" data-t="numbers" aria-selected="false">Numbers</button>
+      <button class="tab" role="tab" data-t="clothing" aria-selected="false">Clothing</button>
+      <button class="tab" role="tab" data-t="paintings" aria-selected="false">Paintings</button>
+      <button class="tab" role="tab" data-t="team" aria-selected="false">Team</button>
+    </nav>
+    <div class="who"><span id="whoMail"></span><button class="btn small quiet" type="button" data-out>Sign out</button></div>
+  </div></header>
+
+  <main class="wrap">
+    <!-- orders -->
+    <section id="t-orders">
+      <div class="head">
+        <div><div class="k">Inbox</div><h1>Orders &amp; <em>messages.</em></h1><p class="note">Everything people send from the site: clothing orders, painting requests, messages and collaboration requests.</p></div>
+        <button class="btn small" type="button" id="ordersAgain">Refresh</button>
+      </div>
+      <div class="bar" id="kindBar">
+        <button class="chip" data-k="all" aria-pressed="true">All</button>
+        <button class="chip" data-k="order" aria-pressed="false">Clothing orders</button>
+        <button class="chip" data-k="painting" aria-pressed="false">Painting requests</button>
+        <button class="chip" data-k="contact" aria-pressed="false">Messages</button>
+        <button class="chip" data-k="collab" aria-pressed="false">Collaborations</button>
+        <select id="statusFilter" aria-label="Status"><option value="">Any status</option><option value="new">New</option><option value="confirmed">Confirmed by phone</option><option value="shipped">Shipped</option><option value="done">Done</option><option value="cancelled">Cancelled</option></select>
+      </div>
+      <div class="orders" id="orders" style="margin-top:18px"></div>
+    </section>
+
+    <!-- numbers -->
+    <section id="t-numbers" hidden>
+      <div class="head">
+        <div><div class="k">Visitors</div><h1>The <em>numbers.</em></h1><p class="note" id="when"></p></div>
+        <div class="bar"><span class="chip-group bar" id="rangeBar">
+          <button class="chip" data-r="today" aria-pressed="true">Today</button><button class="chip" data-r="d7" aria-pressed="false">7 days</button><button class="chip" data-r="d30" aria-pressed="false">30 days</button></span>
+          <button class="btn small" type="button" id="numbersAgain">Refresh</button></div>
+      </div>
+      <div class="tiles" id="inboxTiles" hidden style="margin-bottom:12px"></div>
+      <div class="tiles" id="tiles"></div>
+      <section class="blk"><h2>Visits, day by day</h2><p class="note" id="chartNote"></p>
+        <div class="chart" id="chart" role="img" aria-label="Visits per day, last 30 days"></div>
+        <div class="axis"><span id="ax0"></span><span>Today</span></div></section>
+      <section class="blk cols">
+        <div><h2>Pages</h2><p class="note">Views, last 30 days</p><ul class="rows" id="pages"></ul></div>
+        <div><h2>Language</h2><p class="note">Views, last 30 days</p><ul class="rows" id="langs"></ul>
+             <h2 style="margin-top:34px">Share cards</h2><p class="note">Opened, last 30 days</p><ul class="rows" id="shares"></ul></div>
+        <div><h2>Pieces opened</h2><p class="note">Paintings and clothing, last 30 days</p><ul class="rows" id="opened"></ul></div>
+        <div><h2>Links out</h2><p class="note">Social, WhatsApp and email, last 30 days</p><ul class="rows" id="social"></ul></div>
+      </section>
+      <section class="blk"><h2>From before the count</h2><p class="note">Saved by the game and the museum since they opened. Everything up to 11 December was the team testing.</p>
+        <div class="tests" id="tests" style="margin-top:14px"></div>
+        <p class="note" style="margin-top:14px">More detail: <a href="https://analytics.google.com/analytics/web/#/a419978004p569114830/reports/intelligenthome" target="_blank" rel="noopener">Google Analytics</a> · <a href="https://business.facebook.com/events_manager2/list/dataset/4693204660961389/overview?business_id=107510003965322" target="_blank" rel="noopener">Meta Events Manager</a> (signed in as yassindraws).</p>
+      </section>
+    </section>
+
+    <!-- clothing -->
+    <section id="t-clothing" hidden>
+      <div class="head">
+        <div><div class="k">Shop</div><h1>The <em>clothing.</em></h1><p class="note">Click a piece to change it. Saved changes reach the site within about 10 minutes.</p></div>
+        <button class="btn fill" type="button" id="addPiece">Add a piece</button>
+      </div>
+      <div class="items" id="clothes"></div>
+    </section>
+
+    <!-- paintings -->
+    <section id="t-paintings" hidden>
+      <div class="head">
+        <div><div class="k">Works</div><h1>The <em>paintings.</em></h1><p class="note">Click a painting to change it. Saved changes reach the Works page within about 10 minutes. The 3D museum keeps its walls as they are.</p></div>
+        <button class="btn fill" type="button" id="addPainting">Add a painting</button>
+      </div>
+      <div class="bar" id="paintBar" style="margin-bottom:16px"></div>
+      <div class="items" id="paints"></div>
+    </section>
+    <!-- team -->
+    <section id="t-team" hidden>
+      <div class="head">
+        <div><div class="k">Access</div><h1>The <em>team.</em></h1><p class="note">Who can open this dashboard, and which parts. A new person creates their account from the sign-in page with the same email.</p></div>
+      </div>
+      <form class="newmate" id="newMate" novalidate>
+        <label class="f">Email<input type="email" name="email" required></label>
+        <label class="f">Name<input type="text" name="name" maxlength="60"></label>
+        <button class="btn fill" type="submit">Add to the team</button>
+        <p class="msg" role="status" style="grid-column:1/-1"></p>
+      </form>
+      <div class="mates" id="mates"></div>
+    </section>
+  </main>
+</div>
+
+<!-- editors -->
+<div class="ed" id="edC" hidden><form id="formC" novalidate>
+  <div><div class="k" id="edCk">Clothing</div><h2 id="edCt">Piece</h2></div>
+  <div class="row2"><label class="f">Name (English)<input type="text" name="en" maxlength="80" required></label>
+  <label class="f">الاسم بالعربي<input type="text" name="ar" maxlength="80" class="ar" dir="rtl"></label></div>
+  <div class="row2"><label class="f">Category<select name="cat"><option value="jackets">Jackets</option><option value="hoodies">Hoodies</option><option value="tees">Tees</option><option value="denim">Denim</option><option value="trousers">Trousers</option><option value="bags">Bags</option></select></label>
+  <label class="f">Price in EGP (0 = price on call)<input type="number" name="price" min="0" max="10000000" step="100" inputmode="numeric"></label></div>
+  <div class="f" style="display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--soft)">Sizes<div class="checks" id="sizeChecks"></div></div>
+  <div class="checks"><label class="tog"><input type="checkbox" name="sold_out"> Sold out</label><label class="tog"><input type="checkbox" name="hidden"> Hidden from the site</label></div>
+  <div class="pics">
+    <div class="pic" data-pic="front">Front picture<img alt=""><input type="file" accept="image/jpeg,image/png,image/webp"></div>
+    <div class="pic" data-pic="back">Back picture (optional)<img alt=""><input type="file" accept="image/jpeg,image/png,image/webp"><button class="link" type="button" data-clear>Remove the back picture</button></div>
+  </div>
+  <label class="f">Place in the list (smaller comes first)<input type="number" name="sort" min="-9999" max="9999"></label>
+  <div class="foot"><button class="btn fill" type="submit">Save</button><button class="btn" type="button" data-close>Close</button><p class="msg" role="status"></p></div>
+</form></div>
+
+<div class="ed" id="edP" hidden><form id="formP" novalidate>
+  <div><div class="k">Painting</div><h2 id="edPt">Painting</h2></div>
+  <p class="lockline" id="sensLine" hidden>This painting is marked sensitive. That mark can only be changed by Ayman’s written decision, outside the dashboard.</p>
+  <div class="row2"><label class="f">Title (English)<input type="text" name="en" maxlength="100" required></label>
+  <label class="f">الاسم بالعربي<input type="text" name="ar" maxlength="100" class="ar" dir="rtl"></label></div>
+  <div class="row2"><label class="f">Group<select name="cat"><option value="egypt">Ancient Egypt</option><option value="people">People</option><option value="places">Places</option><option value="flowers">Flowers</option><option value="animals">Animals</option><option value="dreams">Dreams</option><option value="stories">Stories</option></select></label>
+  <label class="f">Year<input type="text" name="year" maxlength="12"></label></div>
+  <div class="row2"><label class="f">Size<input type="text" name="size" maxlength="60" placeholder="100 × 200 cm"></label>
+  <label class="f">Medium<input type="text" name="med" maxlength="120" placeholder="Oil on canvas"></label></div>
+  <div class="checks"><label class="tog"><input type="checkbox" name="sold"> Sold</label><label class="tog"><input type="checkbox" name="hidden"> Hidden from the site</label></div>
+  <label class="f">كلام ياسين عن اللوحة (زي ما كتبه)<textarea name="cap_ar" maxlength="2000" class="ar" dir="rtl"></textarea></label>
+  <label class="f">The same words in English<textarea name="cap_en" maxlength="2000"></textarea></label>
+  <div class="pics"><div class="pic" data-pic="src">Picture<img alt=""><input type="file" accept="image/jpeg,image/png,image/webp"></div></div>
+  <label class="f">Place in the list (smaller comes first)<input type="number" name="sort" min="-9999" max="9999"></label>
+  <div class="foot"><button class="btn fill" type="submit">Save</button><button class="btn" type="button" data-close>Close</button><p class="msg" role="status"></p></div>
+</form></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  const DB = 'https://ghrdgnwveywfqmthozso.supabase.co', DB_KEY = 'sb_publishable_zpkP-JrkZpOqAVbIe_W-Tg_ssC1iQHe';
+  const UPLOADS = DB + '/storage/v1/object/public/site-uploads/';
+  const sb = window.supabase.createClient(DB, DB_KEY, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'implicit' } });
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const n = x => Number(x || 0).toLocaleString('en');
+  const cairo = (iso, o) => new Date(iso).toLocaleString('en-GB', Object.assign({ timeZone: 'Africa/Cairo' }, o || { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
+  let toastT; function toast(t) { let d = document.querySelector('.toast'); if (!d) { d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); document.body.appendChild(d); } d.textContent = t; clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 4200); }
+  function show(which) { ['signin', 'join', 'setpw', 'noaccess', 'loading'].forEach(id => $(id).hidden = id !== which); $('gate').hidden = !which; $('app').hidden = !!which; }
+
+  /* ---------- signing in ---------- */
+  let recovering = /type=(recovery|invite|signup)/.test(location.hash);
+  $('signin').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, m = $('signMsg');
+    if (!f.email.value || !f.password.value) { m.className = 'msg bad'; m.textContent = 'Write the email and the password.'; return; }
+    m.className = 'msg'; m.textContent = 'Signing in…';
+    const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
+    if (error) { m.className = 'msg bad'; m.textContent = /confirm/i.test(error.message) ? 'Open the email we sent you and press the confirm link first.' : 'That email and password do not match.'; }
+  });
+  $('toJoin').addEventListener('click', () => { $('join').email.value = $('signin').email.value; show('join'); });
+  $('toSign').addEventListener('click', () => show('signin'));
+  $('join').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, m = $('joinMsg'), email = f.email.value.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(email)) { m.className = 'msg bad'; m.textContent = 'Write your email.'; return; }
+    if (f.password.value.length < 10) { m.className = 'msg bad'; m.textContent = 'Use at least 10 characters for the password.'; return; }
+    m.className = 'msg'; m.textContent = 'Creating…';
+    const { error } = await sb.auth.signUp({ email, password: f.password.value, options: { emailRedirectTo: location.origin + location.pathname } });
+    if (error) { m.className = 'msg bad'; m.textContent = /registered|exists/i.test(error.message) ? 'This email already has an account. Sign in instead.' : 'That did not go through. Wait a minute and try again.'; return; }
+    m.className = 'msg good'; m.textContent = 'Done. Now open the email we sent to ' + email + ', press the confirm link, then come back here and sign in.';
+    f.password.value = '';
+  });
+  $('forgot').addEventListener('click', async () => {
+    const f = $('signin'), m = $('signMsg'), email = f.email.value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(email)) { m.className = 'msg bad'; m.textContent = 'Write your email first, then press this again.'; return; }
+    m.className = 'msg'; m.textContent = 'Sending…';
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    m.className = error ? 'msg bad' : 'msg good';
+    m.textContent = error ? 'That did not go through. Wait a minute and try again.' : 'Check that inbox. The email has a link that brings you back here to choose a password.';
+  });
+  $('setpw').addEventListener('submit', async e => {
+    e.preventDefault(); const pw = e.target.pw.value, m = $('pwMsg');
+    if (pw.length < 10) { m.className = 'msg bad'; m.textContent = 'Use at least 10 characters.'; return; }
+    const { error } = await sb.auth.updateUser({ password: pw });
+    if (error) { m.className = 'msg bad'; m.textContent = 'That did not save. Try a longer password.'; return; }
+    recovering = false; e.target.reset(); history.replaceState(null, '', location.pathname); toast('Password saved.'); start();
+  });
+  document.querySelectorAll('[data-out]').forEach(b => b.addEventListener('click', async () => { await sb.auth.signOut(); location.replace(location.pathname); }));
+  sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === 'PASSWORD_RECOVERY') { recovering = true; show('setpw'); return; }
+    if (ev === 'SIGNED_IN' && !recovering) start();
+    if (ev === 'SIGNED_OUT') show('signin');
+  });
+
+  let me = null, ACC = {};
+  const PERM = { orders: 'orders', numbers: 'numbers', clothing: 'shop', paintings: 'works', team: 'team' };
+  const TABS = ['orders', 'numbers', 'clothing', 'paintings', 'team'];
+  async function start() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return show('signin');
+    if (recovering) return show('setpw');
+    me = session.user;
+    const { data: acc } = await sb.rpc('my_access');
+    if (!acc) { $('noaccessWho').textContent = 'The account ' + me.email + ' is not in the team yet. Ask Ayman to add this email, then sign in again.'; return show('noaccess'); }
+    ACC = acc;
+    document.querySelectorAll('.tab').forEach(b => b.hidden = !acc[PERM[b.dataset.t]]);
+    $('whoMail').textContent = me.email;
+    if (!start.done) { start.done = true; tab(location.hash.slice(1) || 'orders'); }
+    show(null);
+  }
+
+  /* ---------- tabs ---------- */
+  const loaded = {};
+  function tab(t) {
+    if (!TABS.includes(t) || !ACC[PERM[t]]) t = TABS.find(x => ACC[PERM[x]]);
+    document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+    TABS.forEach(x => $('t-' + x).hidden = x !== t);
+    history.replaceState(null, '', '#' + t);
+    if (!loaded[t]) { loaded[t] = true; ({ orders: loadOrders, numbers: loadNumbers, clothing: loadClothes, paintings: loadPaints, team: loadTeam })[t](); }
+  }
+  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => tab(b.dataset.t)));
+
+  /* ---------- orders and messages ---------- */
+  const KIND = { order: 'Clothing order', painting: 'Painting request', contact: 'Message', collab: 'Collaboration' };
+  const FIELDS = [['phone', 'Phone'], ['phone2', 'Other phone'], ['email', 'Email'], ['country', 'Country'], ['governorate', 'Governorate'], ['region', 'Region'], ['city', 'City or area'],
+    ['address', 'Street and building'], ['apartment', 'Floor and apartment'], ['landmark', 'Landmark'], ['about', 'Asking about'], ['item', 'About'], ['items', 'Pieces'], ['total', 'Total'], ['payment', 'Payment'],
+    ['org', 'Organisation'], ['type', 'Type'], ['when', 'When'], ['budget', 'Budget'], ['subject', 'Subject'], ['notes', 'Delivery notes'], ['message', 'Message'], ['link', 'Page']];
+  let inbox = [], kindF = 'all';
+  async function loadOrders() {
+    $('orders').innerHTML = '<p class="empty">Loading…</p>';
+    const { data, error } = await sb.from('inbox').select('*').order('at', { ascending: false }).limit(500);
+    if (error) { $('orders').innerHTML = '<p class="empty">Could not read the inbox. Refresh the page.</p>'; return; }
+    inbox = data; drawOrders();
+  }
+  function tel(p) { const d = String(p || '').replace(/[^\d+]/g, ''); return d.length >= 7 ? d : ''; }
+  function wa(p) { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); else if (d.startsWith('01') && d.length === 11) d = '2' + d; return d.length >= 8 ? 'https://wa.me/' + d : ''; }
+  function drawOrders() {
+    const st = $('statusFilter').value;
+    const list = inbox.filter(o => (kindF === 'all' || o.kind === kindF) && (!st || o.status === st));
+    const fresh = inbox.filter(o => o.status === 'new').length;
+    $('newCount').hidden = !fresh; $('newCount').textContent = fresh;
+    if (!list.length) { $('orders').innerHTML = `<p class="empty">${inbox.length ? 'Nothing here with these filters.' : 'Nothing yet. Orders and messages from the site will appear here.'}</p>`; return; }
+    $('orders').innerHTML = list.map(o => {
+      const d = o.data || {}, t = tel(d.phone), w = wa(d.phone);
+      const rows = FIELDS.filter(([k]) => d[k]).map(([k, l]) => {
+        let v = esc(d[k]);
+        if (k === 'items') v = v.split(' | ').join('<br>');
+        if (k === 'email') v = `<a href="mailto:${esc(d[k])}">${v}</a>`;
+        if (k === 'link' && /^https:\/\/(www\.)?yassindraw\.com\//.test(d[k])) v = `<a href="${esc(d[k])}" target="_blank" rel="noopener">Open the page</a>`;
+        return `<dt>${l}</dt><dd>${v}</dd>`;
+      }).join('');
+      return `<article class="order${o.status === 'new' ? ' new' : ''}" data-id="${o.id}">
+        <div><h3><span class="kind">${KIND[o.kind] || o.kind}</span>${esc(d.name || o.name || 'No name')}</h3>
+          <p class="meta">${cairo(o.at, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}${o.ref ? ' · Order ' + esc(o.ref) : ''}</p></div>
+        <div class="side">${t ? `<a class="btn small" href="tel:${t}">Call</a>` : ''}${w ? `<a class="btn small quiet" href="${w}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
+        <dl>${rows}</dl>
+        <div class="acts">
+          <select class="status" data-v="${o.status}" aria-label="Status">${[['new', 'New'], ['confirmed', 'Confirmed by phone'], ['shipped', 'Shipped'], ['done', 'Done'], ['cancelled', 'Cancelled']].map(([v, l]) => `<option value="${v}"${v === o.status ? ' selected' : ''}>${l}</option>`).join('')}</select>
+          <textarea placeholder="A note for the team (only here)" aria-label="Note" maxlength="2000">${esc(o.note)}</textarea>
+          <button class="btn small" type="button" data-save>Save note</button>
+        </div></article>`;
+    }).join('');
+  }
+  $('orders').addEventListener('change', async e => {
+    const s = e.target.closest('.status'); if (!s) return;
+    const id = +s.closest('.order').dataset.id, v = s.value;
+    const { error } = await sb.from('inbox').update({ status: v }).eq('id', id);
+    if (error) { toast('That did not save. Try again.'); return; }
+    inbox.find(o => o.id === id).status = v; s.dataset.v = v; s.closest('.order').classList.toggle('new', v === 'new');
+    const fresh = inbox.filter(o => o.status === 'new').length; $('newCount').hidden = !fresh; $('newCount').textContent = fresh;
+    toast('Status saved.');
+  });
+  $('orders').addEventListener('click', async e => {
+    const b = e.target.closest('[data-save]'); if (!b) return;
+    const card = b.closest('.order'), id = +card.dataset.id, note = card.querySelector('textarea').value.slice(0, 2000);
+    const { error } = await sb.from('inbox').update({ note }).eq('id', id);
+    if (error) { toast('That did not save. Try again.'); return; }
+    inbox.find(o => o.id === id).note = note; toast('Note saved.');
+  });
+  $('kindBar').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; kindF = c.dataset.k; document.querySelectorAll('#kindBar .chip').forEach(x => x.setAttribute('aria-pressed', x === c)); drawOrders(); });
+  $('statusFilter').addEventListener('change', drawOrders);
+  $('ordersAgain').addEventListener('click', loadOrders);
+
+  /* ---------- numbers ---------- */
+  const PAGES = { index: 'Home', works: 'Works', studio: 'Museum', clothing: 'Clothing', story: 'Story', press: 'Press', contact: 'Contact', checkout: 'Checkout', game: 'Game', '404': 'Page not found' };
+  const CARDS = { piece: 'A piece', look: 'Clothing look', which_painting: 'Which painting is you', museum_photo: 'Museum souvenir photo', invite: 'Museum invite', game_score: 'Game score' };
+  const TILES = [['visits', 'Visits', 1], ['views', 'Page views'], ['purchase', 'Orders placed'], ['generate_lead', 'Forms sent'], ['museum_enter', 'Museum entries'], ['game_win', 'Game wins'],
+    ['share_open', 'Share cards opened'], ['share', 'Shared'], ['view_item', 'Pieces opened'], ['add_to_cart', 'Added to cart'], ['begin_checkout', 'Checkouts started'], ['social_click', 'Links out'], ['language_switch', 'Language switches']];
+  let stats = null, range = 'today';
+  const day = (iso, o) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', o || { day: 'numeric', month: 'short' });
+  function rows(el, list, empty) { const max = Math.max(1, ...list.map(r => r[1])); $(el).innerHTML = list.length ? list.map(r => `<li><span>${esc(r[0])}</span><b>${n(r[1])}</b><u style="width:${Math.max(2, r[1] / max * 100)}%"></u></li>`).join('') : `<li class="none">${empty}</li>`; }
+  function tiles() {
+    const r = stats.ranges[range] || { events: {} }, ib = stats.inbox && stats.inbox[range];
+    if (ib) $('inboxTiles').innerHTML = [[ib.orders, 'Clothing orders', 1], [n(ib.value) + ' <small style="font-size:.4em">EGP</small>', 'Value of those orders'], [ib.paintings, 'Painting requests'], [ib.messages, 'Messages']].map(([v, l, big]) => `<div class="tile${big ? ' big' : ''}"><b>${typeof v === 'number' ? n(v) : v}</b><span>${l}</span></div>`).join('');
+    $('tiles').innerHTML = TILES.map(([k, l, big]) => `<div class="tile${big ? ' big' : ''}"><b>${n(k === 'visits' || k === 'views' ? r[k] : r.events[k])}</b><span>${l}</span></div>`).join('');
+    document.querySelectorAll('#rangeBar .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === range));
+  }
+  async function loadNumbers() {
+    $('tiles').innerHTML = '<p class="empty">Loading…</p>';
+    const { data, error } = await sb.rpc('admin_stats');
+    if (error || !data) { $('tiles').innerHTML = '<p class="empty">Could not read the numbers. Refresh the page.</p>'; return; }
+    stats = data; const d = data.days, max = Math.max(1, ...d.map(x => x.visits)), first = d.find(x => x.views || x.visits);
+    $('when').textContent = 'Updated ' + cairo(data.now) + ', Cairo time. Counting started on 11 December 2026.';
+    tiles();
+    $('inboxTiles').hidden = !data.inbox;
+    $('chart').innerHTML = d.map((x, i) => `<i tabindex="0" class="${x.visits ? '' : 'zero'}${i === d.length - 1 ? ' today' : ''}" style="height:${x.visits ? Math.max(3, x.visits / max * 100) : 0}%" data-t="${day(x.d)} · ${n(x.visits)} visits · ${n(x.views)} views"></i>`).join('');
+    $('ax0').textContent = day(d[0].d);
+    $('chartNote').textContent = first ? 'Last 30 days.' : 'Nothing counted yet. The first visit will show here.';
+    rows('pages', data.pages.map(p => [PAGES[p.page] || p.page, p.views]), 'No views yet.');
+    rows('langs', [['English', data.langs.en || 0], ['Arabic', data.langs.ar || 0]].filter(x => x[1]), 'No views yet.');
+    const pick = k => data.details.filter(x => x.name === k);
+    rows('shares', pick('share_open').map(x => [CARDS[x.detail] || x.detail, x.n]), 'No cards opened yet.');
+    rows('opened', pick('view_item').slice(0, 12).map(x => [x.detail, x.n]), 'No pieces opened yet.');
+    rows('social', pick('social_click').map(x => [({ whatsapp: 'WhatsApp', tiktok: 'TikTok', youtube: 'YouTube' })[x.detail] || x.detail.charAt(0).toUpperCase() + x.detail.slice(1), x.n]), 'No links pressed yet.');
+    const s = data.since_start || {};
+    $('tests').innerHTML = `<b>${n(s.game_scores)}</b> game results saved by <b>${n(s.game_players)}</b> players since ${s.game_first ? cairo(s.game_first, { day: 'numeric', month: 'long' }) : '—'}, and <b>${n(s.museum_visitors)}</b> museum visitor numbers given since ${s.museum_first ? cairo(s.museum_first, { day: 'numeric', month: 'long' }) : '—'}. Google Analytics and the Meta Pixel started on 10 December; their first visits were the team’s own tests.`;
+  }
+  $('rangeBar').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c || !stats) return; range = c.dataset.r; tiles(); });
+  $('numbersAgain').addEventListener('click', loadNumbers);
+
+  /* ---------- pictures ---------- */
+  const imgSrc = s => !s ? '' : /^https?:/.test(s) ? s : s;  // site paths are relative to /website/
+  async function shrink(file) {  // keeps uploads light: at most 2000 px on the long side, JPEG
+    const url = URL.createObjectURL(file);
+    try {
+      const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+      const k = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .9));
+      return { blob, w: c.width, h: c.height };
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function upload(file, prefix) {
+    const { blob, w, h } = await shrink(file);
+    const name = prefix + '-' + Date.now().toString(36) + '.jpg';
+    const { error } = await sb.storage.from('site-uploads').upload(name, blob, { contentType: 'image/jpeg', upsert: false });
+    if (error) throw error;
+    return { url: UPLOADS + name, w, h };
+  }
+  function picBox(box, src) { const im = box.querySelector('img'); im.src = imgSrc(src); box.classList.toggle('empty', !src); box.dataset.src = src || ''; }
+
+  /* ---------- clothing ---------- */
+  const CCAT = { jackets: 'Jackets', hoodies: 'Hoodies', tees: 'Tees', denim: 'Denim', trousers: 'Trousers', bags: 'Bags' };
+  const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'One size'];
+  let clothes = [], editC = null;
+  $('sizeChecks').innerHTML = SIZES.map(s => `<label><input type="checkbox" value="${s}"> ${s}</label>`).join('');
+  async function loadClothes() {
+    $('clothes').innerHTML = '<p class="empty">Loading…</p>';
+    const { data, error } = await sb.from('clothing').select('*').order('sort').order('en');
+    if (error) { $('clothes').innerHTML = '<p class="empty">Could not read the clothing. Refresh the page.</p>'; return; }
+    clothes = data; drawClothes();
+  }
+  function drawClothes() {
+    $('clothes').innerHTML = clothes.map((c, i) => `<button class="item${c.hidden ? ' is-hidden' : ''}" type="button" data-i="${i}"><img src="${esc(imgSrc(c.front))}" alt="" loading="lazy"><div><b>${esc(c.en)}</b><small>${CCAT[c.cat]} · ${c.price ? n(c.price) + ' EGP' : 'Price on call'}</small>
+      <span class="flags">${c.sold_out ? '<span class="flag sold">Sold out</span>' : ''}${c.hidden ? '<span class="flag off">Hidden</span>' : ''}</span></div></button>`).join('');
+  }
+  function openC(c) {
+    editC = c; const f = $('formC');
+    $('edCt').textContent = c ? c.en : 'New piece'; f.reset();
+    f.en.value = c ? c.en : ''; f.ar.value = c ? c.ar : ''; f.cat.value = c ? c.cat : 'tees'; f.price.value = c ? c.price : 0;
+    f.sold_out.checked = !!(c && c.sold_out); f.hidden.checked = !!(c && c.hidden); f.sort.value = c ? c.sort : (Math.max(0, ...clothes.map(x => x.sort)) + 1);
+    const sz = c ? c.sizes : ['S', 'M', 'L', 'XL'];
+    f.querySelectorAll('#sizeChecks input').forEach(x => x.checked = sz.includes(x.value));
+    picBox(f.querySelector('[data-pic=front]'), c && c.front); picBox(f.querySelector('[data-pic=back]'), c && c.back);
+    f.querySelector('.msg').textContent = ''; $('edC').hidden = false; f.en.focus();
+  }
+  $('clothes').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) openC(clothes[+b.dataset.i]); });
+  $('addPiece').addEventListener('click', () => openC(null));
+  const slug = t => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 56);
+  $('formC').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, m = f.querySelector('.msg'), btn = f.querySelector('[type=submit]');
+    const en = f.en.value.trim(), sizes = [...f.querySelectorAll('#sizeChecks input:checked')].map(x => x.value);
+    const fb = f.querySelector('[data-pic=front]'), bb = f.querySelector('[data-pic=back]');
+    if (en.length < 2) { m.className = 'msg bad'; m.textContent = 'Write the English name.'; return; }
+    if (!sizes.length) { m.className = 'msg bad'; m.textContent = 'Tick at least one size.'; return; }
+    if (!fb.dataset.src && !fb.querySelector('input').files[0]) { m.className = 'msg bad'; m.textContent = 'Add the front picture.'; return; }
+    btn.disabled = true; m.className = 'msg'; m.textContent = 'Saving…';
+    try {
+      let front = fb.dataset.src, back = bb.dataset.src || null;
+      if (fb.querySelector('input').files[0]) front = (await upload(fb.querySelector('input').files[0], 'c-front')).url;
+      if (bb.querySelector('input').files[0]) back = (await upload(bb.querySelector('input').files[0], 'c-back')).url;
+      const row = { en, ar: f.ar.value.trim(), cat: f.cat.value, price: Math.max(0, Math.round(+f.price.value || 0)), sizes, sold_out: f.sold_out.checked, hidden: f.hidden.checked, sort: Math.round(+f.sort.value || 0), front, back };
+      let r;
+      if (editC) r = await sb.from('clothing').update(row).eq('id', editC.id).select().single();
+      else { let id = 'c-' + (slug(en) || 'piece'), k = 2; while (clothes.some(x => x.id === id)) id = 'c-' + slug(en) + '-' + k++; r = await sb.from('clothing').insert(Object.assign({ id }, row)).select().single(); }
+      if (r.error) throw r.error;
+      editC ? Object.assign(editC, r.data) : clothes.push(r.data);
+      clothes.sort((a, b) => a.sort - b.sort || a.en.localeCompare(b.en)); drawClothes();
+      $('edC').hidden = true; toast('Saved. The site shows it within about 10 minutes.');
+    } catch (err) { m.className = 'msg bad'; m.textContent = 'That did not save. Check the connection and try again.'; }
+    btn.disabled = false;
+  });
+
+  /* ---------- paintings ---------- */
+  const WCAT = { egypt: 'Ancient Egypt', people: 'People', places: 'Places', flowers: 'Flowers', animals: 'Animals', dreams: 'Dreams', stories: 'Stories' };
+  let paints = [], editP = null, paintF = 'all';
+  async function loadPaints() {
+    $('paints').innerHTML = '<p class="empty">Loading…</p>';
+    const { data, error } = await sb.from('paintings').select('*').order('sort').order('en');
+    if (error) { $('paints').innerHTML = '<p class="empty">Could not read the paintings. Refresh the page.</p>'; return; }
+    paints = data;
+    $('paintBar').innerHTML = `<button class="chip" data-f="all" aria-pressed="true">All<sup> ${paints.length}</sup></button>` + Object.entries(WCAT).map(([k, v]) => `<button class="chip" data-f="${k}" aria-pressed="false">${v}</button>`).join('') + '<button class="chip" data-f="sold" aria-pressed="false">Sold</button><button class="chip" data-f="hidden" aria-pressed="false">Hidden</button>';
+    drawPaints();
+  }
+  function drawPaints() {
+    const list = paints.map((p, i) => [p, i]).filter(([p]) => paintF === 'all' || p.cat === paintF || (paintF === 'sold' && p.sold) || (paintF === 'hidden' && p.hidden));
+    $('paints').innerHTML = list.length ? list.map(([p, i]) => `<button class="item paint${p.hidden ? ' is-hidden' : ''}" type="button" data-i="${i}"><img src="${esc(imgSrc(p.src))}" alt="" loading="lazy"><div><b>${esc(p.en || 'Untitled')}</b><small>${WCAT[p.cat]}${p.year ? ' · ' + esc(p.year) : ''}</small>
+      <span class="flags">${p.sold ? '<span class="flag sold">Sold</span>' : ''}${p.hidden ? '<span class="flag off">Hidden</span>' : ''}${p.sens ? '<span class="flag lock">Sensitive</span>' : ''}</span></div></button>`).join('') : '<p class="empty">No paintings here.</p>';
+  }
+  $('paintBar').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; paintF = c.dataset.f; document.querySelectorAll('#paintBar .chip').forEach(x => x.setAttribute('aria-pressed', x === c)); drawPaints(); });
+  function openP(p) {
+    editP = p; const f = $('formP'); f.reset();
+    $('edPt').textContent = p ? (p.en || 'Untitled') : 'New painting';
+    ['en', 'ar', 'year', 'size', 'med', 'cap_en', 'cap_ar'].forEach(k => f[k].value = p ? p[k] : '');
+    f.cat.value = p ? p.cat : 'dreams'; f.sold.checked = !!(p && p.sold); f.hidden.checked = !!(p && p.hidden);
+    f.sort.value = p ? p.sort : (Math.max(0, ...paints.map(x => x.sort)) + 1);
+    $('sensLine').hidden = !(p && p.sens);
+    picBox(f.querySelector('[data-pic=src]'), p && p.src);
+    f.querySelector('.msg').textContent = ''; $('edP').hidden = false; f.en.focus();
+  }
+  $('paints').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) openP(paints[+b.dataset.i]); });
+  $('addPainting').addEventListener('click', () => openP(null));
+  $('formP').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, m = f.querySelector('.msg'), btn = f.querySelector('[type=submit]');
+    const pb = f.querySelector('[data-pic=src]'), file = pb.querySelector('input').files[0];
+    if (f.en.value.trim().length < 2) { m.className = 'msg bad'; m.textContent = 'Write the English title.'; return; }
+    if (!pb.dataset.src && !file) { m.className = 'msg bad'; m.textContent = 'Add the picture.'; return; }
+    btn.disabled = true; m.className = 'msg'; m.textContent = 'Saving…';
+    try {
+      const row = { en: f.en.value.trim(), ar: f.ar.value.trim(), cat: f.cat.value, year: f.year.value.trim(), size: f.size.value.trim(), med: f.med.value.trim(),
+        sold: f.sold.checked, hidden: f.hidden.checked, cap_en: f.cap_en.value.trim(), cap_ar: f.cap_ar.value.trim(), sort: Math.round(+f.sort.value || 0) };
+      if (file) { const u = await upload(file, 'p'); row.src = u.url; row.w = u.w; row.h = u.h; row.lowres = Math.max(u.w, u.h) < 900; }
+      let r;
+      if (editP) r = await sb.from('paintings').update(row).eq('id', editP.id).select().single();
+      else r = await sb.from('paintings').insert(Object.assign({ id: 'UP-' + Date.now().toString(36).toUpperCase() }, row)).select().single();
+      if (r.error) throw r.error;
+      editP ? Object.assign(editP, r.data) : paints.push(r.data);
+      paints.sort((a, b) => a.sort - b.sort || a.en.localeCompare(b.en)); drawPaints();
+      $('edP').hidden = true; toast('Saved. The Works page shows it within about 10 minutes.');
+    } catch (err) { m.className = 'msg bad'; m.textContent = 'That did not save. Check the connection and try again.'; }
+    btn.disabled = false;
+  });
+
+  /* ---------- team ---------- */
+  const PERMS = [['orders', 'Orders & messages'], ['numbers', 'Numbers'], ['shop', 'Clothing'], ['works', 'Paintings'], ['team', 'Team (add and remove people)']];
+  let mates = [];
+  async function loadTeam() {
+    $('mates').innerHTML = '<p class="empty">Loading…</p>';
+    const { data, error } = await sb.from('team').select('*').order('added_at');
+    if (error) { $('mates').innerHTML = '<p class="empty">Could not read the team. Refresh the page.</p>'; return; }
+    mates = data; drawTeam();
+  }
+  function drawTeam() {
+    $('mates').innerHTML = mates.map((t, i) => `<div class="mate" data-i="${i}"><div><b>${esc(t.name || t.email)}</b><small>${esc(t.email)}${t.email === me.email ? ' · you' : ''}</small></div>
+      <button class="btn small quiet rm" type="button">Remove</button>
+      <div class="checks">${PERMS.map(([k, l]) => `<label><input type="checkbox" data-p="${k}"${t[k] ? ' checked' : ''}> ${l}</label>`).join('')}</div></div>`).join('');
+  }
+  $('mates').addEventListener('change', async e => {
+    const c = e.target.closest('input[data-p]'); if (!c) return;
+    const t = mates[+c.closest('.mate').dataset.i], k = c.dataset.p, v = c.checked;
+    const { error } = await sb.from('team').update({ [k]: v }).eq('email', t.email);
+    if (error) { c.checked = !v; toast(/Team permission/.test(error.message) ? 'Someone must keep the Team permission.' : 'That did not save. Try again.'); return; }
+    t[k] = v; toast('Saved.');
+    if (t.email === me.email) { ACC[k] = v; document.querySelectorAll('.tab').forEach(b => b.hidden = !ACC[PERM[b.dataset.t]]); }
+  });
+  $('mates').addEventListener('click', async e => {
+    const b = e.target.closest('.rm'); if (!b) return;
+    if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Sure? Remove'; setTimeout(() => { b.classList.remove('sure'); b.textContent = 'Remove'; }, 4000); return; }
+    const t = mates[+b.closest('.mate').dataset.i];
+    const { error } = await sb.from('team').delete().eq('email', t.email);
+    if (error) { toast(/Team permission/.test(error.message) ? 'Someone must keep the Team permission.' : 'That did not save. Try again.'); return; }
+    mates = mates.filter(x => x !== t); drawTeam(); toast('Removed. ' + t.email + ' cannot open the dashboard any more.');
+  });
+  $('newMate').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, m = f.querySelector('.msg'), email = f.email.value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { m.className = 'msg bad'; m.textContent = 'Write a full email.'; return; }
+    if (mates.some(x => x.email === email)) { m.className = 'msg bad'; m.textContent = 'This email is already in the team.'; return; }
+    const { data, error } = await sb.from('team').insert({ email, name: f.name.value.trim(), orders: true }).select().single();
+    if (error) { m.className = 'msg bad'; m.textContent = 'That did not save. Try again.'; return; }
+    mates.push(data); drawTeam(); f.reset();
+    m.className = 'msg good'; m.textContent = 'Added with Orders & messages. Tick what else they may open below. Tell them to open this page and press "Create your account" with ' + email + '.';
+  });
+
+  /* ---------- editor details ---------- */
+  document.querySelectorAll('.pic input[type=file]').forEach(inp => inp.addEventListener('change', () => {
+    const box = inp.closest('.pic'), file = inp.files[0]; if (!file) return;
+    box.querySelector('img').src = URL.createObjectURL(file); box.classList.remove('empty');
+  }));
+  document.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => { const box = b.closest('.pic'); box.querySelector('input').value = ''; picBox(box, null); }));
+  document.querySelectorAll('.ed').forEach(ed => {
+    ed.addEventListener('click', e => { if (e.target === ed || e.target.closest('[data-close]')) ed.hidden = true; });
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.ed').forEach(ed => ed.hidden = true); });
+
+  start();
+})();
+</script>
+</body></html>

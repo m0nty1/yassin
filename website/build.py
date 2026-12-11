@@ -163,38 +163,9 @@ WORKS = [(w['src'], w['en'], w['cat']) for w in WORKS_DATA]
 WCAT = {'egypt': 'Ancient Egypt', 'people': 'People', 'places': 'Places', 'flowers': 'Flowers', 'animals': 'Animals', 'dreams': 'Dreams', 'stories': 'Stories'}
 
 C = 'img/clothes/'
-CLOTHES = [  # (front, back or None, working name, category)
-    ('6287', '6292', 'Night Swirl Jacket', 'jackets'),
-    ('6306', '6299', 'Painted Puffer', 'jackets'),
-    ('6286', None, 'Gold Panel Denim Jacket', 'jackets'),
-    ('6304', None, 'Stone Head Work Jacket', 'jackets'),
-    ('6303', None, 'Golden Hair Hoodie', 'hoodies'),
-    ('6307', None, 'One Tear Hoodie', 'hoodies'),
-    ('6294', None, 'Hidden Face Hoodie', 'hoodies'),
-    ('6296', None, 'Hidden Face Hoodie, Gold', 'hoodies'),
-    ('6302', None, 'Portrait Tee', 'tees'),
-    ('6577', None, 'Blue Flowers Tee', 'tees'),
-    ('6576', None, 'Water Jar Tee', 'tees'),
-    ('6575', None, 'Big Mouth Tee', 'tees'),
-    ('6584', None, 'Colour Riot Tee', 'tees'),
-    ('6305', None, 'Falcon Tee', 'tees'),
-    ('6327', None, 'Pharaoh Tees', 'tees'),
-    ('6583', None, 'Painted Eye Vest', 'tees'),
-    ('6316', None, 'Venus Jeans', 'denim'),
-    ('6319', None, 'Moon Girl Jeans', 'denim'),
-    ('6312', None, 'Mona Lisa Jeans, Yellow', 'denim'),
-    ('6321', None, 'Mona Lisa Jeans, Smoke', 'denim'),
-    ('6313', None, 'Two Faces Jeans', 'denim'),
-    ('6315', None, 'Gold Bust Jeans', 'denim'),
-    ('6320', None, 'Eye of Horus Jeans', 'denim'),
-    ('6310', None, 'The Figure Jeans', 'denim'),
-    ('6309', None, 'Statue Carpenter Jeans', 'denim'),
-    ('6578', None, 'Sunflower Trousers', 'trousers'),
-    ('6572', None, 'Pearl Earring Trousers', 'trousers'),
-    ('6573', None, 'Half Face Trousers', 'trousers'),
-    ('6571', None, 'Mona Lisa Tote', 'bags'),
-]
-PRICES = {'Night Swirl Jacket': 25000, 'Painted Puffer': 25000, 'Gold Panel Denim Jacket': 18000, 'Stone Head Work Jacket': 18000, 'Golden Hair Hoodie': 16000, 'One Tear Hoodie': 15000, 'Hidden Face Hoodie': 15000, 'Hidden Face Hoodie, Gold': 16000, 'Portrait Tee': 10000, 'Blue Flowers Tee': 10000, 'Water Jar Tee': 10000, 'Big Mouth Tee': 10000, 'Colour Riot Tee': 11000, 'Falcon Tee': 10000, 'Pharaoh Tees': 12000, 'Painted Eye Vest': 8000, 'Venus Jeans': 15000, 'Moon Girl Jeans': 15000, 'Mona Lisa Jeans, Yellow': 15000, 'Mona Lisa Jeans, Smoke': 15000, 'Two Faces Jeans': 15000, 'Gold Bust Jeans': 16000, 'Eye of Horus Jeans': 15000, 'The Figure Jeans': 15000, 'Statue Carpenter Jeans': 18000, 'Sunflower Trousers': 13000, 'Pearl Earring Trousers': 13000, 'Half Face Trousers': 13000, 'Mona Lisa Tote': 8000}  # approximate, inside the 8K-25K range of the clothing deck (Ayman asked for estimates)
+# Clothing: edited in the dashboard (admin.html), brought here by content_sync.py. Hidden pieces are not in the file.
+CLOTHES_DATA = json.load(open(HERE / 'clothing.json', encoding='utf-8'))
+def look_id(c): return re.sub(r'[^A-Za-z0-9]', '_', c['front'].rsplit('/', 1)[-1].rsplit('.', 1)[0])
 CCAT = {'jackets': 'Jackets', 'hoodies': 'Hoodies', 'tees': 'Tees', 'denim': 'Denim', 'trousers': 'Trousers', 'bags': 'Bags'}
 
 PRESS = [
@@ -353,8 +324,10 @@ def page_works():
         r = [['Artist', 'YASSIN']] + ([['Arabic title', w['ar']]] if w['ar'] else []) + [['Medium', w['med'] or 'Original painting']]
         if w['size']: r.append(['Size', w['size']])
         if w['year']: r.append(['Year', w['year']])
-        return r + [['Edition', 'One of one']]
-    items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w)} for w in WORKS_DATA]
+        r.append(['Edition', 'One of one'])
+        if w.get('sold'): r.insert(0, ['Status', 'Sold'])
+        return r
+    items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w), 'sold': bool(w.get('sold')), 'cap': w.get('cap_en') or '', 'cap_ar': w.get('cap_ar') or ''} for w in WORKS_DATA]
     cards = ''.join(f'<figure class="card paint" data-c="{c}" data-i="{i}"><div class="pic">{thumb(s, GRIDW, t)}</div><figcaption><b>{t}</b><span>{WCAT[c]}</span></figcaption></figure>' for i, (s, t, c) in enumerate(WORKS))
     n = len(WORKS_DATA); cnt = {k: sum(w['cat'] == k for w in WORKS_DATA) for k in WCAT}
     tabs = f'<button class="on" data-f="all" data-n="{n}">All<sup>{n}</sup></button>' + ''.join(
@@ -469,13 +442,18 @@ window.studioPv = products({json.dumps(items)});
 
 def page_clothing():
     items, cards = [], []
-    for i, (f, b, t, c) in enumerate(CLOTHES):
-        items.append({'id': 'c-' + slug(t), 'src': big(C+f+'.jpg'), 'back': big(C+b+'.jpg') if b else None, 'title': t, 'cat': CCAT[c], 'price': PRICES[t],
-                      'rows': [['Price', f'{PRICES[t]:,} EGP'], ['Line', 'YASSIN clothing'], ['Made', 'Painted by hand']]})
-        back = f'<div class="face back">{pic(C+b+'.jpg', GRID4)}</div>' if b else ''
-        cards.append(f'<figure class="card wcard{" flips" if b else ""}" data-c="{c}" data-i="{i}"><div class="pic3d"><div class="face front">{pic(C+f+'.jpg', GRID4, t)}</div>{back}</div><figcaption><b>{t}</b><span>{PRICES[t]:,} EGP</span></figcaption></figure>')
-    ring_pics = [CLOTHES[k] for k in (0, 1, 4, 8, 16, 2, 9, 18, 5, 25, 10, 28)]
-    ring = ''.join(f'<div class="r3" style="--k:{k}">{pic(C+p[0]+'.jpg', '260px')}</div>' for k, p in enumerate(ring_pics))
+    for i, x in enumerate(CLOTHES_DATA):
+        f, b, t, c, pr = x['front'], x['back'], x['en'], x['cat'], x['price']
+        rows = [['Price', f'{pr:,} EGP' if pr else 'Price on call'], ['Line', 'YASSIN clothing'], ['Made', 'Painted by hand']]
+        if x['sold_out']: rows.insert(0, ['Status', 'Sold out'])
+        items.append({'id': x['id'], 'src': big(f), 'back': big(b) if b else None, 'title': t, 'cat': CCAT[c], 'price': pr,
+                      'sizes': x['sizes'], 'sold': x['sold_out'], 'rows': rows})
+        back = f'<div class="face back">{pic(b, GRID4)}</div>' if b else ''
+        tag = 'Sold out' if x['sold_out'] else (f'{pr:,} EGP' if pr else 'Price on call')
+        cards.append(f'<figure class="card wcard{" flips" if b else ""}{" sold" if x["sold_out"] else ""}" data-c="{c}" data-i="{i}"><div class="pic3d"><div class="face front">{pic(f, GRID4, t)}</div>{back}</div><figcaption><b>{t}</b><span>{tag}</span></figcaption></figure>')
+    pick = (0, 1, 4, 8, 16, 2, 9, 18, 5, 25, 10, 28)
+    ring_pics = [CLOTHES_DATA[k % len(CLOTHES_DATA)]['front'] for k in pick] if len(CLOTHES_DATA) >= 12 else [CLOTHES_DATA[k % len(CLOTHES_DATA)]['front'] for k in range(12)]
+    ring = ''.join(f'<div class="r3" style="--k:{k}">{pic(p, '260px')}</div>' for k, p in enumerate(ring_pics))
     return head('Clothing · YASSIN', 'Paintings you can wear. Clothing by YASSIN.') + nav('Clothing') + f'''
 <section class="ring-hero">
   <div class="ring-stage" id="ringStage"><div class="ring3d" id="ring3d" style="--n:{len(ring_pics)}">{ring}</div></div>
@@ -497,7 +475,7 @@ def page_clothing():
   <div class="btns"><button class="btn" id="lkMix" type="button">Surprise me</button><button class="btn fill" id="lkShare" type="button">Share my look</button></div>
 </div></section>
 ''' + contact_band('clothing') + footer() + product_view('clothing') + SCRIPTS + f'''<script>
-window.LOOK = {json.dumps({g: [{'id': f, 'pid': 'c-' + slug(t), 'src': big(C+f+'.jpg'), 'name': t} for f, b, t, c in CLOTHES if c in cs] for g, cs in (('top', ('jackets', 'hoodies', 'tees')), ('bottom', ('denim', 'trousers')))})};
+window.LOOK = {json.dumps({g: [{'id': look_id(x), 'pid': x['id'], 'src': big(x['front']), 'name': x['en']} for x in CLOTHES_DATA if x['cat'] in cs and not x['sold_out']] for g, cs in (('top', ('jackets', 'hoodies', 'tees')), ('bottom', ('denim', 'trousers')))})};
 window.wearPv = products({json.dumps(items)});
 </script>
 <script src="assets/share.js"></script>

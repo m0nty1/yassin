@@ -1,0 +1,47 @@
+# Brings what was saved in the dashboard (website/admin.html) onto the site.
+# Every 10 minutes it asks the site's database for the clothing and the paintings; when something changed,
+# it rebuilds the pages, commits them to main, and asks GitHub Pages to publish.
+name: Site content from the dashboard
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: site-content
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install --quiet pillow
+      - name: Read the database
+        id: sync
+        run: |
+          out=$(python3 website/content_sync.py)
+          echo "$out"
+          case "$out" in CHANGED*) echo "changed=yes" >> "$GITHUB_OUTPUT";; esac
+      - name: Rebuild the pages
+        if: steps.sync.outputs.changed == 'yes'
+        run: |
+          cd website && python3 build.py > /tmp/build.log 2>&1 || { cat /tmp/build.log; exit 1; }
+          tail -3 /tmp/build.log
+          cd .. && git checkout -- website/__pycache__ 2>/dev/null || true
+      - name: Publish
+        if: steps.sync.outputs.changed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "YASSIN dashboard"
+          git config user.email "dashboard@yassindraw.com"
+          git add -A website
+          git commit -m "Site content from the dashboard" || exit 0
+          git push origin HEAD:main
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages will publish from the push."

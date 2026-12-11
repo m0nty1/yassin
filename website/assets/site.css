@@ -1124,3 +1124,11 @@ footer .wrap{border-top:0;padding-top:34px}
 /* frames keep their size while their picture is still loading, and shimmer in the dark */
 .nav ul li[data-ar] a{height:100%}
 .nav ul .fr img.ldg{background:linear-gradient(100deg,#2b2722 35%,#3d3731 50%,#2b2722 65%) 0 0/300% 100%;animation:ldg 1.4s linear infinite}
+
+/* dashboard states: a sold-out piece, a sold painting, a caption under the facts */
+.buy.sold .add{background:transparent;color:var(--grey);border-color:var(--rule);cursor:default}
+.buy.sold .sizes,.buy.sold .qty{opacity:.35;pointer-events:none}
+.wcard.sold figcaption span{color:var(--grey);text-decoration:none}
+.wcard.sold .pic3d{filter:saturate(.75)}
+.sizes button[hidden]{display:none}
+.pv-cap{margin:18px 0 6px;font-size:16px;line-height:1.6;color:var(--ink-soft,#3B3731);white-space:pre-line;max-width:60ch}

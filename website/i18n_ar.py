@@ -127,7 +127,7 @@ AR = {
     'Flip through the tops and the bottoms until the two belong together. Then keep it on a card.': 'قلّب في اللي فوق واللي تحت لحد ما يركبوا على بعض. وبعدين احتفظ بيهم في كارت.',
     'Top': 'فوق', 'Bottom': 'تحت', 'Surprise me': 'فاجئني', 'Share my look': 'شارك لبسي',
     'Previous top': 'اللي فوق اللي قبله', 'Next top': 'اللي فوق اللي بعده', 'Previous bottom': 'اللي تحت اللي قبله', 'Next bottom': 'اللي تحت اللي بعده',
-    'Quantity': 'العدد', 'Less': 'أقل', 'More': 'أكتر', 'Add to cart': 'ضيف للسلة', 'Share this piece': 'شارك القطعة دي',
+    'Quantity': 'العدد', 'Less': 'أقل', 'More': 'أكتر', 'Add to cart': 'ضيف للسلة', 'Sold out': 'خلصت', 'Sold': 'اتباعت', 'Status': 'الحالة', 'Share this piece': 'شارك القطعة دي',
     'Cash on delivery across Egypt. We call you to confirm the price and delivery before anything ships.': 'الدفع عند الاستلام في كل مصر. هنكلمك نأكد السعر والتوصيل قبل ما نبعت أي حاجة.',
     'Price': 'السعر', 'Line': 'الخط', 'YASSIN clothing': 'هدوم ياسين', 'Made': 'الصنعة', 'Painted by hand': 'مرسومة بالإيد',
     '{n} EGP': '{n} جنيه', 'Price on call': 'السعر بالتليفون',
