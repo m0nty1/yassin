@@ -1,5 +1,6 @@
 /* the art layer, shared by every page: words that settle, paint that reveals, marks that draw themselves, a brush for the mouse, forms */
-const FORM_TO = ''; // empty = demo: forms behave normally but nothing is sent
+const FORM_TO = ''; // optional: an email inbox (FormSubmit) that also gets a copy of every form
+const INBOX = 'https://ghrdgnwveywfqmthozso.supabase.co', INBOX_KEY = 'sb_publishable_zpkP-JrkZpOqAVbIe_W-Tg_ssC1iQHe';  // the site's database: orders and messages land here
 const cart = {
   get() { try { return JSON.parse(localStorage.getItem('yassin-cart')) || []; } catch (e) { return []; } },
   set(c) { localStorage.setItem('yassin-cart', JSON.stringify(c)); cartBadge(); }
@@ -159,10 +160,11 @@ function cartBadge() {
     }
     btn.disabled = true; msg.textContent = T('Sending…');
     try {
-      if (FORM_TO) {
-        const r = await fetch('https://formsubmit.co/ajax/' + FORM_TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
-        if (!r.ok) throw 0;
-      } else { console.info('Demo form, nothing was sent:', data); await new Promise(r => setTimeout(r, 600)); }
+      // every order and message is kept in the site's database and shows in the dashboard (admin.html)
+      const keep = {}; for (const k in data) if (!k.startsWith('_')) keep[k] = String(data[k]);
+      const r = await fetch(INBOX + '/rest/v1/rpc/submit_form', { method: 'POST', headers: { apikey: INBOX_KEY, Authorization: 'Bearer ' + INBOX_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_kind: f.dataset.kind, p_data: keep }) });
+      if (!r.ok || (await r.json()) !== true) throw 0;
+      if (FORM_TO) fetch('https://formsubmit.co/ajax/' + FORM_TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) }).catch(() => {});
       f.reset(); f.classList.add('sent'); msg.textContent = 'Thank you. We will get back to you soon.';
       f.dispatchEvent(new CustomEvent('sent', { detail: data }));
     } catch (err) { msg.textContent = T('That did not go through. Please try again, or message me on Instagram @yassindraws.'); }
@@ -210,10 +212,22 @@ function products(items) {
     document.getElementById('pvTitle').textContent = it.title;
     document.getElementById('pvCat').textContent = it.cat;
     document.getElementById('pvRows').innerHTML = it.rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+    let cap = document.getElementById('pvCap');
+    const capText = (document.documentElement.lang === 'ar' && it.cap_ar) || it.cap || '';
+    if (!cap && capText) { cap = document.createElement('p'); cap.id = 'pvCap'; cap.className = 'pv-cap'; document.getElementById('pvRows').after(cap); }
+    if (cap) { cap.textContent = capText; cap.hidden = !capText; }
     thumbs.innerHTML = it.back ? [it.src, it.back].map((s, k) => `<button aria-label="${k ? T('Back') : T('Front')}"><img src="${s}" alt=""></button>`).join('') : '';
     thumbs.querySelectorAll('button').forEach((b, k) => b.onclick = () => { img.src = k ? it.back : it.src; });
     if (form) { form.dataset.item = it.title; form.classList.remove('sent', 'tried'); form.querySelector('.msg').textContent = ''; }
-    if (buy) { qty = 1; document.getElementById('qty').textContent = 1; document.getElementById('addMsg').innerHTML = ''; }
+    if (buy) {
+      qty = 1; document.getElementById('qty').textContent = 1; document.getElementById('addMsg').innerHTML = '';
+      const sz = it.sizes && it.sizes.length ? it.sizes : ['S', 'M', 'L', 'XL'];
+      buy.querySelectorAll('#sizes button').forEach(b => { b.hidden = !sz.includes(b.dataset.s); });
+      if (!sz.includes(size)) size = sz.includes('M') ? 'M' : sz[0];
+      buy.querySelectorAll('#sizes button').forEach(b => b.classList.toggle('on', b.dataset.s === size));
+      buy.classList.toggle('sold', !!it.sold);
+      const add = document.getElementById('addCart'); add.disabled = !!it.sold; add.textContent = it.sold ? T('Sold out') : T('Add to cart');
+    }
     pv.classList.add('open'); document.documentElement.classList.add('pv-open'); lenis && lenis.stop();
     if (push) try { history.pushState({ p: it.id }, '', '#' + it.id); } catch (e) {}
     pv.scrollTop = 0;

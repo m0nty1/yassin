@@ -11,7 +11,10 @@
 "lowres": false,
 "size": "100 × 200 cm",
 "med": "Oil, acrylic and ink on canvas",
-"year": "2025"
+"year": "2025",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0118",
@@ -25,7 +28,10 @@
 "lowres": false,
 "size": "111 × 111 cm",
 "med": "",
-"year": "2026"
+"year": "2026",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0060",
@@ -39,7 +45,10 @@
 "lowres": false,
 "size": "150 × 150 cm",
 "med": "",
-"year": "2025"
+"year": "2025",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "FB-05",
@@ -53,7 +62,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": "2021"
+"year": "2021",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0005",
@@ -67,7 +79,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0008",
@@ -81,7 +96,10 @@
 "lowres": false,
 "size": "244 × 122 cm",
 "med": "",
-"year": "2026"
+"year": "2026",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0002",
@@ -95,7 +113,10 @@
 "lowres": false,
 "size": "200 × 150 cm",
 "med": "",
-"year": "2025"
+"year": "2025",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0010",
@@ -109,7 +130,10 @@
 "lowres": true,
 "size": "100 × 200 cm",
 "med": "Oil, acrylic and ink on canvas",
-"year": "2024"
+"year": "2024",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0115",
@@ -123,7 +147,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0058",
@@ -137,7 +164,10 @@
 "lowres": false,
 "size": "70 × 100 cm",
 "med": "Soft pastel on canvas",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0121",
@@ -151,7 +181,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0006",
@@ -165,7 +198,10 @@
 "lowres": false,
 "size": "70 × 100 cm",
 "med": "Acrylic, oil, soft pastel and ink on canvas",
-"year": "2025"
+"year": "2025",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0003",
@@ -179,7 +215,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "SF-003",
@@ -193,7 +232,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0009",
@@ -207,7 +249,10 @@
 "lowres": true,
 "size": "184 × 367 cm",
 "med": "",
-"year": "2025"
+"year": "2025",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0001",
@@ -221,7 +266,10 @@
 "lowres": false,
 "size": "210 × 200 cm",
 "med": "",
-"year": "2025"
+"year": "2025",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0026",
@@ -235,7 +283,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "FB-44",
@@ -249,7 +300,10 @@
 "lowres": true,
 "size": "",
 "med": "",
-"year": "2026"
+"year": "2026",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0004",
@@ -263,7 +317,10 @@
 "lowres": false,
 "size": "200 × 200 cm",
 "med": "",
-"year": "2025"
+"year": "2025",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "site-i2370",
@@ -277,7 +334,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0031",
@@ -291,7 +351,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0047",
@@ -305,7 +368,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0105",
@@ -319,7 +385,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0050",
@@ -333,7 +402,10 @@
 "lowres": false,
 "size": "50 × 50 cm",
 "med": "Oil on linen",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "site-whale",
@@ -347,7 +419,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0021",
@@ -361,7 +436,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0120",
@@ -375,7 +453,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0043",
@@ -389,7 +470,10 @@
 "lowres": false,
 "size": "30 × 30 cm",
 "med": "Oil on canvas",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0098",
@@ -403,7 +487,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0011",
@@ -417,7 +504,10 @@
 "lowres": true,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0074",
@@ -431,7 +521,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0107",
@@ -445,7 +538,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0064",
@@ -459,7 +555,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "site-i2268",
@@ -473,7 +572,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "SF-005",
@@ -487,7 +589,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0076",
@@ -501,7 +606,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0106",
@@ -515,7 +623,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0095",
@@ -529,7 +640,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0037",
@@ -543,7 +657,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0052",
@@ -557,7 +674,10 @@
 "lowres": false,
 "size": "45 × 60 cm",
 "med": "Oil and ink on canvas",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "AV-14gwjO",
@@ -571,7 +691,10 @@
 "lowres": false,
 "size": "60 × 80 cm",
 "med": "Oil on canvas",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0085",
@@ -585,7 +708,10 @@
 "lowres": false,
 "size": "60 × 80 cm",
 "med": "Oil and acrylic on canvas",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0056",
@@ -599,7 +725,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "site-i1839",
@@ -613,7 +742,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0033",
@@ -627,7 +759,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "SF-213",
@@ -641,7 +776,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0030",
@@ -655,7 +793,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0018",
@@ -669,7 +810,10 @@
 "lowres": true,
 "size": "30 × 40 cm",
 "med": "Ink and acrylic on kraft paper",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0075",
@@ -683,7 +827,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0054",
@@ -697,7 +844,10 @@
 "lowres": false,
 "size": "50 × 50 cm",
 "med": "Oil on linen",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0062",
@@ -711,7 +861,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "SF-244",
@@ -725,7 +878,10 @@
 "lowres": true,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "FB-14",
@@ -739,7 +895,10 @@
 "lowres": true,
 "size": "",
 "med": "",
-"year": "2024"
+"year": "2024",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0059",
@@ -753,7 +912,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "site-i1867",
@@ -767,7 +929,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0045",
@@ -781,7 +946,10 @@
 "lowres": false,
 "size": "40 × 40 cm",
 "med": "Oil on canvas",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0100",
@@ -795,7 +963,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "FB-26",
@@ -809,7 +980,10 @@
 "lowres": true,
 "size": "",
 "med": "",
-"year": "2025"
+"year": "2025",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "AV-1CD1i5",
@@ -823,7 +997,10 @@
 "lowres": false,
 "size": "50 × 50 cm",
 "med": "Oil on canvas",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0101",
@@ -837,7 +1014,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0022",
@@ -851,7 +1031,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0024",
@@ -865,7 +1048,10 @@
 "lowres": true,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0119",
@@ -879,7 +1065,10 @@
 "lowres": false,
 "size": "121.5 × 122 cm",
 "med": "",
-"year": "2026"
+"year": "2026",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0017",
@@ -893,7 +1082,10 @@
 "lowres": true,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0053",
@@ -907,7 +1099,10 @@
 "lowres": false,
 "size": "80 × 80 cm",
 "med": "Oil, acrylic and ink on canvas",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "AV-1b6f7H",
@@ -921,7 +1116,10 @@
 "lowres": false,
 "size": "30 × 40 cm",
 "med": "Ink on paper",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0091",
@@ -935,7 +1133,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0046",
@@ -949,7 +1150,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "SF-240",
@@ -963,7 +1167,10 @@
 "lowres": true,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0055",
@@ -977,7 +1184,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0023",
@@ -991,7 +1201,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0061",
@@ -1005,7 +1218,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "SF-247",
@@ -1019,7 +1235,10 @@
 "lowres": true,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "ART-0087",
@@ -1033,7 +1252,10 @@
 "lowres": false,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "AV-1roKwB",
@@ -1047,7 +1269,10 @@
 "lowres": false,
 "size": "50 × 50 cm",
 "med": "Acrylic and ink on canvas",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 },
 {
 "id": "SF-258",
@@ -1061,6 +1286,9 @@
 "lowres": true,
 "size": "",
 "med": "",
-"year": ""
+"year": "",
+"sold": false,
+"cap_en": "",
+"cap_ar": ""
 }
 ]

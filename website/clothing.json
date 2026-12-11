@@ -1,0 +1,466 @@
+[
+{
+"id": "c-night-swirl-jacket",
+"en": "Night Swirl Jacket",
+"ar": "جاكت دوامة الليل",
+"cat": "jackets",
+"price": 25000,
+"front": "img/clothes/6287.jpg",
+"back": "img/clothes/6292.jpg",
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-painted-puffer",
+"en": "Painted Puffer",
+"ar": "جاكت بافر مرسوم",
+"cat": "jackets",
+"price": 25000,
+"front": "img/clothes/6306.jpg",
+"back": "img/clothes/6299.jpg",
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-gold-panel-denim-jacket",
+"en": "Gold Panel Denim Jacket",
+"ar": "جاكت جينز بالدهبي",
+"cat": "jackets",
+"price": 18000,
+"front": "img/clothes/6286.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-stone-head-work-jacket",
+"en": "Stone Head Work Jacket",
+"ar": "جاكت شغل براس الحجر",
+"cat": "jackets",
+"price": 18000,
+"front": "img/clothes/6304.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-golden-hair-hoodie",
+"en": "Golden Hair Hoodie",
+"ar": "هودي الشعر الدهبي",
+"cat": "hoodies",
+"price": 16000,
+"front": "img/clothes/6303.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-one-tear-hoodie",
+"en": "One Tear Hoodie",
+"ar": "هودي الدمعة",
+"cat": "hoodies",
+"price": 15000,
+"front": "img/clothes/6307.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-hidden-face-hoodie",
+"en": "Hidden Face Hoodie",
+"ar": "هودي الوش المستخبي",
+"cat": "hoodies",
+"price": 15000,
+"front": "img/clothes/6294.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-hidden-face-hoodie-gold",
+"en": "Hidden Face Hoodie, Gold",
+"ar": "هودي الوش المستخبي، دهبي",
+"cat": "hoodies",
+"price": 16000,
+"front": "img/clothes/6296.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-portrait-tee",
+"en": "Portrait Tee",
+"ar": "تيشيرت البورتريه",
+"cat": "tees",
+"price": 10000,
+"front": "img/clothes/6302.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-blue-flowers-tee",
+"en": "Blue Flowers Tee",
+"ar": "تيشيرت الورد الأزرق",
+"cat": "tees",
+"price": 10000,
+"front": "img/clothes/6577.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-water-jar-tee",
+"en": "Water Jar Tee",
+"ar": "تيشيرت القلة",
+"cat": "tees",
+"price": 10000,
+"front": "img/clothes/6576.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-big-mouth-tee",
+"en": "Big Mouth Tee",
+"ar": "تيشيرت البُق الكبير",
+"cat": "tees",
+"price": 10000,
+"front": "img/clothes/6575.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-colour-riot-tee",
+"en": "Colour Riot Tee",
+"ar": "تيشيرت زحمة الألوان",
+"cat": "tees",
+"price": 11000,
+"front": "img/clothes/6584.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-falcon-tee",
+"en": "Falcon Tee",
+"ar": "تيشيرت الصقر",
+"cat": "tees",
+"price": 10000,
+"front": "img/clothes/6305.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-pharaoh-tees",
+"en": "Pharaoh Tees",
+"ar": "تيشيرتات الفراعنة",
+"cat": "tees",
+"price": 12000,
+"front": "img/clothes/6327.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-painted-eye-vest",
+"en": "Painted Eye Vest",
+"ar": "فِست العين",
+"cat": "tees",
+"price": 8000,
+"front": "img/clothes/6583.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-venus-jeans",
+"en": "Venus Jeans",
+"ar": "جينز فينوس",
+"cat": "denim",
+"price": 15000,
+"front": "img/clothes/6316.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-moon-girl-jeans",
+"en": "Moon Girl Jeans",
+"ar": "جينز بنت القمر",
+"cat": "denim",
+"price": 15000,
+"front": "img/clothes/6319.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-mona-lisa-jeans-yellow",
+"en": "Mona Lisa Jeans, Yellow",
+"ar": "جينز الموناليزا، أصفر",
+"cat": "denim",
+"price": 15000,
+"front": "img/clothes/6312.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-mona-lisa-jeans-smoke",
+"en": "Mona Lisa Jeans, Smoke",
+"ar": "جينز الموناليزا، رمادي",
+"cat": "denim",
+"price": 15000,
+"front": "img/clothes/6321.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-two-faces-jeans",
+"en": "Two Faces Jeans",
+"ar": "جينز الوشين",
+"cat": "denim",
+"price": 15000,
+"front": "img/clothes/6313.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-gold-bust-jeans",
+"en": "Gold Bust Jeans",
+"ar": "جينز التمثال الدهبي",
+"cat": "denim",
+"price": 16000,
+"front": "img/clothes/6315.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-eye-of-horus-jeans",
+"en": "Eye of Horus Jeans",
+"ar": "جينز عين حورس",
+"cat": "denim",
+"price": 15000,
+"front": "img/clothes/6320.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-the-figure-jeans",
+"en": "The Figure Jeans",
+"ar": "جينز الشكل",
+"cat": "denim",
+"price": 15000,
+"front": "img/clothes/6310.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-statue-carpenter-jeans",
+"en": "Statue Carpenter Jeans",
+"ar": "كاربنتر جينز التمثال",
+"cat": "denim",
+"price": 18000,
+"front": "img/clothes/6309.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-sunflower-trousers",
+"en": "Sunflower Trousers",
+"ar": "بنطلون عباد الشمس",
+"cat": "trousers",
+"price": 13000,
+"front": "img/clothes/6578.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-pearl-earring-trousers",
+"en": "Pearl Earring Trousers",
+"ar": "بنطلون حلق اللولي",
+"cat": "trousers",
+"price": 13000,
+"front": "img/clothes/6572.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-half-face-trousers",
+"en": "Half Face Trousers",
+"ar": "بنطلون نص الوش",
+"cat": "trousers",
+"price": 13000,
+"front": "img/clothes/6573.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+},
+{
+"id": "c-mona-lisa-tote",
+"en": "Mona Lisa Tote",
+"ar": "شنطة الموناليزا",
+"cat": "bags",
+"price": 8000,
+"front": "img/clothes/6571.jpg",
+"back": null,
+"sizes": [
+"S",
+"M",
+"L",
+"XL"
+],
+"sold_out": false
+}
+]
