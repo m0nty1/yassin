@@ -253,7 +253,7 @@ function garden(S, X1, zc) {
     const x = -190 + rnd() * 240, z = zc - 200 + rnd() * 400;
     if (Math.abs(x) < X1 + 3.5 && z < N.lobby + 4 && z > -L - 4) continue;
     if (Math.abs(x) < 5 && z > 0) continue;
-    if (Math.abs(x) < 14.5 && z > 6 && z < 42) continue;              // the walled garden of the marks
+    if (Math.abs(x) < 18 && z > 6 && z < 42) continue;              // the walled garden of the marks
     spots.push([x, z, rnd() < .45 ? 0 : 1]);
   }
   const trunkM = new THREE.MeshLambertMaterial({ color: '#7B6248' }), palmM = new THREE.MeshLambertMaterial({ color: '#5C7046', flatShading: true, side: THREE.DoubleSide }), leafM = new THREE.MeshLambertMaterial({ color: '#566B45', flatShading: true });
@@ -632,11 +632,11 @@ async function build() {
     };
     const hump = (lo, hi, k = 1, ph = 0) => t => lo + (hi - lo) * (.5 - .5 * Math.cos(t * Math.PI * 2 * k + ph)) * Math.min(1, t * 9 + .25, (1 - t) * 9 + .25);
     // the wall round the court: one closed sweep, open only where the walk comes in
-    const arc = (a0, a1) => { const o = []; for (let i = 0; i <= 22; i++) { const a = a0 + (a1 - a0) * i / 22; o.push([GX - (8.8 + .9 * Math.sin(a * 3)) * Math.cos(a), CZ + (12.2 + 1.1 * Math.sin(a * 2 + 1)) * Math.sin(a)]); } return o; };
+    const arc = (a0, a1) => { const o = []; for (let i = 0; i <= 22; i++) { const a = a0 + (a1 - a0) * i / 22; o.push([GX - (8.8 + 1.2 * Math.sin(a * 3)) * Math.cos(a), CZ + (13.8 + 1.8 * Math.sin(a * 2 + 1)) * Math.sin(a)]); } return o; };
     const ringL = arc(.36, Math.PI - .5), ringR = arc(Math.PI + .5, Math.PI * 2 - .36);                 // two arms: from the gate round to the glass front
     ringL[0] = [X1 + T, CZ + 4.3]; ringL[22] = [X1 + T + DEP, CZ + W + T / 2]; ringR[0] = [X1 + T + DEP, CZ - W - T / 2];          // the arms grow out of the hall walls themselves ringR[22] = [X1 + T, CZ - 4.3];
     const ring = ringL.concat(ringR), wallH = k => t => 2.5 + .55 * Math.sin(t * 15 + k) + .3 * Math.sin(t * 6.5 + 2 + k);
-    const armH = t => { const u = Math.max(0, (t - .42) / .58), e = u * u * (3 - 2 * u); return 2.4 + .25 * Math.sin(t * 9) * (1 - e) + (N.h - 2.4) * Math.pow(e, 1.4); };     // the hall walls run on as two great white curves that hold the start of the garden, falling to a planted wall by the gate     // the two arms are white, like the building: calm near the gate, sweeping up as they reach the obelisks
+    const armH = t => { const u = Math.max(0, (t - .74) / .26), e = u * u * (3 - 2 * u); return 2.4 + .6 * Math.sin(t * 13) * (1 - e) + (N.h - 2.4) * Math.pow(e, 1.7) + 1.6 * Math.sin(u * Math.PI * 2.5) * e * (1 - e) * 4; };     // the hall walls run on as two great white curves that hold the start of the garden, falling to a planted wall by the gate     // the two arms are white, like the building: calm near the gate, sweeping up as they reach the obelisks
     const ribs = [ribbon(ringL, armH, T, true, false, GW)], ribR = ribbon(ringR, t => armH(1 - t), T, true, false, GW);
     // the gate of the museum: a tall clay front with one great arch, a pale line round it, and two low planted walls that lead you up to it
     const GZ = ZE + DEP, GO = 3.8, GS = 4.3;
