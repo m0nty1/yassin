@@ -33,13 +33,13 @@ renderer.domElement.setAttribute('aria-label', T('A 3D walk through the studio')
 const scene = new THREE.Scene();
 const BG = new THREE.Color('#AEB4B9');
 scene.background = BG;
-scene.fog = new THREE.Fog(BG, 45, 330);
+scene.fog = new THREE.Fog(BG, 26, 260);
 const camera = new THREE.PerspectiveCamera(70, 1, .05, 600);
 const EYE = 1.6;
 
 // soft light from everywhere, warmed from below by the wooden floor, and daylight falling through the hall roof
-const hemi = new THREE.HemisphereLight('#E3E8EE', '#B3A898', 2.2); scene.add(hemi);
-const sun = new THREE.DirectionalLight('#FFF4E6', 2.5); sun.castShadow = true; scene.add(sun); scene.add(sun.target);
+const hemi = new THREE.HemisphereLight('#E6EAEE', '#AFA392', 1.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#FFEAD0', 3.1); sun.castShadow = true; scene.add(sun); scene.add(sun.target);
 
 // ---------- textures drawn in code ----------
 function canvasTex(w, h, draw, repeat) {
@@ -79,6 +79,7 @@ const speck = (seed, base, dots, n = 9000) => canvasTex(512, 512, (g, w, h) => {
   for (let i = 0; i < n; i++) { const d = dots[i % dots.length], x = rnd() * w, y = rnd() * h, r = d[2] + rnd() * d[3]; g.fillStyle = `rgba(${d[0]},${d[1] * (.4 + rnd() * .6)})`; g.beginPath(); g.ellipse(x, y, r * (d[4] || 1), r, rnd() * 3, 0, 7); g.fill(); if (x < 8 || y < 8) { g.beginPath(); g.ellipse(x + (x < 8 ? w : 0), y + (y < 8 ? h : 0), r * (d[4] || 1), r, 0, 0, 7); g.fill(); } }
 }, true);
 const plasterTex = speck(3, '#FBFAF7', [['150,144,134', .05, .5, 1.1], ['255,255,255', .6, .7, 1.6], ['170,164,154', .04, .6, 1.3, 3]], 9000);
+const limeTex = speck(21, '#F8F4EC', [['205,196,180', .05, 7, 26, 2.6], ['255,255,255', .55, .7, 1.6], ['150,140,124', .07, .5, 1.2], ['222,214,200', .08, 2, 5, 4]], 8000);
 const grassTex = speck(9, '#66744E', [['48,62,36', .35, .8, 2.2], ['128,142,92', .3, .7, 1.8], ['84,100,60', .2, 8, 26]], 12000);
 const gravelTex = speck(13, '#CBC4B6', [['120,112,100', .4, .8, 1.8], ['238,234,226', .5, .8, 1.8], ['160,152,140', .3, 1.5, 3]], 12000);
 const waterTex = speck(17, '#61747D', [['214,224,230', .16, .5, 1, 18], ['40,56,66', .2, .6, 1.2, 22], ['96,116,126', .2, 6, 14, 4]], 5000);
@@ -252,7 +253,7 @@ function garden(S, X1, zc) {
     const x = -190 + rnd() * 240, z = zc - 200 + rnd() * 400;
     if (Math.abs(x) < X1 + 3.5 && z < N.lobby + 4 && z > -L - 4) continue;
     if (Math.abs(x) < 5 && z > 0) continue;
-    if (Math.abs(x) < 14.5 && z > 6 && z < 42) continue;              // the walled garden of the marks
+    if (Math.abs(x) < 18 && z > 6 && z < 42) continue;              // the walled garden of the marks
     spots.push([x, z, rnd() < .45 ? 0 : 1]);
   }
   const trunkM = new THREE.MeshLambertMaterial({ color: '#7B6248' }), palmM = new THREE.MeshLambertMaterial({ color: '#5C7046', flatShading: true, side: THREE.DoubleSide }), leafM = new THREE.MeshLambertMaterial({ color: '#566B45', flatShading: true });
@@ -291,7 +292,7 @@ async function build() {
   // daylight comes down through the hall roof at a slant; one shadow map covers the whole building
   sun.position.set(.52 * 34, 34, zc + .5 * 34); sun.target.position.set(0, 0, zc);
   const sc = sun.shadow.camera; sc.up.set(0, 0, -1);
-  sc.left = -(X1 + 10); sc.right = X1 + 10; sc.top = fl / 2 + 6; sc.bottom = -(fl / 2 + 22); sc.near = 4; sc.far = 70; sc.updateProjectionMatrix();
+  sc.left = -(X1 + 10); sc.right = X1 + 10; sc.top = fl / 2 + 6; sc.bottom = -(fl / 2 + 40); sc.near = 4; sc.far = 70; sc.updateProjectionMatrix();
   sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 2048 : 4096); sun.shadow.bias = -.0006; sun.shadow.normalBias = .035;
 
   garden(S, X1, zc);
@@ -314,35 +315,20 @@ async function build() {
   triTex.repeat.set(1, 1);
   arcWall(0, -L + ad, AR, Math.PI - aa, Math.PI + aa, N.h, new THREE.MeshLambertMaterial({ map: triTex, side: THREE.DoubleSide }), 2.3, 1.8);
   box(-W - T, -W, 0, N.h, -L - T, -L, WHITE, false); box(W, W + T, 0, N.h, -L - T, -L, WHITE, false);
-  // the way in is open to the sky: no front wall, no arch, no glass. The hall walls simply stop, and two obelisks stand at the way in
+  // the way in is open to the sky: no front wall, no arch, no glass. The hall walls simply stop, and two plain white obelisks with gilded tips stand at the way in
   const ez = N.lobby;
   box(-W - T, -W, 0, N.h, ez, ez + T); box(W, W + T, 0, N.h, ez, ez + T);
   {
-    const stone = worldTex(new THREE.MeshLambertMaterial({ color: '#E9DFCB' }), plasterTex, .42), gold = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .38, metalness: .35 });
-    const q = Math.PI / 4, r2 = Math.SQRT2 / 2, OH = 11.2;
-    const OMK = [['profile-icon', 900 / 885], ['eye-icon', 900 / 526], ['totem-icon', 692 / 900]].map(([nm, a]) => { const t = new THREE.TextureLoader().load('img/marks/' + nm + '.webp'); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return [t, a]; });
-    const ink = (col, op) => { const mm = new Map(); return tex => { if (!mm.has(tex)) mm.set(tex, new THREE.ShaderMaterial({ uniforms: { map: { value: tex }, col: { value: new THREE.Color(col) } }, transparent: true, depthWrite: false,
-      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'varying vec2 vUv; uniform sampler2D map; uniform vec3 col; void main() { float a = texture2D(map, vUv).a; if (a < .08) discard; gl_FragColor = vec4(col, a * ' + op.toFixed(2) + '); \n#include <colorspace_fragment>\n }' })); return mm.get(tex); }; };
-    const cut = ink('#5E4023', .92), lit = ink('#FFF6DF', .85);
+    const stone = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', emissive: '#FFF3DC', emissiveIntensity: .2 }), plasterTex, .42), gold = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .38, metalness: .35 });
+    const q = Math.PI / 4, r2 = Math.SQRT2 / 2, OH = 15, y0 = 1.3, HB = .8, HT = .5, hwAt = y => HB - (HB - HT) * (y - y0) / OH, lean = Math.atan((HB - HT) / OH);
     [-1, 1].forEach(sd => {
-      const x = sd * (W + T + .75), z = ez + T + .75, G = new THREE.Group(); G.position.set(x, 0, z);
+      const x = sd * (W + T / 2), z = ez + T + 1.1, G = new THREE.Group(); G.position.set(x, 0, z);
       const part = (g, m, y) => { const o = new THREE.Mesh(g, m); o.rotation.y = q; o.position.y = y; o.castShadow = o.receiveShadow = true; G.add(o); };
-      part(new THREE.CylinderGeometry(1.5 * r2, 1.5 * r2, .5, 4), stone, .25);             // plinth
-      part(new THREE.CylinderGeometry(1.14 * r2, 1.24 * r2, .5, 4), stone, .75);           // foot
-      part(new THREE.CylinderGeometry(.62 * r2, 1.0 * r2, OH, 4), stone, 1 + OH / 2);      // the tapering shaft
-      part(new THREE.CylinderGeometry(0, .62 * r2, 1.05, 4), gold, 1 + OH + .525);         // the gilded tip
-      // our three marks cut into every face, one over the other, like the signs on an old obelisk: a dark cut with a lit lower edge
-      let y = 2.5, n = sd > 0 ? 0 : 1;
-      while (y < 1 + OH - .9) {
-        const k = OMK[n++ % 3], hw = .5 - .19 * (y - 1) / OH, w = hw * 1.36 * (k[1] < 1 ? .8 : 1), h = w / k[1];
-        for (let f = 0; f < 4; f++) {
-          const F = new THREE.Group(); F.rotation.y = f * Math.PI / 2; G.add(F);
-          [[lit, -.012, .004], [cut, 0, .008]].forEach(([m, dy, dz]) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m(k[0])); o.position.set(0, y + h / 2 + dy, .5 - .19 * (y + h / 2 - 1) / OH + dz); o.rotation.x = -Math.atan(.19 / OH); F.add(o); });
-        }
-        y += h + .42;
-      }
-      scene.add(G); solidRect(x - .75, z - .75, x + .75, z + .75);
+      part(new THREE.CylinderGeometry(2.4 * r2, 2.5 * r2, .8, 4), stone, .4);                  // plinth
+      part(new THREE.CylinderGeometry(1.8 * r2, 1.9 * r2, .5, 4), stone, 1.05);                // foot
+      part(new THREE.CylinderGeometry(HT * 2 * r2, HB * 2 * r2, OH, 4), stone, y0 + OH / 2);   // the tapering shaft
+      part(new THREE.CylinderGeometry(0, HT * 2 * r2, 1.5, 4), gold, y0 + OH + .75);           // the gilded tip
+      scene.add(G); solidRect(x - 1.25, z - 1.25, x + 1.25, z + 1.25); blob(x, z, 3.6, 3.6);
     });
   }
   // hall roof: open to the sky between deep white ribs; each rib is an arch, and the arches rise and fall in a slow wave down the hall
@@ -380,7 +366,7 @@ async function build() {
     solidRect(xm - .36, zm - 1.4, xm + .36, zm + 1.4); blob(xm, zm, 1.5, 3.6);
   });
 
-  // every gallery says what it holds, on a linen board on the wall beside its door
+  // every gallery says what it holds, on a linen board beside its door, inside and out
   {
     const TR = window.T, ar = document.documentElement.lang === 'ar', boards = [];
     const ABOUT = {
@@ -393,6 +379,28 @@ async function build() {
       dreams: 'Paintings from the imagination: eyes, angels, the moon, and colour let loose.'
     };
     const LIN = new THREE.MeshLambertMaterial({ color: '#E9DFC8' });
+    // each board sits in a thin oak frame, the same wood as the floor, with a small brass-and-black lamp over it throwing a warm pool on the wall
+    const bw = wood.clone(); bw.repeat.set(.05, .25); bw.offset.set(.03, 0); bw.needsUpdate = true;
+    const BFR = new THREE.MeshStandardMaterial({ map: bw, color: '#FFFFFF', roughness: .5 }), LAMPM = new THREE.MeshStandardMaterial({ color: '#2B2A28', roughness: .45, metalness: .4 });
+    const poolTex = canvasTex(256, 512, (g, w, h) => {                  // a soft cone of light, from the lamp at the top down over the board
+      const im = g.createImageData(w, h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const v = y / h, half = .1 + .38 * Math.pow(v, .7), d = Math.abs(x / w - .5) / half, a = Math.max(0, 1 - d * d) * Math.pow(1 - v, 1.3) * Math.min(1, v * 9) * .62, k = (y * w + x) * 4;
+        im.data[k] = 255; im.data[k + 1] = 224; im.data[k + 2] = 172; im.data[k + 3] = a * 255;
+      }
+      g.putImageData(im, 0, 0);
+    });
+    const POOL = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+    const dress = (px, pz, nx) => {
+      const G = new THREE.Group(); G.position.set(px, 1.6, pz); G.rotation.y = nx > 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(G);
+      const bar = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .035), BFR); m.position.set(x, y, .006); m.castShadow = true; G.add(m); };
+      bar(1.06, .03, 0, .715); bar(1.06, .03, 0, -.715); bar(.03, 1.46, -.515, 0); bar(.03, 1.46, .515, 0);
+      // a picture light: a short black arm from the wall over the frame, and a shade that looks down on to the board
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.1), POOL); pool.position.set(0, -.25, -.017); pool.renderOrder = 1; G.add(pool);
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .62, 16), LAMPM); tube.rotation.z = Math.PI / 2; tube.position.set(0, .84, .17); G.add(tube);
+      const lip = new THREE.Mesh(new THREE.BoxGeometry(.58, .012, .05), new THREE.MeshBasicMaterial({ color: '#FFE9BF', toneMapped: false })); lip.position.set(0, .81, .16); G.add(lip);
+      [-.2, .2].forEach(x => { const arm = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .2, 8), LAMPM); arm.rotation.x = Math.PI / 2 - .5; arm.position.set(x, .8, .08); G.add(arm); });
+    };
     S.rooms.forEach((r, ri) => {
       const cnt = {}; S.works.forEach(w => { if (w.room === ri) cnt[w.cat] = (cnt[w.cat] || 0) + 1; });
       const cats = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3); if (!cats.length) return;
@@ -413,11 +421,16 @@ async function build() {
           g.fillText(line.trim(), X, y); y += 84;
           g.fillStyle = '#6B645A'; g.font = '500 40px ' + SAN; g.fillText(TR('Paintings') + ': ' + cnt[k], X, y); y += 200;
         });
+        const lg = g.createLinearGradient(0, 0, 0, 1260); lg.addColorStop(0, 'rgba(255,214,150,.30)'); lg.addColorStop(.45, 'rgba(255,214,150,.08)'); lg.addColorStop(1, 'rgba(60,44,30,.10)'); g.fillStyle = lg; g.fillRect(0, 0, 900, 1260);
         tx.needsUpdate = true;
       };
       paint(); boards.push(paint);
       const face = new THREE.MeshBasicMaterial({ map: tx }), mats = [LIN, LIN, LIN, LIN, LIN, LIN]; mats[r.s > 0 ? 0 : 1] = face;
-      const m = new THREE.Mesh(new THREE.BoxGeometry(.03, 2.1, 1.5), mats); m.position.set(r.s * (W + T + .02), 1.78, r.z0 - 1.25); m.castShadow = true; scene.add(m);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(.03, 1.4, 1), mats); m.position.set(r.s * (W + T + .02), 1.6, r.z0 - 1.25); m.castShadow = true; scene.add(m);
+      // and the same board outside, on the hall wall beside the door, so you know what is inside before you go in
+      const mo = [LIN, LIN, LIN, LIN, LIN, LIN]; mo[r.s > 0 ? 1 : 0] = face;
+      const o = new THREE.Mesh(new THREE.BoxGeometry(.03, 1.4, 1), mo); o.position.set(r.s * (W - .02), 1.6, r.z0 - 1.25); o.castShadow = true; scene.add(o);
+      dress(r.s * (W + T + .02), r.z0 - 1.25, r.s); dress(r.s * (W - .02), r.z0 - 1.25, -r.s);
     });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => boards.forEach(f => f()));
   }
@@ -623,12 +636,12 @@ async function build() {
     const mk = MK.map(markTex), CZ = -18.5, R = 1.9, GX = 24, DEP = 17.6, FR = 4.6, FP = .96, FX = 24.3 - 4.6 * Math.cos(.96), FZ0 = -18.5 + 7.2 - 4.6 * Math.sin(.96), ZE = N.lobby + T;
     const M = (x, z) => [z - CZ, ZE + DEP - (x - (X1 + T))];                          // the court is drawn lying along x, then turned to stand in front of the door
     const put = (g, m, x, y, z, par = scene) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); par.add(o); return o; };
-    const GW = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', side: THREE.DoubleSide, emissive: '#FFF3DC', emissiveIntensity: .3 }), plasterTex, .42);
-    const CLAY = worldTex(new THREE.MeshLambertMaterial({ color: '#C4785A', side: THREE.DoubleSide, emissive: '#C4785A', emissiveIntensity: .22 }), plasterTex, .42);
-    const CAP = new THREE.MeshLambertMaterial({ color: '#FBF4E6', side: THREE.DoubleSide, emissive: '#FBF4E6', emissiveIntensity: .25 });
+    const GW = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', side: THREE.DoubleSide, emissive: '#FFF3DC', emissiveIntensity: .06 }), limeTex, .3);
+    const CLAY = GW;                                                                   // everything in the garden is white lime plaster, like the building
+    const CAP = new THREE.MeshLambertMaterial({ color: '#F4ECDD', side: THREE.DoubleSide, emissive: '#FBF4E6', emissiveIntensity: .05 });
     let q = 11; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
     // a wall drawn as a line on the ground, then pulled up to a height that changes along it
-    const ribbon = (P2, hf, th = .2, solid = true, raw = false) => {
+    const ribbon = (P2, hf, th = .2, solid = true, raw = false, mat = CLAY) => {
       const cv = new THREE.CatmullRomCurve3(P2.map(([x, z]) => raw ? [x, z] : M(x, z)).map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal'), n = Math.ceil(cv.getLength() / .22), pts = cv.getSpacedPoints(n);
       const V = [], UV = [], I = [], IT = [], hs = [], nr = [];
       pts.forEach((p, i) => {
@@ -641,18 +654,19 @@ async function build() {
       [0, n * 8].forEach(k => I.push(k, k + 1, k + 2, k + 2, k + 1, k + 3));
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
       g.setIndex(I.concat(IT)); g.addGroup(0, I.length, 0); g.addGroup(I.length, IT.length, 1); g.computeVertexNormals();
-      const m = new THREE.Mesh(g, [CLAY, CAP]); m.castShadow = m.receiveShadow = true; scene.add(m);
+      const m = new THREE.Mesh(g, [mat, CAP]); m.castShadow = m.receiveShadow = true; scene.add(m);
       return { pts, hs, n };
     };
     const hump = (lo, hi, k = 1, ph = 0) => t => lo + (hi - lo) * (.5 - .5 * Math.cos(t * Math.PI * 2 * k + ph)) * Math.min(1, t * 9 + .25, (1 - t) * 9 + .25);
     // the wall round the court: one closed sweep, open only where the walk comes in
-    const arc = (a0, a1) => { const o = []; for (let i = 0; i <= 22; i++) { const a = a0 + (a1 - a0) * i / 22; o.push([GX - (8.8 + .9 * Math.sin(a * 3)) * Math.cos(a), CZ + (12.2 + 1.1 * Math.sin(a * 2 + 1)) * Math.sin(a)]); } return o; };
+    const arc = (a0, a1) => { const o = []; for (let i = 0; i <= 22; i++) { const a = a0 + (a1 - a0) * i / 22; o.push([GX - (8.8 + 1.2 * Math.sin(a * 3)) * Math.cos(a), CZ + (13.8 + 1.8 * Math.sin(a * 2 + 1)) * Math.sin(a)]); } return o; };
     const ringL = arc(.36, Math.PI - .5), ringR = arc(Math.PI + .5, Math.PI * 2 - .36);                 // two arms: from the gate round to the glass front
-    ringL[0] = [X1 + T, CZ + 4.3]; ringL[22] = [X1 + T + DEP - 1, CZ + 6.2]; ringR[0] = [X1 + T + DEP - 1, CZ - 6.2]; ringR[22] = [X1 + T, CZ - 4.3];
+    ringL[0] = [X1 + T, CZ + 4.3]; ringL[22] = [X1 + T + DEP, CZ + W + T / 2]; ringR[0] = [X1 + T + DEP, CZ - W - T / 2];          // the arms grow out of the hall walls themselves ringR[22] = [X1 + T, CZ - 4.3];
     const ring = ringL.concat(ringR), wallH = k => t => 2.5 + .55 * Math.sin(t * 15 + k) + .3 * Math.sin(t * 6.5 + 2 + k);
-    const ribs = [ribbon(ringL, wallH(0), .24)], ribR = ribbon(ringR, wallH(3), .24);
+    const armH = t => { const u = Math.max(0, (t - .74) / .26), e = u * u * (3 - 2 * u); return 2.4 + .6 * Math.sin(t * 13) * (1 - e) + (N.h - 2.4) * Math.pow(e, 1.7) + 1.6 * Math.sin(u * Math.PI * 2.5) * e * (1 - e) * 4; };     // the hall walls run on as two great white curves that hold the start of the garden, falling to a planted wall by the gate     // the two arms are white, like the building: calm near the gate, sweeping up as they reach the obelisks
+    const ribs = [ribbon(ringL, armH, T, true, false, GW)], ribR = ribbon(ringR, t => armH(1 - t), T, true, false, GW);
     // the gate of the museum: a tall clay front with one great arch, a pale line round it, and two low planted walls that lead you up to it
-    const GZ = ZE + DEP, GO = 3.1, GS = 4.3;
+    const GZ = ZE + DEP, GO = 3.8, GS = 4.3;
     {
       const sh = new THREE.Shape(); sh.moveTo(-5.3, 0); sh.lineTo(5.3, 0); sh.lineTo(5.3, 4.6); sh.absellipse(0, 4.6, 5.3, 4.5, 0, Math.PI, false); sh.lineTo(-5.3, 0);
       const ho = new THREE.Path(); ho.moveTo(-GO, 0); ho.lineTo(-GO, GS); ho.absarc(0, GS, GO, Math.PI, 0, true); ho.lineTo(GO, 0); ho.closePath(); sh.holes.push(ho);
@@ -665,12 +679,12 @@ async function build() {
     { const gp = gravelTex.clone(); gp.repeat.set(4, 5); gp.needsUpdate = true; const pv = new THREE.Mesh(new THREE.PlaneGeometry(12, 13.4), new THREE.MeshLambertMaterial({ map: gp, emissive: '#CBC4B6', emissiveIntensity: .18 })); pv.rotation.x = -Math.PI / 2; pv.position.set(0, .014, GZ + 6.4); pv.receiveShadow = true; scene.add(pv); }
     // the tall curve stands to the right of the walk, turned towards you as you come in, so the way to the door stays open
     const feat = []; for (let i = 0; i <= 16; i++) { const a = FP - .95 + 1.9 * i / 16; feat.push([FX + FR * Math.cos(a), FZ0 + FR * Math.sin(a)]); }
-    ribs.push(ribbon(feat, t => .9 + 3.5 * Math.pow(Math.sin(t * Math.PI), 1.6), .24));
+    ribs.push(ribbon(feat, t => .9 + 3.5 * Math.pow(Math.sin(t * Math.PI), 1.6), .24, true, false, GW));
     // and the ribbons that wander between
-    ribs.push(ribbon([[17.6, -14.4], [19.2, -13.5], [20.6, -14.3]], hump(.4, .8, 1, 0), .2));
-    ribs.push(ribbon([[17.3, -23.4], [19.8, -26.6], [23.4, -27.2], [26, -25], [28.8, -26.6], [30.6, -24]], hump(.5, 2.1, 1.5, 2.2)));
-    ribs.push(ribbon([[20.8, -22.2], [23.6, -22.9], [26.6, -22], [29.4, -22.8], [31.6, -22.3]], hump(.45, 1.5, 2, 0)));         // two low ribbons either side of the walk, running to the door
-    ribs.push(ribbon([[27.6, -14.9], [29.6, -14.1], [31.6, -14.7]], hump(.45, 1.3, 1, 0)));
+    ribs.push(ribbon([[17.6, -14.4], [19.2, -13.5], [20.6, -14.3]], hump(.4, .8, 1, 0), .2, true, false, GW));
+    ribs.push(ribbon([[17.3, -23.4], [19.8, -26.6], [23.4, -27.2], [26, -25], [28.8, -26.6], [30.6, -24]], hump(.5, 2.1, 1.5, 2.2), .2, true, false, GW));
+    ribs.push(ribbon([[20.8, -22.2], [23.6, -22.9], [26.6, -22], [29.4, -22.8], [31.6, -22.3]], hump(.45, 1.5, 2, 0), .2, true, false, GW));         // two low ribbons either side of the walk, running to the door
+    ribs.push(ribbon([[27.6, -14.9], [29.6, -14.1], [31.6, -14.7]], hump(.45, 1.3, 1, 0), .2, true, false, GW));
     // pale gravel underfoot, and islands of grass
     const gv = gravelTex.clone(); gv.repeat.set(.35, .35); gv.needsUpdate = true;
     const fs = new THREE.Shape(); ring.map(([x, z]) => M(x, z)).forEach(([x, z], i) => i ? fs.lineTo(x, -z) : fs.moveTo(x, -z)); fs.closePath();
@@ -696,7 +710,7 @@ async function build() {
       flowers.push({ G, F, p: rn() * 6.3, k: .6 + rn() * .5 });
     };
     const stepF = touch ? 2 : 1, [GCX, GCZ] = M(GX, CZ);
-    const plantTop = (rb, t0, t1, fl = 1.1) => {
+    const plantTop = (rb, t0, t1, fl = .55) => {
       let nf = 0;
       for (let i = Math.round(t0 * rb.n); i <= Math.round(t1 * rb.n); i++) {
         const p = rb.pts[i], h = rb.hs[i];
@@ -705,10 +719,10 @@ async function build() {
         if ((nf += .22) > fl * stepF * (.7 + rn() * .6)) { nf = 0; flower(p.x, h + .05, p.z, .45 + rn() * .6, Math.atan2(GCX - p.x, GCZ - p.z)); }
       }
     };
-    walkIn.forEach(w => plantTop(w, .08, .8, 1.3)); plantTop(ribs[0], .12, .45, 1.6); plantTop(ribs[0], .6, .96, 1.6); plantTop(ribR, .04, .4, 1.6); plantTop(ribR, .55, .88, 1.6);
+    walkIn.forEach(w => plantTop(w, .08, .8, .6)); plantTop(ribs[0], .04, .44, .7); plantTop(ribR, .56, .96, .7);
     plantTop(ribs[1], .0, .24); plantTop(ribs[1], .76, 1);
-    plantTop(ribs[2], 0, 1, 9); plantTop(ribs[3], .08, .4); plantTop(ribs[3], .58, .95); plantTop(ribs[4], .1, .9, 1.4); plantTop(ribs[5], .1, .9, 1.4);
-    isles.forEach(([x, z, a, b], k) => { for (let i = 0; i < (touch ? 3 : 6); i++) { const an = rn() * 6.3, r = Math.sqrt(rn()) * .8; flower(x + Math.cos(an) * a * r, .03, z + Math.sin(an) * b * r, .8 + rn() * 1.1, Math.atan2(GCX - x, GCZ - z)); } for (let i = 0; i < 5; i++) { const an = rn() * 6.3; bushes.push([x + Math.cos(an) * a * .7, .1, z + Math.sin(an) * b * .7, .2 + rn() * .2]); } });
+    plantTop(ribs[2], 0, 1, 2); plantTop(ribs[3], .08, .4); plantTop(ribs[3], .58, .95); plantTop(ribs[4], .05, .95, .6); plantTop(ribs[5], .05, .95, .6);
+    isles.forEach(([x, z, a, b], k) => { for (let i = 0; i < (touch ? 6 : 13); i++) { const an = rn() * 6.3, r = Math.sqrt(rn()) * .85; flower(x + Math.cos(an) * a * r, .03, z + Math.sin(an) * b * r, .8 + rn() * 1.1, Math.atan2(GCX - x, GCZ - z)); } for (let i = 0; i < 5; i++) { const an = rn() * 6.3; bushes.push([x + Math.cos(an) * a * .7, .1, z + Math.sin(an) * b * .7, .2 + rn() * .2]); } });
     const D0 = new THREE.Object3D(), bm = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leafM, bushes.length); bm.castShadow = true; bm.frustumCulled = false;
     bushes.forEach(([x, y, z, s], i) => { D0.position.set(x, y, z); D0.rotation.set(0, i, 0); D0.scale.set(s, s * .8, s); D0.updateMatrix(); bm.setMatrixAt(i, D0.matrix); }); scene.add(bm);
     const hm = new THREE.InstancedMesh(leafG, GRN, hang.length * 3); hm.frustumCulled = false;
@@ -731,10 +745,10 @@ async function build() {
         }`
     });
     // plain clay discs on the ground
-    const DISC = new THREE.MeshLambertMaterial({ color: '#A85F45', emissive: '#A85F45', emissiveIntensity: .25 }), rimG = (r) => new THREE.TorusGeometry(r, .05, 8, 72);
-    [[18.6, CZ, 1.5], [23.4, CZ, 1.15], [28.2, CZ, 1.5], [24.3 - 3.1 * Math.cos(.96), -11.3 - 3.1 * Math.sin(.96), 1.6], [29.6, -27.4, 1.2], [19.2, -24.6, 1.05]].forEach(([x0, z0, r]) => {
+    const DISC = worldTex(new THREE.MeshLambertMaterial({ color: '#F6F1E7', emissive: '#FFF3DC', emissiveIntensity: .05 }), limeTex, .3), rimG = (r) => new THREE.TorusGeometry(r, .05, 8, 72);
+    [[18.6, CZ, 1.5], [23.4, CZ, 1.15], [28.2, CZ, 1.5]].forEach(([x0, z0, r]) => {
       const [x, z] = M(x0, z0), d = put(new THREE.CircleGeometry(r, 64), DISC, x, .035, z); d.rotation.x = -Math.PI / 2; d.receiveShadow = true;
-      put(rimG(r), CAP, x, .04, z).rotation.x = Math.PI / 2; put(rimG(r * .86), new THREE.MeshLambertMaterial({ color: '#8E4E38' }), x, .0, z).rotation.x = Math.PI / 2;
+      put(rimG(r), CAP, x, .04, z).rotation.x = Math.PI / 2; put(rimG(r * .86), new THREE.MeshLambertMaterial({ color: '#CFC5B2' }), x, .0, z).rotation.x = Math.PI / 2;
     });
     // one mark at a time on the tall curve, bent to it
     const MY = 2.45, marks = MK.map((n, i) => {
