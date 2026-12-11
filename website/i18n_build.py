@@ -71,7 +71,7 @@ def _script(body):
         except Exception: return m.group(0)
         n = v
         if v.strip() in TR or re.fullmatch(r'[\d,]+ EGP', v.strip()): n = tr(v)
-        elif re.match(r'^(img|film|assets|studio)/', v) or v.startswith('../'): n = _path(v)
+        elif re.match(r'^(img|film|assets|studio|audio)/', v) or v.startswith('../'): n = _path(v)
         if n == v: return m.group(0)
         return json.dumps(n, ensure_ascii=False) if q == '"' else "'" + n.replace("'", "\\'") + "'"
     return STR.sub(s, body)

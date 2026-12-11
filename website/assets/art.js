@@ -216,6 +216,24 @@ function products(items) {
     const capText = (document.documentElement.lang === 'ar' && it.cap_ar) || it.cap || '';
     if (!cap && capText) { cap = document.createElement('p'); cap.id = 'pvCap'; cap.className = 'pv-cap'; document.getElementById('pvRows').after(cap); }
     if (cap) { cap.textContent = capText; cap.hidden = !capText; }
+    let vb = document.getElementById('pvVoice');
+    if (!vb && it.voice) {
+      vb = document.createElement('div'); vb.id = 'pvVoice'; vb.className = 'pv-voice';
+      vb.innerHTML = `<button type="button" class="pv-vbtn" aria-pressed="false"><span class="pv-vicon" aria-hidden="true"></span><span class="pv-vtxt"><b>${T('Listen to Yassin')}</b><small>${T('In his own voice')}</small></span><span class="pv-vbar" aria-hidden="true"><i></i></span><span class="pv-vtime"></span></button><audio preload="none"></audio>`;
+      (document.getElementById('pvCap') || document.getElementById('pvRows')).after(vb);
+      const au = vb.querySelector('audio'), b = vb.querySelector('button'), bar = vb.querySelector('.pv-vbar i'), tm = vb.querySelector('.pv-vtime');
+      const mmss = s => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '';
+      b.onclick = () => { if (au.paused) { au.play().catch(() => {}); if (window.YTrack) YTrack.ev('voice_play', { item_id: vb.dataset.id }); } else au.pause(); };
+      au.onplay = () => { b.setAttribute('aria-pressed', 'true'); vb.classList.add('on'); };
+      au.onpause = au.onended = () => { b.setAttribute('aria-pressed', 'false'); vb.classList.remove('on'); };
+      au.onloadedmetadata = () => { tm.textContent = mmss(au.duration); };
+      au.ontimeupdate = () => { bar.style.width = (au.duration ? au.currentTime / au.duration * 100 : 0) + '%'; tm.textContent = mmss(au.duration - au.currentTime); };
+    }
+    if (vb) {
+      const au = vb.querySelector('audio'); au.pause();
+      if (it.voice) { const u = it.voice; if (au.dataset.src !== u) { au.dataset.src = u; au.src = u; vb.querySelector('.pv-vbar i').style.width = '0'; vb.querySelector('.pv-vtime').textContent = ''; au.load(); } vb.dataset.id = it.id; }
+      vb.hidden = !it.voice;
+    }
     thumbs.innerHTML = it.back ? [it.src, it.back].map((s, k) => `<button aria-label="${k ? T('Back') : T('Front')}"><img src="${s}" alt=""></button>`).join('') : '';
     thumbs.querySelectorAll('button').forEach((b, k) => b.onclick = () => { img.src = k ? it.back : it.src; });
     if (form) { form.dataset.item = it.title; form.classList.remove('sent', 'tried'); form.querySelector('.msg').textContent = ''; }
@@ -235,6 +253,7 @@ function products(items) {
   function hide(back) {
     if (open < 0) return; open = -1;
     pv.classList.remove('open'); document.documentElement.classList.remove('pv-open'); lenis && lenis.start();
+    const vau = document.querySelector('#pvVoice audio'); if (vau) vau.pause();
     if (back) try { history.pushState({}, '', location.pathname); } catch (e) {}
   }
   if (grid) grid.addEventListener('click', e => { const c = e.target.closest('.card'); if (c) show(+c.dataset.i, true); });

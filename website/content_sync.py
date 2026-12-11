@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Brings the clothing and the paintings from the site's database (edited in the dashboard, admin.html)
-into clothing.json and works.json, which build.py reads. Pictures uploaded from the dashboard are saved in img/up/.
+into clothing.json and works.json, which build.py reads. Pictures uploaded from the dashboard are saved in img/up/, voice notes in audio/voice/ (turned into .m4a, which every phone plays).
 Prints CHANGED when a file changed, so the GitHub workflow knows to rebuild. Run: python3 website/content_sync.py"""
-import json, pathlib, sys, urllib.request, urllib.parse, re, io
+import json, pathlib, sys, urllib.request, urllib.parse, re, io, shutil, subprocess
 
 HERE = pathlib.Path(__file__).parent
 DB = 'https://ghrdgnwveywfqmthozso.supabase.co'
 KEY = 'sb_publishable_zpkP-JrkZpOqAVbIe_W-Tg_ssC1iQHe'  # public key, read only
 UP = HERE / 'img' / 'up'
+VOICE = HERE / 'audio' / 'voice'
 
 
 def get(path):
@@ -36,6 +37,37 @@ def picture(src):
     return 'img/up/' + dest.name, size
 
 
+def ffmpeg():
+    exe = shutil.which('ffmpeg')
+    if exe:
+        return exe
+    subprocess.run([sys.executable, '-m', 'pip', 'install', '--quiet', 'imageio-ffmpeg'], check=True)
+    import imageio_ffmpeg
+    return imageio_ffmpeg.get_ffmpeg_exe()
+
+
+def voice(src):
+    """A voice note recorded or uploaded in the dashboard: keep a copy as audio/voice/<name>.m4a (AAC, mono, even loudness, 3 minutes at most)."""
+    if not src:
+        return ''
+    if src.startswith('audio/voice/'):
+        return src
+    if not src.startswith(DB + '/storage/v1/object/public/site-uploads/'):
+        return ''
+    stem = re.sub(r'[^A-Za-z0-9_-]', '-', urllib.parse.unquote(src.rsplit('/', 1)[1]).rsplit('.', 1)[0])[:80]
+    dest = VOICE / (stem + '.m4a')
+    if not dest.exists():
+        VOICE.mkdir(parents=True, exist_ok=True)
+        raw = VOICE / ('.in-' + stem)
+        raw.write_bytes(get(src[len(DB):]))
+        try:
+            subprocess.run([ffmpeg(), '-y', '-loglevel', 'error', '-i', str(raw), '-t', '185', '-vn', '-ac', '1', '-ar', '44100',
+                            '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', str(dest)], check=True)
+        finally:
+            raw.unlink(missing_ok=True)
+    return 'audio/voice/' + dest.name
+
+
 def write(name, rows):
     p = HERE / name
     new = json.dumps(rows, ensure_ascii=False, indent=0) + '\n'
@@ -62,7 +94,7 @@ def main():
         ww, hh = size or (w['w'], w['h'])
         works.append({'id': w['id'], 'src': src, 'w': ww, 'h': hh, 'en': w['en'], 'ar': w['ar'], 'cat': w['cat'], 'sens': w['sens'],
                       'lowres': w['lowres'], 'size': w['size'], 'med': w['med'], 'year': w['year'], 'sold': w['sold'],
-                      'cap_en': w['cap_en'], 'cap_ar': w['cap_ar']})
+                      'cap_en': w['cap_en'], 'cap_ar': w['cap_ar'], 'voice': voice(w.get('voice'))})
     a = write('clothing.json', clothing)
     b = write('works.json', works)
     print('CHANGED' if a or b else 'same', len(clothing), 'pieces,', len(works), 'paintings')

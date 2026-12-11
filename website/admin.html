@@ -118,6 +118,19 @@ section.blk{margin-top:42px}
 .ed .pic{display:grid;gap:8px;font-size:13px;color:var(--soft);font-weight:500}
 .ed .pic img{width:100%;aspect-ratio:4/5;object-fit:contain;background:#EFE9DD;border-radius:10px;border:1px solid var(--rule)}
 .ed .pic.empty img{visibility:hidden}
+.voice{border:1px solid var(--rule);border-radius:14px;padding:14px;background:var(--paper);display:grid;gap:10px}
+.voice .vk{font-size:14px;font-weight:600;color:var(--soft)}
+.voice .vk small{font-weight:400;color:var(--grey)}
+.voice .vrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.voice audio{width:100%;height:40px}
+.voice .rec{border-color:var(--red);color:var(--red)}
+.voice .rec.on{background:var(--red);color:#fff}
+.voice .rec.on::before{content:'';width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.voice .time{font-variant-numeric:tabular-nums;font-size:14px;color:var(--grey)}
+.voice .vmsg{font-size:13px;color:var(--grey);margin:0}
+.voice .vmsg.bad{color:var(--red)}
+.voice input[type=file]{display:none}
 .checks{display:flex;flex-wrap:wrap;gap:8px}
 .checks label,.tog{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;min-height:40px}
 .checks input,.tog input{width:18px;height:18px;accent-color:var(--ink)}
@@ -292,6 +305,12 @@ section.blk{margin-top:42px}
   <div class="checks"><label class="tog"><input type="checkbox" name="sold"> Sold</label><label class="tog"><input type="checkbox" name="hidden"> Hidden from the site</label></div>
   <label class="f">كلام ياسين عن اللوحة (زي ما كتبه)<textarea name="cap_ar" maxlength="2000" class="ar" dir="rtl"></textarea></label>
   <label class="f">The same words in English<textarea name="cap_en" maxlength="2000"></textarea></label>
+  <div class="voice" id="voiceBox"><div class="vk">Voice note from Yassin <small>(up to 3 minutes, plays on the painting's page)</small></div>
+    <audio controls preload="metadata" hidden></audio>
+    <div class="vrow"><button class="btn rec" type="button" id="vRec">Record</button><span class="time" id="vTime" hidden>0:00 / 3:00</span>
+      <label class="btn quiet" id="vUp">Upload a voice file<input type="file" accept="audio/*"></label>
+      <button class="link" type="button" id="vDel" hidden>Remove the voice note</button></div>
+    <p class="vmsg" id="vMsg"></p></div>
   <div class="pics"><div class="pic" data-pic="src">Picture<img alt=""><input type="file" accept="image/jpeg,image/png,image/webp"></div></div>
   <label class="f">Place in the list (smaller comes first)<input type="number" name="sort" min="-9999" max="9999"></label>
   <div class="foot"><button class="btn fill" type="submit">Save</button><button class="btn" type="button" data-close>Close</button><p class="msg" role="status"></p></div>
@@ -577,6 +596,7 @@ section.blk{margin-top:42px}
     f.cat.value = p ? p.cat : 'dreams'; f.sold.checked = !!(p && p.sold); f.hidden.checked = !!(p && p.hidden);
     f.sort.value = p ? p.sort : (Math.max(0, ...paints.map(x => x.sort)) + 1);
     $('sensLine').hidden = !(p && p.sens);
+    vStopRec(); vSet(p && p.voice, null, ''); vMsg(''); $('vRec').textContent = 'Record';
     picBox(f.querySelector('[data-pic=src]'), p && p.src);
     f.querySelector('.msg').textContent = ''; $('edP').hidden = false; f.en.focus();
   }
@@ -587,11 +607,13 @@ section.blk{margin-top:42px}
     const pb = f.querySelector('[data-pic=src]'), file = pb.querySelector('input').files[0];
     if (f.en.value.trim().length < 2) { m.className = 'msg bad'; m.textContent = 'Write the English title.'; return; }
     if (!pb.dataset.src && !file) { m.className = 'msg bad'; m.textContent = 'Add the picture.'; return; }
+    if (V.rec && V.rec.state === 'recording') { m.className = 'msg bad'; m.textContent = 'Stop the recording first.'; return; }
     btn.disabled = true; m.className = 'msg'; m.textContent = 'Saving…';
     try {
       const row = { en: f.en.value.trim(), ar: f.ar.value.trim(), cat: f.cat.value, year: f.year.value.trim(), size: f.size.value.trim(), med: f.med.value.trim(),
         sold: f.sold.checked, hidden: f.hidden.checked, cap_en: f.cap_en.value.trim(), cap_ar: f.cap_ar.value.trim(), sort: Math.round(+f.sort.value || 0) };
       if (file) { const u = await upload(file, 'p'); row.src = u.url; row.w = u.w; row.h = u.h; row.lowres = Math.max(u.w, u.h) < 900; }
+      row.voice = (await vUpload()) || null;
       let r;
       if (editP) r = await sb.from('paintings').update(row).eq('id', editP.id).select().single();
       else r = await sb.from('paintings').insert(Object.assign({ id: 'UP-' + Date.now().toString(36).toUpperCase() }, row)).select().single();
@@ -602,6 +624,64 @@ section.blk{margin-top:42px}
     } catch (err) { m.className = 'msg bad'; m.textContent = 'That did not save. Check the connection and try again.'; }
     btn.disabled = false;
   });
+
+  /* ---------- voice note on a painting ---------- */
+  const VMAX = 180, V = { src: '', blob: null, ext: '', rec: null, timer: 0, t0: 0 };
+  const vAud = () => $('voiceBox').querySelector('audio');
+  function vMsg(t, bad) { $('vMsg').textContent = t || ''; $('vMsg').className = 'vmsg' + (bad ? ' bad' : ''); }
+  function vSet(src, blob, ext) {
+    V.src = src || ''; V.blob = blob || null; V.ext = ext || '';
+    const a = vAud(); if (a.dataset.obj) { URL.revokeObjectURL(a.dataset.obj); a.dataset.obj = ''; }
+    const url = blob ? (a.dataset.obj = URL.createObjectURL(blob)) : (src ? (/^https?:/.test(src) ? src : '/website/' + src) : '');
+    if (url) a.src = url; else a.removeAttribute('src');
+    a.hidden = !url; $('vDel').hidden = !url;
+  }
+  function vStopRec() { if (V.rec && V.rec.state !== 'inactive') V.rec.stop(); }
+  function fmt(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  $('vRec').addEventListener('click', async () => {
+    if (V.rec && V.rec.state === 'recording') { vStopRec(); return; }
+    if (!window.MediaRecorder || !navigator.mediaDevices) { vMsg('This browser cannot record. Upload a voice file instead.', 1); return; }
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { vMsg('The microphone is blocked. Allow it for this page in the browser settings, then try again.', 1); return; }
+    const type = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+    const rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined), parts = [];
+    V.rec = rec; rec.ondataavailable = e => e.data.size && parts.push(e.data);
+    rec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop()); clearInterval(V.timer);
+      $('vRec').classList.remove('on'); $('vRec').textContent = 'Record again'; $('vTime').hidden = true;
+      const mt = (rec.mimeType || type || 'audio/webm').split(';')[0], blob = new Blob(parts, { type: mt });
+      if (blob.size < 2000) { vMsg('Nothing was recorded. Try again.', 1); return; }
+      vSet('', blob, mt.includes('mp4') ? 'm4a' : 'webm'); vMsg('Listen to it above. Press Save to keep it.');
+    };
+    rec.start(1000); V.t0 = Date.now();
+    $('vRec').classList.add('on'); $('vRec').textContent = 'Stop'; $('vTime').hidden = false; $('vTime').textContent = '0:00 / 3:00'; vMsg('Recording…');
+    V.timer = setInterval(() => { const s = (Date.now() - V.t0) / 1000; $('vTime').textContent = fmt(s) + ' / 3:00'; if (s >= VMAX) vStopRec(); }, 250);
+  });
+  $('vUp').querySelector('input').addEventListener('change', e => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    if (!/^audio\//.test(file.type) && !/\.(m4a|mp3|wav|aac|ogg|webm|opus)$/i.test(file.name)) { vMsg('That is not a sound file.', 1); return; }
+    if (file.size > 20 * 1024 * 1024) { vMsg('That file is too big (more than 20 MB).', 1); return; }
+    const probe = new Audio(), url = URL.createObjectURL(file);
+    probe.preload = 'metadata';
+    probe.onloadedmetadata = () => { URL.revokeObjectURL(url);
+      if (isFinite(probe.duration) && probe.duration > VMAX + 2) { vMsg('That note is ' + fmt(probe.duration) + ' long. Keep it under 3 minutes.', 1); return; }
+      vSet('', file, (file.name.split('.').pop() || 'm4a').toLowerCase().slice(0, 5)); vMsg('Listen to it above. Press Save to keep it.'); };
+    probe.onerror = () => { URL.revokeObjectURL(url); vSet('', file, (file.name.split('.').pop() || 'm4a').toLowerCase().slice(0, 5)); vMsg('This browser cannot play that file, but it will be saved and turned into a format every phone plays.'); };
+    probe.src = url;
+  });
+  $('vDel').addEventListener('click', () => { vStopRec(); vSet('', null, ''); vMsg('The voice note will be removed when you press Save.'); });
+  async function vUpload() {
+    if (!V.blob) return V.src;
+    const ext = /^(m4a|mp4|mp3|wav|aac|ogg|webm|opus)$/.test(V.ext) ? V.ext : 'm4a';
+    const type = V.blob.type || ({ m4a: 'audio/mp4', mp4: 'audio/mp4', mp3: 'audio/mpeg', wav: 'audio/wav', aac: 'audio/aac', ogg: 'audio/ogg', opus: 'audio/ogg', webm: 'audio/webm' })[ext];
+    const name = 'voice-' + Date.now().toString(36) + '.' + ext;
+    const { error } = await sb.storage.from('site-uploads').upload(name, V.blob, { contentType: type.split(';')[0], upsert: false });
+    if (error) throw error;
+    return UPLOADS + name;
+  }
+  $('edP').addEventListener('click', e => { if (e.target === $('edP') || e.target.closest('[data-close]')) vStopRec(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') vStopRec(); });
 
   /* ---------- team ---------- */
   const PERMS = [['orders', 'Orders & messages'], ['numbers', 'Numbers'], ['shop', 'Clothing'], ['works', 'Paintings'], ['team', 'Team (add and remove people)']];
