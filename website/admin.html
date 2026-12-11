@@ -124,6 +124,14 @@ section.blk{margin-top:42px}
 .ed .foot{position:sticky;bottom:-120px;margin:0 -24px -120px;padding:14px 24px max(14px,env(safe-area-inset-bottom,0px));background:var(--canvas);border-top:1px solid var(--rule);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ed .foot .msg{flex:1 1 160px}
 .lockline{font-size:13px;color:var(--grey);background:#F1EFEA;border-radius:10px;padding:10px 12px}
+.newmate{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;align-items:end;background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:16px 18px;margin-bottom:18px}
+@media (max-width:640px){.newmate{grid-template-columns:1fr}}
+.mates{display:grid;gap:10px}
+.mate{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center}
+.mate b{font-weight:600}.mate small{display:block;color:var(--grey);font-size:13px;overflow-wrap:anywhere}
+.mate .checks{grid-column:1/-1}
+.mate .checks label{padding:6px 12px;min-height:36px;font-size:13px}
+.mate .rm.sure{background:var(--red);border-color:var(--red);color:#fff}
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--canvas);padding:12px 18px;border-radius:12px;font-size:14px;z-index:80;max-width:calc(100% - 30px);box-shadow:0 10px 30px rgba(0,0,0,.2)}
 </style></head>
 <body>
@@ -135,8 +143,18 @@ section.blk{margin-top:42px}
     <label class="f">Email<input type="email" name="email" autocomplete="username" required></label>
     <label class="f">Password<input type="password" name="password" autocomplete="current-password" required></label>
     <button class="btn fill" type="submit">Sign in</button>
-    <button class="link" type="button" id="forgot">First time, or forgot the password?</button>
+    <button class="link" type="button" id="toJoin">First time here? Create your account</button>
+    <button class="link" type="button" id="forgot">Forgot the password?</button>
     <p class="msg" id="signMsg" role="status"></p>
+  </form>
+  <form id="join" hidden novalidate>
+    <div class="k">YASSIN</div><h1>Create your <em>account.</em></h1>
+    <p class="note">Use the email Ayman added to the team. After this, open the email we send you and press the link once, then come back here and sign in.</p>
+    <label class="f">Email<input type="email" name="email" autocomplete="username" required></label>
+    <label class="f">Choose a password (at least 10 characters)<input type="password" name="password" autocomplete="new-password" minlength="10" required></label>
+    <button class="btn fill" type="submit">Create account</button>
+    <button class="link" type="button" id="toSign">I already have an account</button>
+    <p class="msg" id="joinMsg" role="status"></p>
   </form>
   <form id="setpw" hidden novalidate>
     <div class="k">YASSIN</div><h1>Choose a <em>password.</em></h1>
@@ -162,6 +180,7 @@ section.blk{margin-top:42px}
       <button class="tab" role="tab" data-t="numbers" aria-selected="false">Numbers</button>
       <button class="tab" role="tab" data-t="clothing" aria-selected="false">Clothing</button>
       <button class="tab" role="tab" data-t="paintings" aria-selected="false">Paintings</button>
+      <button class="tab" role="tab" data-t="team" aria-selected="false">Team</button>
     </nav>
     <div class="who"><span id="whoMail"></span><button class="btn small quiet" type="button" data-out>Sign out</button></div>
   </div></header>
@@ -192,6 +211,7 @@ section.blk{margin-top:42px}
           <button class="chip" data-r="today" aria-pressed="true">Today</button><button class="chip" data-r="d7" aria-pressed="false">7 days</button><button class="chip" data-r="d30" aria-pressed="false">30 days</button></span>
           <button class="btn small" type="button" id="numbersAgain">Refresh</button></div>
       </div>
+      <div class="tiles" id="inboxTiles" hidden style="margin-bottom:12px"></div>
       <div class="tiles" id="tiles"></div>
       <section class="blk"><h2>Visits, day by day</h2><p class="note" id="chartNote"></p>
         <div class="chart" id="chart" role="img" aria-label="Visits per day, last 30 days"></div>
@@ -226,6 +246,19 @@ section.blk{margin-top:42px}
       </div>
       <div class="bar" id="paintBar" style="margin-bottom:16px"></div>
       <div class="items" id="paints"></div>
+    </section>
+    <!-- team -->
+    <section id="t-team" hidden>
+      <div class="head">
+        <div><div class="k">Access</div><h1>The <em>team.</em></h1><p class="note">Who can open this dashboard, and which parts. A new person creates their account from the sign-in page with the same email.</p></div>
+      </div>
+      <form class="newmate" id="newMate" novalidate>
+        <label class="f">Email<input type="email" name="email" required></label>
+        <label class="f">Name<input type="text" name="name" maxlength="60"></label>
+        <button class="btn fill" type="submit">Add to the team</button>
+        <p class="msg" role="status" style="grid-column:1/-1"></p>
+      </form>
+      <div class="mates" id="mates"></div>
     </section>
   </main>
 </div>
@@ -274,8 +307,8 @@ section.blk{margin-top:42px}
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const n = x => Number(x || 0).toLocaleString('en');
   const cairo = (iso, o) => new Date(iso).toLocaleString('en-GB', Object.assign({ timeZone: 'Africa/Cairo' }, o || { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
-  function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4200); }
-  function show(which) { ['signin', 'setpw', 'noaccess', 'loading'].forEach(id => $(id).hidden = id !== which); $('gate').hidden = !which; $('app').hidden = !!which; }
+  let toastT; function toast(t) { let d = document.querySelector('.toast'); if (!d) { d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); document.body.appendChild(d); } d.textContent = t; clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 4200); }
+  function show(which) { ['signin', 'join', 'setpw', 'noaccess', 'loading'].forEach(id => $(id).hidden = id !== which); $('gate').hidden = !which; $('app').hidden = !!which; }
 
   /* ---------- signing in ---------- */
   let recovering = /type=(recovery|invite|signup)/.test(location.hash);
@@ -284,7 +317,19 @@ section.blk{margin-top:42px}
     if (!f.email.value || !f.password.value) { m.className = 'msg bad'; m.textContent = 'Write the email and the password.'; return; }
     m.className = 'msg'; m.textContent = 'Signing in…';
     const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
-    if (error) { m.className = 'msg bad'; m.textContent = 'That email and password do not match. Use the link below to choose a password.'; }
+    if (error) { m.className = 'msg bad'; m.textContent = /confirm/i.test(error.message) ? 'Open the email we sent you and press the confirm link first.' : 'That email and password do not match.'; }
+  });
+  $('toJoin').addEventListener('click', () => { $('join').email.value = $('signin').email.value; show('join'); });
+  $('toSign').addEventListener('click', () => show('signin'));
+  $('join').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, m = $('joinMsg'), email = f.email.value.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(email)) { m.className = 'msg bad'; m.textContent = 'Write your email.'; return; }
+    if (f.password.value.length < 10) { m.className = 'msg bad'; m.textContent = 'Use at least 10 characters for the password.'; return; }
+    m.className = 'msg'; m.textContent = 'Creating…';
+    const { error } = await sb.auth.signUp({ email, password: f.password.value, options: { emailRedirectTo: location.origin + location.pathname } });
+    if (error) { m.className = 'msg bad'; m.textContent = /registered|exists/i.test(error.message) ? 'This email already has an account. Sign in instead.' : 'That did not go through. Wait a minute and try again.'; return; }
+    m.className = 'msg good'; m.textContent = 'Done. Now open the email we sent to ' + email + ', press the confirm link, then come back here and sign in.';
+    f.password.value = '';
   });
   $('forgot').addEventListener('click', async () => {
     const f = $('signin'), m = $('signMsg'), email = f.email.value.trim();
@@ -308,14 +353,18 @@ section.blk{margin-top:42px}
     if (ev === 'SIGNED_OUT') show('signin');
   });
 
-  let me = null;
+  let me = null, ACC = {};
+  const PERM = { orders: 'orders', numbers: 'numbers', clothing: 'shop', paintings: 'works', team: 'team' };
+  const TABS = ['orders', 'numbers', 'clothing', 'paintings', 'team'];
   async function start() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return show('signin');
     if (recovering) return show('setpw');
     me = session.user;
-    const { data: ok } = await sb.rpc('is_admin');
-    if (!ok) { $('noaccessWho').textContent = 'The account ' + me.email + ' is not allowed in this dashboard.'; return show('noaccess'); }
+    const { data: acc } = await sb.rpc('my_access');
+    if (!acc) { $('noaccessWho').textContent = 'The account ' + me.email + ' is not in the team yet. Ask Ayman to add this email, then sign in again.'; return show('noaccess'); }
+    ACC = acc;
+    document.querySelectorAll('.tab').forEach(b => b.hidden = !acc[PERM[b.dataset.t]]);
     $('whoMail').textContent = me.email;
     if (!start.done) { start.done = true; tab(location.hash.slice(1) || 'orders'); }
     show(null);
@@ -324,11 +373,11 @@ section.blk{margin-top:42px}
   /* ---------- tabs ---------- */
   const loaded = {};
   function tab(t) {
-    if (!['orders', 'numbers', 'clothing', 'paintings'].includes(t)) t = 'orders';
+    if (!TABS.includes(t) || !ACC[PERM[t]]) t = TABS.find(x => ACC[PERM[x]]);
     document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
-    ['orders', 'numbers', 'clothing', 'paintings'].forEach(x => $('t-' + x).hidden = x !== t);
+    TABS.forEach(x => $('t-' + x).hidden = x !== t);
     history.replaceState(null, '', '#' + t);
-    if (!loaded[t]) { loaded[t] = true; ({ orders: loadOrders, numbers: loadNumbers, clothing: loadClothes, paintings: loadPaints })[t](); }
+    if (!loaded[t]) { loaded[t] = true; ({ orders: loadOrders, numbers: loadNumbers, clothing: loadClothes, paintings: loadPaints, team: loadTeam })[t](); }
   }
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => tab(b.dataset.t)));
 
@@ -396,13 +445,14 @@ section.blk{margin-top:42px}
   /* ---------- numbers ---------- */
   const PAGES = { index: 'Home', works: 'Works', studio: 'Museum', clothing: 'Clothing', story: 'Story', press: 'Press', contact: 'Contact', checkout: 'Checkout', game: 'Game', '404': 'Page not found' };
   const CARDS = { piece: 'A piece', look: 'Clothing look', which_painting: 'Which painting is you', museum_photo: 'Museum souvenir photo', invite: 'Museum invite', game_score: 'Game score' };
-  const TILES = [['visits', 'Visits', 1], ['views', 'Page views'], ['purchase', 'Orders'], ['generate_lead', 'Messages sent'], ['museum_enter', 'Museum entries'], ['game_win', 'Game wins'],
+  const TILES = [['visits', 'Visits', 1], ['views', 'Page views'], ['purchase', 'Orders placed'], ['generate_lead', 'Forms sent'], ['museum_enter', 'Museum entries'], ['game_win', 'Game wins'],
     ['share_open', 'Share cards opened'], ['share', 'Shared'], ['view_item', 'Pieces opened'], ['add_to_cart', 'Added to cart'], ['begin_checkout', 'Checkouts started'], ['social_click', 'Links out'], ['language_switch', 'Language switches']];
   let stats = null, range = 'today';
   const day = (iso, o) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', o || { day: 'numeric', month: 'short' });
   function rows(el, list, empty) { const max = Math.max(1, ...list.map(r => r[1])); $(el).innerHTML = list.length ? list.map(r => `<li><span>${esc(r[0])}</span><b>${n(r[1])}</b><u style="width:${Math.max(2, r[1] / max * 100)}%"></u></li>`).join('') : `<li class="none">${empty}</li>`; }
   function tiles() {
-    const r = stats.ranges[range] || { events: {} };
+    const r = stats.ranges[range] || { events: {} }, ib = stats.inbox && stats.inbox[range];
+    if (ib) $('inboxTiles').innerHTML = [[ib.orders, 'Clothing orders', 1], [n(ib.value) + ' <small style="font-size:.4em">EGP</small>', 'Value of those orders'], [ib.paintings, 'Painting requests'], [ib.messages, 'Messages']].map(([v, l, big]) => `<div class="tile${big ? ' big' : ''}"><b>${typeof v === 'number' ? n(v) : v}</b><span>${l}</span></div>`).join('');
     $('tiles').innerHTML = TILES.map(([k, l, big]) => `<div class="tile${big ? ' big' : ''}"><b>${n(k === 'visits' || k === 'views' ? r[k] : r.events[k])}</b><span>${l}</span></div>`).join('');
     document.querySelectorAll('#rangeBar .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === range));
   }
@@ -413,6 +463,7 @@ section.blk{margin-top:42px}
     stats = data; const d = data.days, max = Math.max(1, ...d.map(x => x.visits)), first = d.find(x => x.views || x.visits);
     $('when').textContent = 'Updated ' + cairo(data.now) + ', Cairo time. Counting started on 11 December 2026.';
     tiles();
+    $('inboxTiles').hidden = !data.inbox;
     $('chart').innerHTML = d.map((x, i) => `<i tabindex="0" class="${x.visits ? '' : 'zero'}${i === d.length - 1 ? ' today' : ''}" style="height:${x.visits ? Math.max(3, x.visits / max * 100) : 0}%" data-t="${day(x.d)} · ${n(x.visits)} visits · ${n(x.views)} views"></i>`).join('');
     $('ax0').textContent = day(d[0].d);
     $('chartNote').textContent = first ? 'Last 30 days.' : 'Nothing counted yet. The first visit will show here.';
@@ -550,6 +601,46 @@ section.blk{margin-top:42px}
       $('edP').hidden = true; toast('Saved. The Works page shows it within about 10 minutes.');
     } catch (err) { m.className = 'msg bad'; m.textContent = 'That did not save. Check the connection and try again.'; }
     btn.disabled = false;
+  });
+
+  /* ---------- team ---------- */
+  const PERMS = [['orders', 'Orders & messages'], ['numbers', 'Numbers'], ['shop', 'Clothing'], ['works', 'Paintings'], ['team', 'Team (add and remove people)']];
+  let mates = [];
+  async function loadTeam() {
+    $('mates').innerHTML = '<p class="empty">Loading…</p>';
+    const { data, error } = await sb.from('team').select('*').order('added_at');
+    if (error) { $('mates').innerHTML = '<p class="empty">Could not read the team. Refresh the page.</p>'; return; }
+    mates = data; drawTeam();
+  }
+  function drawTeam() {
+    $('mates').innerHTML = mates.map((t, i) => `<div class="mate" data-i="${i}"><div><b>${esc(t.name || t.email)}</b><small>${esc(t.email)}${t.email === me.email ? ' · you' : ''}</small></div>
+      <button class="btn small quiet rm" type="button">Remove</button>
+      <div class="checks">${PERMS.map(([k, l]) => `<label><input type="checkbox" data-p="${k}"${t[k] ? ' checked' : ''}> ${l}</label>`).join('')}</div></div>`).join('');
+  }
+  $('mates').addEventListener('change', async e => {
+    const c = e.target.closest('input[data-p]'); if (!c) return;
+    const t = mates[+c.closest('.mate').dataset.i], k = c.dataset.p, v = c.checked;
+    const { error } = await sb.from('team').update({ [k]: v }).eq('email', t.email);
+    if (error) { c.checked = !v; toast(/Team permission/.test(error.message) ? 'Someone must keep the Team permission.' : 'That did not save. Try again.'); return; }
+    t[k] = v; toast('Saved.');
+    if (t.email === me.email) { ACC[k] = v; document.querySelectorAll('.tab').forEach(b => b.hidden = !ACC[PERM[b.dataset.t]]); }
+  });
+  $('mates').addEventListener('click', async e => {
+    const b = e.target.closest('.rm'); if (!b) return;
+    if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Sure? Remove'; setTimeout(() => { b.classList.remove('sure'); b.textContent = 'Remove'; }, 4000); return; }
+    const t = mates[+b.closest('.mate').dataset.i];
+    const { error } = await sb.from('team').delete().eq('email', t.email);
+    if (error) { toast(/Team permission/.test(error.message) ? 'Someone must keep the Team permission.' : 'That did not save. Try again.'); return; }
+    mates = mates.filter(x => x !== t); drawTeam(); toast('Removed. ' + t.email + ' cannot open the dashboard any more.');
+  });
+  $('newMate').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, m = f.querySelector('.msg'), email = f.email.value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { m.className = 'msg bad'; m.textContent = 'Write a full email.'; return; }
+    if (mates.some(x => x.email === email)) { m.className = 'msg bad'; m.textContent = 'This email is already in the team.'; return; }
+    const { data, error } = await sb.from('team').insert({ email, name: f.name.value.trim(), orders: true }).select().single();
+    if (error) { m.className = 'msg bad'; m.textContent = 'That did not save. Try again.'; return; }
+    mates.push(data); drawTeam(); f.reset();
+    m.className = 'msg good'; m.textContent = 'Added with Orders & messages. Tick what else they may open below. Tell them to open this page and press "Create your account" with ' + email + '.';
   });
 
   /* ---------- editor details ---------- */
