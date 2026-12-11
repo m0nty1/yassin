@@ -319,30 +319,30 @@ async function build() {
   box(-W - T, -W, 0, N.h, ez, ez + T); box(W, W + T, 0, N.h, ez, ez + T);
   {
     const stone = worldTex(new THREE.MeshLambertMaterial({ color: '#E9DFCB' }), plasterTex, .42), gold = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .38, metalness: .35 });
-    const q = Math.PI / 4, r2 = Math.SQRT2 / 2, OH = 11.2;
+    const q = Math.PI / 4, r2 = Math.SQRT2 / 2, OH = 15, y0 = 1.3, HB = .8, HT = .5, hwAt = y => HB - (HB - HT) * (y - y0) / OH, lean = Math.atan((HB - HT) / OH);
     const OMK = [['profile-icon', 900 / 885], ['eye-icon', 900 / 526], ['totem-icon', 692 / 900]].map(([nm, a]) => { const t = new THREE.TextureLoader().load('img/marks/' + nm + '.webp'); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return [t, a]; });
     const ink = (col, op) => { const mm = new Map(); return tex => { if (!mm.has(tex)) mm.set(tex, new THREE.ShaderMaterial({ uniforms: { map: { value: tex }, col: { value: new THREE.Color(col) } }, transparent: true, depthWrite: false,
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
       fragmentShader: 'varying vec2 vUv; uniform sampler2D map; uniform vec3 col; void main() { float a = texture2D(map, vUv).a; if (a < .08) discard; gl_FragColor = vec4(col, a * ' + op.toFixed(2) + '); \n#include <colorspace_fragment>\n }' })); return mm.get(tex); }; };
     const cut = ink('#5E4023', .92), lit = ink('#FFF6DF', .85);
+    const ringM = (col, op) => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false });
+    const ringCut = ringM('#5E4023', .92), ringLit = ringM('#FFF6DF', .85);
     [-1, 1].forEach(sd => {
-      const x = sd * (W + T + .75), z = ez + T + .75, G = new THREE.Group(); G.position.set(x, 0, z);
+      const x = sd * (W + T + 1.3), z = ez + T + 1.3, G = new THREE.Group(); G.position.set(x, 0, z);
       const part = (g, m, y) => { const o = new THREE.Mesh(g, m); o.rotation.y = q; o.position.y = y; o.castShadow = o.receiveShadow = true; G.add(o); };
-      part(new THREE.CylinderGeometry(1.5 * r2, 1.5 * r2, .5, 4), stone, .25);             // plinth
-      part(new THREE.CylinderGeometry(1.14 * r2, 1.24 * r2, .5, 4), stone, .75);           // foot
-      part(new THREE.CylinderGeometry(.62 * r2, 1.0 * r2, OH, 4), stone, 1 + OH / 2);      // the tapering shaft
-      part(new THREE.CylinderGeometry(0, .62 * r2, 1.05, 4), gold, 1 + OH + .525);         // the gilded tip
-      // our three marks cut into every face, one over the other, like the signs on an old obelisk: a dark cut with a lit lower edge
-      let y = 2.5, n = sd > 0 ? 0 : 1;
-      while (y < 1 + OH - .9) {
-        const k = OMK[n++ % 3], hw = .5 - .19 * (y - 1) / OH, w = hw * 1.36 * (k[1] < 1 ? .8 : 1), h = w / k[1];
-        for (let f = 0; f < 4; f++) {
-          const F = new THREE.Group(); F.rotation.y = f * Math.PI / 2; G.add(F);
-          [[lit, -.012, .004], [cut, 0, .008]].forEach(([m, dy, dz]) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m(k[0])); o.position.set(0, y + h / 2 + dy, .5 - .19 * (y + h / 2 - 1) / OH + dz); o.rotation.x = -Math.atan(.19 / OH); F.add(o); });
-        }
-        y += h + .42;
-      }
-      scene.add(G); solidRect(x - .75, z - .75, x + .75, z + .75);
+      part(new THREE.CylinderGeometry(2.4 * r2, 2.5 * r2, .8, 4), stone, .4);                  // plinth
+      part(new THREE.CylinderGeometry(1.8 * r2, 1.9 * r2, .5, 4), stone, 1.05);                // foot
+      part(new THREE.CylinderGeometry(HT * 2 * r2, HB * 2 * r2, OH, 4), stone, y0 + OH / 2);   // the tapering shaft
+      part(new THREE.CylinderGeometry(0, HT * 2 * r2, 1.5, 4), gold, y0 + OH + .75);           // the gilded tip
+      // one carving on the face you walk up to, and one on the face that looks across the way in: each mark sits alone in a tall oval cartouche, cut dark with a lit lower edge
+      [[0, sd < 0 ? 0 : 2, .6], [sd < 0 ? 1 : 3, 1, .42]].forEach(([f, mi, at]) => {
+        const k = OMK[mi], yc = y0 + OH * at, hw = hwAt(yc), cw = hw * 1.72, ch = cw * 1.8, mw = Math.min(cw * .7, ch * .62 * k[1]), mh = mw / k[1];
+        const F = new THREE.Group(); F.rotation.y = f * Math.PI / 2; G.add(F);
+        const on = (geo, m, dy, dz) => { const o = new THREE.Mesh(geo, m); o.position.set(0, yc + dy, hwAt(yc + dy) + dz); o.rotation.x = -lean; F.add(o); return o; };
+        [[ringLit, -.02, .004], [ringCut, 0, .008]].forEach(([m, dy, dz]) => on(new THREE.RingGeometry(.94, 1, 96), m, dy, dz).scale.set(cw / 2, ch / 2, 1));
+        [[lit, -.015, .005], [cut, 0, .009]].forEach(([m, dy, dz]) => on(new THREE.PlaneGeometry(mw, mh), m(k[0]), dy, dz));
+      });
+      scene.add(G); solidRect(x - 1.25, z - 1.25, x + 1.25, z + 1.25);
     });
   }
   // hall roof: open to the sky between deep white ribs; each rib is an arch, and the arches rise and fall in a slow wave down the hall
@@ -628,7 +628,7 @@ async function build() {
     const CAP = new THREE.MeshLambertMaterial({ color: '#FBF4E6', side: THREE.DoubleSide, emissive: '#FBF4E6', emissiveIntensity: .25 });
     let q = 11; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
     // a wall drawn as a line on the ground, then pulled up to a height that changes along it
-    const ribbon = (P2, hf, th = .2, solid = true, raw = false) => {
+    const ribbon = (P2, hf, th = .2, solid = true, raw = false, mat = CLAY) => {
       const cv = new THREE.CatmullRomCurve3(P2.map(([x, z]) => raw ? [x, z] : M(x, z)).map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal'), n = Math.ceil(cv.getLength() / .22), pts = cv.getSpacedPoints(n);
       const V = [], UV = [], I = [], IT = [], hs = [], nr = [];
       pts.forEach((p, i) => {
@@ -641,16 +641,17 @@ async function build() {
       [0, n * 8].forEach(k => I.push(k, k + 1, k + 2, k + 2, k + 1, k + 3));
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
       g.setIndex(I.concat(IT)); g.addGroup(0, I.length, 0); g.addGroup(I.length, IT.length, 1); g.computeVertexNormals();
-      const m = new THREE.Mesh(g, [CLAY, CAP]); m.castShadow = m.receiveShadow = true; scene.add(m);
+      const m = new THREE.Mesh(g, [mat, CAP]); m.castShadow = m.receiveShadow = true; scene.add(m);
       return { pts, hs, n };
     };
     const hump = (lo, hi, k = 1, ph = 0) => t => lo + (hi - lo) * (.5 - .5 * Math.cos(t * Math.PI * 2 * k + ph)) * Math.min(1, t * 9 + .25, (1 - t) * 9 + .25);
     // the wall round the court: one closed sweep, open only where the walk comes in
     const arc = (a0, a1) => { const o = []; for (let i = 0; i <= 22; i++) { const a = a0 + (a1 - a0) * i / 22; o.push([GX - (8.8 + .9 * Math.sin(a * 3)) * Math.cos(a), CZ + (12.2 + 1.1 * Math.sin(a * 2 + 1)) * Math.sin(a)]); } return o; };
     const ringL = arc(.36, Math.PI - .5), ringR = arc(Math.PI + .5, Math.PI * 2 - .36);                 // two arms: from the gate round to the glass front
-    ringL[0] = [X1 + T, CZ + 4.3]; ringL[22] = [X1 + T + DEP - 1, CZ + 6.2]; ringR[0] = [X1 + T + DEP - 1, CZ - 6.2]; ringR[22] = [X1 + T, CZ - 4.3];
+    ringL[0] = [X1 + T, CZ + 4.3]; ringL[22] = [X1 + T + DEP - 1.3, CZ + 8.3]; ringR[0] = [X1 + T + DEP - 1.3, CZ - 8.3]; ringR[22] = [X1 + T, CZ - 4.3];
     const ring = ringL.concat(ringR), wallH = k => t => 2.5 + .55 * Math.sin(t * 15 + k) + .3 * Math.sin(t * 6.5 + 2 + k);
-    const ribs = [ribbon(ringL, wallH(0), .24)], ribR = ribbon(ringR, wallH(3), .24);
+    const armH = t => 2.4 + .25 * Math.sin(t * 9) + 4.2 * Math.pow(Math.max(0, (t - .55) / .45), 2);     // the two arms are white, like the building: calm near the gate, sweeping up as they reach the obelisks
+    const ribs = [ribbon(ringL, armH, .34, true, false, GW)], ribR = ribbon(ringR, t => armH(1 - t), .34, true, false, GW);
     // the gate of the museum: a tall clay front with one great arch, a pale line round it, and two low planted walls that lead you up to it
     const GZ = ZE + DEP, GO = 3.1, GS = 4.3;
     {
@@ -667,10 +668,10 @@ async function build() {
     const feat = []; for (let i = 0; i <= 16; i++) { const a = FP - .95 + 1.9 * i / 16; feat.push([FX + FR * Math.cos(a), FZ0 + FR * Math.sin(a)]); }
     ribs.push(ribbon(feat, t => .9 + 3.5 * Math.pow(Math.sin(t * Math.PI), 1.6), .24));
     // and the ribbons that wander between
-    ribs.push(ribbon([[17.6, -14.4], [19.2, -13.5], [20.6, -14.3]], hump(.4, .8, 1, 0), .2));
-    ribs.push(ribbon([[17.3, -23.4], [19.8, -26.6], [23.4, -27.2], [26, -25], [28.8, -26.6], [30.6, -24]], hump(.5, 2.1, 1.5, 2.2)));
-    ribs.push(ribbon([[20.8, -22.2], [23.6, -22.9], [26.6, -22], [29.4, -22.8], [31.6, -22.3]], hump(.45, 1.5, 2, 0)));         // two low ribbons either side of the walk, running to the door
-    ribs.push(ribbon([[27.6, -14.9], [29.6, -14.1], [31.6, -14.7]], hump(.45, 1.3, 1, 0)));
+    ribs.push(ribbon([[17.6, -14.4], [19.2, -13.5], [20.6, -14.3]], hump(.4, .8, 1, 0), .2, true, false, GW));
+    ribs.push(ribbon([[17.3, -23.4], [19.8, -26.6], [23.4, -27.2], [26, -25], [28.8, -26.6], [30.6, -24]], hump(.5, 2.1, 1.5, 2.2), .2, true, false, GW));
+    ribs.push(ribbon([[20.8, -22.2], [23.6, -22.9], [26.6, -22], [29.4, -22.8], [31.6, -22.3]], hump(.45, 1.5, 2, 0), .2, true, false, GW));         // two low ribbons either side of the walk, running to the door
+    ribs.push(ribbon([[27.6, -14.9], [29.6, -14.1], [31.6, -14.7]], hump(.45, 1.3, 1, 0), .2, true, false, GW));
     // pale gravel underfoot, and islands of grass
     const gv = gravelTex.clone(); gv.repeat.set(.35, .35); gv.needsUpdate = true;
     const fs = new THREE.Shape(); ring.map(([x, z]) => M(x, z)).forEach(([x, z], i) => i ? fs.lineTo(x, -z) : fs.moveTo(x, -z)); fs.closePath();
@@ -705,7 +706,7 @@ async function build() {
         if ((nf += .22) > fl * stepF * (.7 + rn() * .6)) { nf = 0; flower(p.x, h + .05, p.z, .45 + rn() * .6, Math.atan2(GCX - p.x, GCZ - p.z)); }
       }
     };
-    walkIn.forEach(w => plantTop(w, .08, .8, 1.3)); plantTop(ribs[0], .12, .45, 1.6); plantTop(ribs[0], .6, .96, 1.6); plantTop(ribR, .04, .4, 1.6); plantTop(ribR, .55, .88, 1.6);
+    walkIn.forEach(w => plantTop(w, .08, .8, 1.3)); plantTop(ribs[0], .12, .45, 1.6); plantTop(ribs[0], .6, .8, 1.6); plantTop(ribR, .2, .4, 1.6); plantTop(ribR, .55, .88, 1.6);
     plantTop(ribs[1], .0, .24); plantTop(ribs[1], .76, 1);
     plantTop(ribs[2], 0, 1, 9); plantTop(ribs[3], .08, .4); plantTop(ribs[3], .58, .95); plantTop(ribs[4], .1, .9, 1.4); plantTop(ribs[5], .1, .9, 1.4);
     isles.forEach(([x, z, a, b], k) => { for (let i = 0; i < (touch ? 3 : 6); i++) { const an = rn() * 6.3, r = Math.sqrt(rn()) * .8; flower(x + Math.cos(an) * a * r, .03, z + Math.sin(an) * b * r, .8 + rn() * 1.1, Math.atan2(GCX - x, GCZ - z)); } for (let i = 0; i < 5; i++) { const an = rn() * 6.3; bushes.push([x + Math.cos(an) * a * .7, .1, z + Math.sin(an) * b * .7, .2 + rn() * .2]); } });
