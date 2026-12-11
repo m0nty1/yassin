@@ -289,7 +289,7 @@ def form(kind, subject, fields, button='Send'):
   <p class="msg" role="status"></p>
 </form>'''
 
-BASIC = [field('name', 'Your name'), field('email', 'Email', 'email'), field('phone', 'Phone (optional)', 'tel', False), field('country', 'Country', 'text', False)]
+BASIC = [field('name', 'Your name'), field('email', 'Email', 'email'), field('phone', 'Phone', 'tel'), field('country', 'Country', 'text', False)]
 
 def product_view(kind):
     if kind == 'painting':
