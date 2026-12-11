@@ -382,16 +382,24 @@ async function build() {
     // each board sits in a thin oak frame, the same wood as the floor, with a small brass-and-black lamp over it throwing a warm pool on the wall
     const bw = wood.clone(); bw.repeat.set(.05, .25); bw.offset.set(.03, 0); bw.needsUpdate = true;
     const BFR = new THREE.MeshStandardMaterial({ map: bw, color: '#FFFFFF', roughness: .5 }), LAMPM = new THREE.MeshStandardMaterial({ color: '#2B2A28', roughness: .45, metalness: .4 });
-    const poolTex = canvasTex(256, 256, (g, w, h) => { const r = g.createRadialGradient(128, 60, 6, 128, 120, 150); r.addColorStop(0, 'rgba(255,226,170,.55)'); r.addColorStop(.45, 'rgba(255,214,150,.22)'); r.addColorStop(1, 'rgba(255,210,140,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+    const poolTex = canvasTex(256, 512, (g, w, h) => {                  // a soft cone of light, from the lamp at the top down over the board
+      const im = g.createImageData(w, h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const v = y / h, half = .1 + .38 * Math.pow(v, .7), d = Math.abs(x / w - .5) / half, a = Math.max(0, 1 - d * d) * Math.pow(1 - v, 1.3) * Math.min(1, v * 9) * .62, k = (y * w + x) * 4;
+        im.data[k] = 255; im.data[k + 1] = 224; im.data[k + 2] = 172; im.data[k + 3] = a * 255;
+      }
+      g.putImageData(im, 0, 0);
+    });
     const POOL = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
     const dress = (px, pz, nx) => {
-      const G = new THREE.Group(); G.position.set(px, 1.78, pz); G.rotation.y = nx > 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(G);
-      const bar = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .06), BFR); m.position.set(x, y, .01); m.castShadow = true; G.add(m); };
-      bar(1.6, .05, 0, 1.075); bar(1.6, .05, 0, -1.075); bar(.05, 2.2, -.775, 0); bar(.05, 2.2, .775, 0);
-      const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 3.4), POOL); pool.position.set(0, .35, -.017); pool.renderOrder = 1; G.add(pool);
-      const arm = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .5, 8), LAMPM); arm.rotation.x = Math.PI / 2; arm.position.set(0, 1.42, .23); G.add(arm);
-      const shade = new THREE.Mesh(new THREE.CylinderGeometry(.045, .1, .2, 20, 1, true), LAMPM); shade.position.set(0, 1.4, .5); shade.rotation.x = -.7; shade.material.side = THREE.DoubleSide; G.add(shade);
-      const bulb = new THREE.Mesh(new THREE.CircleGeometry(.085, 20), new THREE.MeshBasicMaterial({ color: '#FFF1D2', toneMapped: false })); bulb.position.set(0, 1.33, .44); bulb.rotation.x = Math.PI / 2 + .7; G.add(bulb);
+      const G = new THREE.Group(); G.position.set(px, 1.6, pz); G.rotation.y = nx > 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(G);
+      const bar = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .035), BFR); m.position.set(x, y, .006); m.castShadow = true; G.add(m); };
+      bar(1.06, .03, 0, .715); bar(1.06, .03, 0, -.715); bar(.03, 1.46, -.515, 0); bar(.03, 1.46, .515, 0);
+      // a picture light: a short black arm from the wall over the frame, and a shade that looks down on to the board
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.1), POOL); pool.position.set(0, -.25, -.017); pool.renderOrder = 1; G.add(pool);
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .62, 16), LAMPM); tube.rotation.z = Math.PI / 2; tube.position.set(0, .84, .17); G.add(tube);
+      const lip = new THREE.Mesh(new THREE.BoxGeometry(.58, .012, .05), new THREE.MeshBasicMaterial({ color: '#FFE9BF', toneMapped: false })); lip.position.set(0, .81, .16); G.add(lip);
+      [-.2, .2].forEach(x => { const arm = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .2, 8), LAMPM); arm.rotation.x = Math.PI / 2 - .5; arm.position.set(x, .8, .08); G.add(arm); });
     };
     S.rooms.forEach((r, ri) => {
       const cnt = {}; S.works.forEach(w => { if (w.room === ri) cnt[w.cat] = (cnt[w.cat] || 0) + 1; });
@@ -413,14 +421,15 @@ async function build() {
           g.fillText(line.trim(), X, y); y += 84;
           g.fillStyle = '#6B645A'; g.font = '500 40px ' + SAN; g.fillText(TR('Paintings') + ': ' + cnt[k], X, y); y += 200;
         });
+        const lg = g.createLinearGradient(0, 0, 0, 1260); lg.addColorStop(0, 'rgba(255,214,150,.30)'); lg.addColorStop(.45, 'rgba(255,214,150,.08)'); lg.addColorStop(1, 'rgba(60,44,30,.10)'); g.fillStyle = lg; g.fillRect(0, 0, 900, 1260);
         tx.needsUpdate = true;
       };
       paint(); boards.push(paint);
       const face = new THREE.MeshBasicMaterial({ map: tx }), mats = [LIN, LIN, LIN, LIN, LIN, LIN]; mats[r.s > 0 ? 0 : 1] = face;
-      const m = new THREE.Mesh(new THREE.BoxGeometry(.03, 2.1, 1.5), mats); m.position.set(r.s * (W + T + .02), 1.78, r.z0 - 1.25); m.castShadow = true; scene.add(m);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(.03, 1.4, 1), mats); m.position.set(r.s * (W + T + .02), 1.6, r.z0 - 1.25); m.castShadow = true; scene.add(m);
       // and the same board outside, on the hall wall beside the door, so you know what is inside before you go in
       const mo = [LIN, LIN, LIN, LIN, LIN, LIN]; mo[r.s > 0 ? 1 : 0] = face;
-      const o = new THREE.Mesh(new THREE.BoxGeometry(.03, 2.1, 1.5), mo); o.position.set(r.s * (W - .02), 1.78, r.z0 - 1.25); o.castShadow = true; scene.add(o);
+      const o = new THREE.Mesh(new THREE.BoxGeometry(.03, 1.4, 1), mo); o.position.set(r.s * (W - .02), 1.6, r.z0 - 1.25); o.castShadow = true; scene.add(o);
       dress(r.s * (W + T + .02), r.z0 - 1.25, r.s); dress(r.s * (W - .02), r.z0 - 1.25, -r.s);
     });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => boards.forEach(f => f()));
