@@ -327,7 +327,7 @@ def page_works():
         r.append(['Edition', 'One of one'])
         if w.get('sold'): r.insert(0, ['Status', 'Sold'])
         return r
-    items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w), 'sold': bool(w.get('sold')), 'cap': w.get('cap_en') or '', 'cap_ar': w.get('cap_ar') or ''} for w in WORKS_DATA]
+    items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w), 'sold': bool(w.get('sold')), 'cap': w.get('cap_en') or '', 'cap_ar': w.get('cap_ar') or '', 'voice': w.get('voice') or ''} for w in WORKS_DATA]
     cards = ''.join(f'<figure class="card paint" data-c="{c}" data-i="{i}"><div class="pic">{thumb(s, GRIDW, t)}</div><figcaption><b>{t}</b><span>{WCAT[c]}</span></figcaption></figure>' for i, (s, t, c) in enumerate(WORKS))
     n = len(WORKS_DATA); cnt = {k: sum(w['cat'] == k for w in WORKS_DATA) for k in WCAT}
     tabs = f'<button class="on" data-f="all" data-n="{n}">All<sup>{n}</sup></button>' + ''.join(
