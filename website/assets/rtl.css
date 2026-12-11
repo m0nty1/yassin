@@ -94,3 +94,5 @@
 [dir=rtl] .ct-ways a:hover{padding-left:2px;padding-right:14px}
 [dir=rtl] .pn .more + .more{margin-left:0;margin-right:26px}
 @media(max-width:760px){[dir=rtl] .pn .more + .more{margin-right:18px}}
+/* press logo strip: the moving track is measured left to right, as in English */
+[dir=rtl] .lg-row{direction:ltr}
