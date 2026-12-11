@@ -173,7 +173,7 @@ AR = {
 
     # ---------- contact ----------
     'Write': 'ابعتلي', 'to me.': 'كلمتين.', 'About a painting, a piece, or a commission.': 'عن لوحة، أو قطعة هدوم، أو لوحة مخصوص.',
-    'Your name': 'اسمك', 'Email': 'الإيميل', 'Phone (optional)': 'التليفون (مش لازم)', 'About': 'بخصوص',
+    'Your name': 'اسمك', 'Email': 'الإيميل', 'Phone (optional)': 'التليفون (مش لازم)', 'Phone': 'التليفون', 'About': 'بخصوص',
     'A painting': 'لوحة', 'A commission': 'لوحة مخصوص', 'Press or collaboration': 'صحافة أو تعاون', 'Something else': 'حاجة تانية',
     'Your message': 'رسالتك', 'Send': 'ابعت', 'Instagram': 'إنستجرام', 'TikTok': 'تيك توك', 'Facebook': 'فيسبوك', 'YouTube': 'يوتيوب', 'X': 'إكس', 'Follow me': 'تابعني', 'Loading': 'بيحمّل',
     'I paint on order too, and ship to Egypt and the Gulf.': 'برسم لوحات مخصوص كمان، وبشحن لمصر والخليج.',
