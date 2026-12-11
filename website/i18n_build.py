@@ -14,6 +14,9 @@ LATIN = re.compile(r'[A-Za-z]{2,}')
 KEEP = {'YASSIN', 'YASSINDRAW', 'W A S D', 'Esc', 'S', 'M', 'L', 'XL', '×', '·'}
 
 
+DIMS = r'([\d.]+ × [\d.]+) cm'
+
+
 def tr(s, where=''):
     """Arabic for one piece of English text; the text itself if there is none."""
     k = s.strip()
@@ -22,6 +25,8 @@ def tr(s, where=''):
         return s[:len(s) - len(s.lstrip())] + TR[k] + s[len(s.rstrip()):]
     m = re.fullmatch(r'([\d,]+) EGP', k)
     if m: return s.replace(k, TR['{n} EGP'].format(n=m.group(1)))
+    m = re.fullmatch(DIMS, k)          # painting sizes: "100 × 200 cm" reads "100 × 200 سم"
+    if m: return s.replace(k, m.group(1) + ' سم')
     if LATIN.search(k) and k not in KEEP and not k.startswith(('@', 'http', '#')): MISSING.add((where, k))
     return s
 
@@ -70,7 +75,7 @@ def _script(body):
         try: v = json.loads('"' + inner.replace('\\\'', "'") + '"') if q == '"' else inner.replace("\\'", "'")
         except Exception: return m.group(0)
         n = v
-        if v.strip() in TR or re.fullmatch(r'[\d,]+ EGP', v.strip()): n = tr(v)
+        if v.strip() in TR or re.fullmatch(r'[\d,]+ EGP', v.strip()) or re.fullmatch(DIMS, v.strip()): n = tr(v)
         elif re.match(r'^(img|film|assets|studio)/', v) or v.startswith('../'): n = _path(v)
         if n == v: return m.group(0)
         return json.dumps(n, ensure_ascii=False) if q == '"' else "'" + n.replace("'", "\\'") + "'"
@@ -100,7 +105,7 @@ def ar_page(name, page, i18n_keys):
     v = hashlib.md5((HERE / 'assets/rtl.css').read_bytes()).hexdigest()[:8]
     page = page.replace('</head>', f'<link rel="stylesheet" href="../assets/rtl.css?v={v}">\n</head>', 1)
     # the scripts read their Arabic words from here, and find files one folder up
-    words = {k: TR[k] for k in i18n_keys if k in TR}
+    words = {k: TR[k] for k in sorted(i18n_keys) if k in TR}
     cfg = '<script>window.ROOT="../";window.I18N=' + json.dumps(words, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';</script>\n'
     page = re.sub(r'(<script src="\.\./assets/i18n\.js)', lambda m: cfg + m.group(1), page, count=1)
     return page
