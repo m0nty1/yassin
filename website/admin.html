@@ -311,6 +311,7 @@ section.blk{margin-top:42px}
       <label class="btn quiet" id="vUp">Upload a voice file<input type="file" accept="audio/*"></label>
       <button class="link" type="button" id="vDel" hidden>Remove the voice note</button></div>
     <p class="vmsg" id="vMsg"></p></div>
+  <label class="f">TikTok video of Yassin with this painting <small>(paste the link, or leave empty)</small><input type="text" name="video" maxlength="300" placeholder="https://www.tiktok.com/@yassindraw/video/…" dir="ltr"></label>
   <div class="pics"><div class="pic" data-pic="src">Picture<img alt=""><input type="file" accept="image/jpeg,image/png,image/webp"></div></div>
   <label class="f">Place in the list (smaller comes first)<input type="number" name="sort" min="-9999" max="9999"></label>
   <div class="foot"><button class="btn fill" type="submit">Save</button><button class="btn" type="button" data-close>Close</button><p class="msg" role="status"></p></div>
@@ -593,6 +594,7 @@ section.blk{margin-top:42px}
     editP = p; const f = $('formP'); f.reset();
     $('edPt').textContent = p ? (p.en || 'Untitled') : 'New painting';
     ['en', 'ar', 'year', 'size', 'med', 'cap_en', 'cap_ar'].forEach(k => f[k].value = p ? p[k] : '');
+    f.video.value = p && p.video ? 'https://www.tiktok.com/@yassindraw/video/' + p.video : '';
     f.cat.value = p ? p.cat : 'dreams'; f.sold.checked = !!(p && p.sold); f.hidden.checked = !!(p && p.hidden);
     f.sort.value = p ? p.sort : (Math.max(0, ...paints.map(x => x.sort)) + 1);
     $('sensLine').hidden = !(p && p.sens);
@@ -608,10 +610,12 @@ section.blk{margin-top:42px}
     if (f.en.value.trim().length < 2) { m.className = 'msg bad'; m.textContent = 'Write the English title.'; return; }
     if (!pb.dataset.src && !file) { m.className = 'msg bad'; m.textContent = 'Add the picture.'; return; }
     if (V.rec && V.rec.state === 'recording') { m.className = 'msg bad'; m.textContent = 'Stop the recording first.'; return; }
+    const vraw = f.video.value.trim(), vid = (vraw.match(/video\/(\d{8,25})/) || vraw.match(/^(\d{8,25})$/) || [])[1] || '';
+    if (vraw && !vid) { m.className = 'msg bad'; m.textContent = 'The TikTok link should look like tiktok.com/@yassindraw/video/123…'; return; }
     btn.disabled = true; m.className = 'msg'; m.textContent = 'Saving…';
     try {
       const row = { en: f.en.value.trim(), ar: f.ar.value.trim(), cat: f.cat.value, year: f.year.value.trim(), size: f.size.value.trim(), med: f.med.value.trim(),
-        sold: f.sold.checked, hidden: f.hidden.checked, cap_en: f.cap_en.value.trim(), cap_ar: f.cap_ar.value.trim(), sort: Math.round(+f.sort.value || 0) };
+        sold: f.sold.checked, hidden: f.hidden.checked, cap_en: f.cap_en.value.trim(), cap_ar: f.cap_ar.value.trim(), video: vid, sort: Math.round(+f.sort.value || 0) };
       if (file) { const u = await upload(file, 'p'); row.src = u.url; row.w = u.w; row.h = u.h; row.lowres = Math.max(u.w, u.h) < 900; }
       row.voice = (await vUpload()) || null;
       let r;
