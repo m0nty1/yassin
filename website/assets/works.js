@@ -116,13 +116,46 @@
 
   /* 6. Changing category: count rolls, the new set rises in */
   const N = document.getElementById('whN');
+  const q = document.getElementById('wq'), qx = document.getElementById('wqx'), sortSel = document.getElementById('wsort'), none = document.getElementById('wnone');
+
+  /* 7. Search by name (English or Arabic), group, year or medium; and sort */
+  if (q) {
+    // the same letters however they are typed: no accents, no Arabic marks, one alef, one ya, one ha
+    const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064B-\u0655\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+    const hay = new Map(cards.map(c => [c, norm(c.dataset.find)]));
+    const settle = () => { gsap.set(cards.filter(c => !c.classList.contains('off') && !c.classList.contains('qoff')), { opacity: 1, y: 0, scale: 1, rotate: 0 }); if (window.ScrollTrigger) ScrollTrigger.refresh(); };
+    let sent = 0;
+    const apply = () => {
+      const words = norm(q.value).split(' ').filter(Boolean); let n = 0;
+      cards.forEach(c => { const hit = words.every(w => hay.get(c).includes(w)); c.classList.toggle('qoff', !hit); if (hit && !c.classList.contains('off')) n++; });
+      N.textContent = n; none.hidden = n > 0; qx.hidden = !q.value;
+      settle();
+      clearTimeout(sent); if (words.length) sent = setTimeout(() => { if (window.YTrack) YTrack.ev('works_search', { found: n }); }, 1500);
+    };
+    q.addEventListener('input', apply);
+    q.addEventListener('keydown', e => { if (e.key === 'Enter') q.blur(); if (e.key === 'Escape') { q.value = ''; apply(); } });
+    qx.addEventListener('click', () => { q.value = ''; apply(); q.focus(); });
+    document.getElementById('wreset').addEventListener('click', () => { q.value = ''; const all = tabs.querySelector('[data-f=all]'); if (all && !all.classList.contains('on')) all.click(); requestAnimationFrame(apply); });
+    const hung = cards.slice(), rank = { available: 0, '': 1, collection: 2, sold: 3 };
+    const name = c => c.querySelector('figcaption b').textContent;
+    sortSel.addEventListener('change', () => {
+      const k = sortSel.value, a = hung.slice();
+      if (k === 'az') a.sort((x, y) => name(x).localeCompare(name(y), window.LANG || 'en'));
+      if (k === 'new') a.sort((x, y) => +y.dataset.y - +x.dataset.y);
+      if (k === 'avail') a.sort((x, y) => rank[x.dataset.st] - rank[y.dataset.st]);
+      a.forEach(c => grid.appendChild(c));
+      settle();
+      if (window.YTrack) YTrack.ev('works_sort', { by: k });
+    });
+  }
   tabs.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    const to = +b.dataset.n, from = +N.textContent, o = { v: from };
+    const f = b.dataset.f, to = cards.filter(c => (f === 'all' || c.dataset.c === f) && !c.classList.contains('qoff')).length, from = +N.textContent, o = { v: from };
+    if (none) none.hidden = to > 0;
     if (reduce) { N.textContent = to; return; }
     gsap.to(o, { v: to, duration: .6, ease: 'power2.out', onUpdate: () => N.textContent = Math.round(o.v) });
     requestAnimationFrame(() => {
-      const shown = cards.filter(c => !c.classList.contains('off'));
+      const shown = cards.filter(c => !c.classList.contains('off') && !c.classList.contains('qoff'));
       gsap.fromTo(shown.slice(0, 16), { opacity: 0, y: 40, scale: .97 }, { opacity: 1, y: 0, scale: 1, duration: .8, ease: 'power3.out', stagger: .04, overwrite: true });
       gsap.set(shown.slice(16), { opacity: 1, y: 0, scale: 1 });
       const top = document.querySelector('.wh-bar').getBoundingClientRect().top;

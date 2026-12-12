@@ -172,6 +172,10 @@ function cartBadge() {
   }));
 })();
 
+/* WhatsApp: every button opens the chat with a first line already written (the Arabic page writes it in Arabic) */
+const waSay = (a, text) => { if (a) a.href = a.href.split('?')[0] + (text ? '?text=' + encodeURIComponent(text) : ''); };
+document.querySelectorAll('a.wa[data-label]').forEach(a => waSay(a, a.dataset.label));
+
 /* product pages: a painting or a piece opens on its own page, with its own link and its own request form */
 function products(items) {
   const pv = document.getElementById('pv'), img = document.getElementById('pvImg'), thumbs = document.getElementById('pvThumbs');
@@ -255,6 +259,18 @@ function products(items) {
     thumbs.innerHTML = it.back ? [it.src, it.back].map((s, k) => `<button aria-label="${k ? T('Back') : T('Front')}"><img src="${s}" alt=""></button>`).join('') : '';
     thumbs.querySelectorAll('button').forEach((b, k) => b.onclick = () => { img.src = k ? it.back : it.src; });
     if (form) { form.dataset.item = it.title; form.classList.remove('sent', 'tried'); form.querySelector('.msg').textContent = ''; }
+    // the painting's own page: the link that is sent carries its picture
+    const own = it.page ? new URL('p/' + it.page + '.html', location.href).href : new URL('#' + it.id, location.href).href;
+    waSay(document.getElementById('pvWa'), T(buy ? 'Hello, I am asking about the piece “{title}”.' : 'Hello, I am asking about the painting “{title}”.', { title: it.title }) + ' ' + own);
+    const gone = document.getElementById('pvGone'), link = document.getElementById('pvLink');
+    if (gone) { const g = it.st === 'sold' || it.st === 'collection'; gone.hidden = !g; form.querySelector('button[type=submit]').textContent = g ? T('Ask for one like it') : T('I want this painting'); }
+    if (link) { link.hidden = !it.page; link.textContent = T('Share this painting'); link.onclick = async () => {
+      const d = { title: it.title, text: T('{title}, a painting by Yassin.', { title: it.title }), url: own };
+      if (window.YTrack) YTrack.ev('painting_link', { item_id: it.id });
+      try { if (navigator.share) { await navigator.share(d); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(own); link.textContent = T('Link copied.'); } catch (e) { prompt('', own); }
+    }; }
+    const nt = document.getElementById('pvNotify'); if (nt) nt.hidden = !it.sold;
     if (buy) {
       qty = 1; document.getElementById('qty').textContent = 1; document.getElementById('addMsg').innerHTML = '';
       const sz = it.sizes && it.sizes.length ? it.sizes : ['S', 'M', 'L', 'XL'];
@@ -295,6 +311,8 @@ function checkout() {
     const total = c.reduce((s, x) => s + x.q * (x.price || 0), 0), eg = !f || f.country.value === 'Egypt';
     sum.innerHTML = n ? `<div><span>${T('Pieces')}</span><b>${n}</b></div><div><span>${T('Subtotal')}</span><b>${fmt(total)}</b></div><div><span>${T('Delivery')}</span><b>${T('Confirmed by phone')}</b></div><div><span>${T('Payment')}</span><b>${eg ? T('Cash on delivery') : T('We contact you')}</b></div>` : '';
     empty.hidden = !!n; sum.hidden = !n;
+    const wl = document.getElementById('coWaLine');
+    if (wl) { wl.hidden = !n; waSay(document.getElementById('coWa'), T('Hello, I want to order:') + '\n' + c.map(x => `${x.q} × ${T(x.title)} (${T('size {size}', { size: x.size })})`).join('\n') + (total ? '\n' + T('Total: {total}', { total: fmt(total) }) : '')); }
   }
   list.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
