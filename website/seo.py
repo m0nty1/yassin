@@ -26,9 +26,12 @@ META = {
                   'Bring the colour back: a small painting game made from Yassin Mohamed’s paintings.'),
     'contact.html': ('Contact YASSIN · Paintings, clothing and commissions',
                      'Ask Yassin Mohamed about a painting, a piece of clothing or a commission.'),
+    'commission.html': ('Order a painting from Yassin Mohamed · Commissions, shipped worldwide · YASSIN',
+                        'Order a painting made for you by Egyptian painter Yassin Mohamed: on canvas, on a wall or on clothing. Painted by hand, shipped worldwide from Egypt.'),
     'checkout.html': ('Cart · YASSIN', 'Your YASSIN clothing order.'),
 }
-SITEMAP = ['index.html', 'works.html', 'studio.html', 'clothing.html', 'story.html', 'press.html', 'game.html', 'contact.html']
+SITEMAP = ['index.html', 'works.html', 'studio.html', 'clothing.html', 'story.html', 'press.html', 'game.html', 'contact.html', 'commission.html']
+PAINTINGS = []  # slugs of the paintings that have their own page (build.py fills this in)
 
 # The names people type when they look for him, in English and Arabic.
 ALSO = ['YASSIN', 'Yassin', 'yassindraw', 'yassindraws', 'Yassin Draws',
@@ -129,5 +132,9 @@ def write_site_files():
         return s or datetime.date.today().isoformat()
     alt = lambda n: ''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{url(n, l)}"/>' for h, l in (('en', 'en'), ('ar', 'ar'), ('x-default', 'en')))
     rows = ''.join(f'  <url><loc>{url(n, l)}</loc><lastmod>{day(n)}</lastmod>{alt(n)}</url>\n' for l in ('en', 'ar') for n in SITEMAP)
+    for sl in PAINTINGS:
+        u = {l: SITE + ('ar/' if l == 'ar' else '') + 'p/' + sl + '.html' for l in ('en', 'ar')}
+        for l in ('en', 'ar'):
+            rows += f'  <url><loc>{u[l]}</loc><lastmod>{day("works.json")}</lastmod><xhtml:link rel="alternate" hreflang="en" href="{u["en"]}"/><xhtml:link rel="alternate" hreflang="ar" href="{u["ar"]}"/></url>\n'
     (root / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + rows + '</urlset>\n', encoding='utf-8')
     (root / 'robots.txt').write_text('User-agent: *\nAllow: /\n\nSitemap: https://yassindraw.com/sitemap.xml\n', encoding='utf-8')

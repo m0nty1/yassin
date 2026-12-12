@@ -13,9 +13,11 @@
 "med": "Oil, acrylic and ink on canvas",
 "year": "2025",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0118",
@@ -31,9 +33,11 @@
 "med": "",
 "year": "2026",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0060",
@@ -49,9 +53,11 @@
 "med": "",
 "year": "2025",
 "sold": false,
-"cap_en": "",
-"cap_ar": "",
-"voice": ""
+"status": "",
+"cap_en": "This painting is about me, my life and my thoughts.",
+"cap_ar": "اللوحة دي بتعبر عني وعن حياتي وعن أفكاري",
+"voice": "",
+"video": "7479103738368560392"
 },
 {
 "id": "FB-05",
@@ -67,9 +73,11 @@
 "med": "",
 "year": "2021",
 "sold": false,
-"cap_en": "",
-"cap_ar": "",
-"voice": ""
+"status": "",
+"cap_en": "I painted this at sunset in Sharm El Sheikh, at a big gathering of artists from all over the Arab world, part of the Alabrima International Festival.",
+"cap_ar": "لوحة رسمتها وقت الغروب في مدينة شرم الشيخ ضمن تجمع فني كبير من الوطن العربي ضمن فاعليات مهرجان ألابريما الدولي",
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0005",
@@ -85,9 +93,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0008",
@@ -103,9 +113,11 @@
 "med": "",
 "year": "2026",
 "sold": false,
-"cap_en": "",
-"cap_ar": "",
-"voice": ""
+"status": "",
+"cap_en": "\"The Moon's Neighbour\", the name Fairuz is known by.",
+"cap_ar": "جارة القمر ❤️",
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0002",
@@ -121,9 +133,11 @@
 "med": "",
 "year": "2025",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0010",
@@ -139,9 +153,11 @@
 "med": "Oil, acrylic and ink on canvas",
 "year": "2024",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0115",
@@ -157,9 +173,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0058",
@@ -175,9 +193,11 @@
 "med": "Soft pastel on canvas",
 "year": "",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0121",
@@ -193,9 +213,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0006",
@@ -211,9 +233,11 @@
 "med": "Acrylic, oil, soft pastel and ink on canvas",
 "year": "2025",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0003",
@@ -229,9 +253,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "SF-003",
@@ -247,9 +273,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0009",
@@ -265,9 +293,11 @@
 "med": "",
 "year": "2025",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0001",
@@ -283,9 +313,11 @@
 "med": "",
 "year": "2025",
 "sold": false,
-"cap_en": "",
-"cap_ar": "",
-"voice": ""
+"status": "",
+"cap_en": "A new painting I worked on all night, right up to now: the statue of the Egyptian scribe Metri.",
+"cap_ar": "لوحة جديدة رسمتها طول الليل لحد دلوقتي لتمثال للكاتب المصري \" متري\"",
+"voice": "",
+"video": "7565101579448208647"
 },
 {
 "id": "ART-0026",
@@ -301,9 +333,11 @@
 "med": "",
 "year": "",
 "sold": false,
-"cap_en": "",
-"cap_ar": "",
-"voice": ""
+"status": "",
+"cap_en": "This painting is about me and my whole story. I've always loved the rain. I love playing in it. Rain makes you feel washed clean, like you're starting again.",
+"cap_ar": "اللوحة دي بتعبر عني وعن قصتي كلها. أنا طول عمري بحب المطر، بحب ألعب تحت المطر. المطر بيحسسك إنك بتتطهر وبتبدأ من جديد.",
+"voice": "",
+"video": "7540697980505017608"
 },
 {
 "id": "FB-44",
@@ -315,13 +349,15 @@
 "cat": "animals",
 "sens": false,
 "lowres": true,
-"size": "",
-"med": "",
-"year": "2026",
+"size": "50 × 50 cm",
+"med": "Oil on canvas",
+"year": "2021",
 "sold": false,
-"cap_en": "",
-"cap_ar": "",
-"voice": ""
+"status": "",
+"cap_en": "I painted this in 2021: a cow and her calf in my father's field. I bought her the first time I sold paintings and made real money from art.",
+"cap_ar": "في ٢٠٢١ رسمت اللوحة دي لبقرة وبنتها في الغيط بتاع والدي كنت جبتها لما بعت لوحات وجالي مبلغ كويس اول مرة من الفن",
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0004",
@@ -337,9 +373,11 @@
 "med": "",
 "year": "2025",
 "sold": false,
-"cap_en": "",
-"cap_ar": "",
-"voice": ""
+"status": "",
+"cap_en": "Hanouma and Qenawi, from the film Bab El Hadid (Cairo Station).",
+"cap_ar": "هنومة وقناوي من فيلم باب الحديد",
+"voice": "",
+"video": "7563287051483778322"
 },
 {
 "id": "site-i2370",
@@ -355,9 +393,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0031",
@@ -373,9 +413,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0047",
@@ -391,9 +433,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0105",
@@ -409,9 +453,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0050",
@@ -427,9 +473,11 @@
 "med": "Oil on linen",
 "year": "",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "site-whale",
@@ -445,9 +493,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0021",
@@ -463,9 +513,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0120",
@@ -481,9 +533,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0043",
@@ -499,9 +553,11 @@
 "med": "Oil on canvas",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0098",
@@ -517,9 +573,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0011",
@@ -535,9 +593,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0074",
@@ -553,9 +613,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0107",
@@ -571,9 +633,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0064",
@@ -589,9 +653,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "site-i2268",
@@ -607,9 +673,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "SF-005",
@@ -625,9 +693,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0076",
@@ -643,17 +713,19 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0106",
 "src": "img/works/ART-0106.jpg",
 "w": 1216,
 "h": 1800,
-"en": "The Bearded Head",
-"ar": "",
+"en": "Head of Serapis",
+"ar": "رأس سيرابيس",
 "cat": "egypt",
 "sens": false,
 "lowres": false,
@@ -661,9 +733,11 @@
 "med": "",
 "year": "",
 "sold": false,
-"cap_en": "",
-"cap_ar": "",
-"voice": ""
+"status": "",
+"cap_en": "My latest painting, \"Head of Serapis\".",
+"cap_ar": "أحدث لوحاتي، \"رأس سيرابيس\"",
+"voice": "",
+"video": "7510196466720247048"
 },
 {
 "id": "ART-0095",
@@ -679,9 +753,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0037",
@@ -697,9 +773,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0052",
@@ -715,9 +793,11 @@
 "med": "Oil and ink on canvas",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "AV-14gwjO",
@@ -733,9 +813,11 @@
 "med": "Oil on canvas",
 "year": "",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0085",
@@ -751,9 +833,11 @@
 "med": "Oil and acrylic on canvas",
 "year": "",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0056",
@@ -769,9 +853,11 @@
 "med": "",
 "year": "",
 "sold": false,
-"cap_en": "",
-"cap_ar": "",
-"voice": ""
+"status": "",
+"cap_en": "I took my oil paints and canvases and painted at the Greek Club. I really liked these paintings, because they're in the style I love, and painting in front of people I wasn't as nervous as before.",
+"cap_ar": "روحت بالالوان الزيت والكانفاس ورسمت في النادي اليوناني لوحات عجبتني اوي لانها باسلوبي اللي بحبه وقدام الناس مكنتش متوتر اوي زي الاول",
+"voice": "",
+"video": ""
 },
 {
 "id": "site-i1839",
@@ -787,9 +873,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0033",
@@ -805,17 +893,19 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "SF-213",
 "src": "img/works/SF-213.jpg",
 "w": 1092,
 "h": 832,
-"en": "Evening on the Beach",
-"ar": "",
+"en": "Sunrise in Sousse",
+"ar": "شروق في سوسة",
 "cat": "places",
 "sens": false,
 "lowres": false,
@@ -823,9 +913,11 @@
 "med": "",
 "year": "",
 "sold": false,
-"cap_en": "",
-"cap_ar": "",
-"voice": ""
+"status": "",
+"cap_en": "Sunrise from the beach of the Mövenpick hotel in Sousse, Tunisia.",
+"cap_ar": "شروق الشمس من شاطئ فندق موفنبيك مدينة سوسة بتونس",
+"voice": "",
+"video": "7078918605923945733"
 },
 {
 "id": "ART-0030",
@@ -841,9 +933,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0018",
@@ -859,9 +953,11 @@
 "med": "Ink and acrylic on kraft paper",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0075",
@@ -877,9 +973,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0054",
@@ -895,9 +993,11 @@
 "med": "Oil on linen",
 "year": "",
 "sold": false,
-"cap_en": "",
-"cap_ar": "",
-"voice": ""
+"status": "available",
+"cap_en": "Painted live in the Wadi Degla protected area.",
+"cap_ar": "رسم لايف في محمية وادي دجلة",
+"voice": "",
+"video": "7084496577598950661"
 },
 {
 "id": "ART-0062",
@@ -913,9 +1013,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "SF-244",
@@ -931,9 +1033,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "FB-14",
@@ -949,9 +1053,11 @@
 "med": "",
 "year": "2024",
 "sold": false,
-"cap_en": "",
-"cap_ar": "",
-"voice": ""
+"status": "",
+"cap_en": "The moment of the birth of Jesus Christ.",
+"cap_ar": "لوحة لحظة ميلاد سيدنا المسيح 🌻",
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0059",
@@ -967,9 +1073,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "site-i1867",
@@ -985,9 +1093,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0045",
@@ -1003,9 +1113,11 @@
 "med": "Oil on canvas",
 "year": "",
 "sold": false,
-"cap_en": "",
-"cap_ar": "",
-"voice": ""
+"status": "",
+"cap_en": "I paint what I feel, and that's it. That's what I like. It doesn't matter if you like it. What matters is that I feel it, understand it and say it.",
+"cap_ar": "بحب ارسم اللي بحسه وبس هو اللي بيعجبني مش مهم يعجبك حاجة المهم اني احس وافهم واعبر وخلاص",
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0100",
@@ -1021,9 +1133,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "FB-26",
@@ -1039,9 +1153,11 @@
 "med": "",
 "year": "2025",
 "sold": false,
-"cap_en": "",
-"cap_ar": "",
-"voice": ""
+"status": "",
+"cap_en": "I painted this more than a year ago. A woman posted a video of a young man and a girl sitting in a public rest area, just talking, clearly in love. Nothing was strange about them, only that the place wasn't clean. She filmed them without asking and said ugly things, and I'm sure it hurt them. So I painted this to say: love is more beautiful than a dirty place and nosy people.",
+"cap_ar": "لوحة رسمتها من فترة طويلة اكتر من سنة تقريبا كان فيه ست مش كويسة نشرت فيديو لشاب وبنت قاعدين في مكان عام استراحة وكانوا مهتمين بالكلام وواضح أنهم في علاقة حب أو ارتباط مكنش فيه حاجة غريبة غير ان المكان اللي قاعدين فيه مش نظيف وصورتهم بدون إذنهم بكلام مش كويس واكيد ده سببلهم حالة نفسية مش كويسة وقررت ارسم اللوحة دي بقول من خلالها الحب أجمل من المكان اللي مش نظيف والناس المتطفلين",
+"voice": "",
+"video": ""
 },
 {
 "id": "AV-1CD1i5",
@@ -1057,9 +1173,11 @@
 "med": "Oil on canvas",
 "year": "",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0101",
@@ -1075,9 +1193,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0022",
@@ -1093,9 +1213,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0024",
@@ -1111,9 +1233,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0119",
@@ -1129,9 +1253,11 @@
 "med": "",
 "year": "2026",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0017",
@@ -1145,11 +1271,13 @@
 "lowres": true,
 "size": "",
 "med": "",
-"year": "",
+"year": "2019",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0053",
@@ -1165,9 +1293,11 @@
 "med": "Oil, acrylic and ink on canvas",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "AV-1b6f7H",
@@ -1183,9 +1313,11 @@
 "med": "Ink on paper",
 "year": "",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0091",
@@ -1201,17 +1333,19 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0046",
 "src": "img/works/ART-0046.jpg",
 "w": 1284,
 "h": 1800,
-"en": "Face in Colour",
-"ar": "",
+"en": "Self-Portrait in Colour",
+"ar": "بورتريه شخصي بالألوان",
 "cat": "dreams",
 "sens": false,
 "lowres": false,
@@ -1219,9 +1353,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "SF-240",
@@ -1237,9 +1373,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0055",
@@ -1255,9 +1393,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0023",
@@ -1273,9 +1413,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0061",
@@ -1291,9 +1433,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "SF-247",
@@ -1309,9 +1453,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "ART-0087",
@@ -1327,9 +1473,11 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "AV-1roKwB",
@@ -1345,9 +1493,11 @@
 "med": "Acrylic and ink on canvas",
 "year": "",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 },
 {
 "id": "SF-258",
@@ -1363,8 +1513,10 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
-"voice": ""
+"voice": "",
+"video": ""
 }
 ]
