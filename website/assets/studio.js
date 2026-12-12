@@ -459,7 +459,7 @@ async function build() {
     for (let k = 0; k <= K; k++) { const x = -W + 2 * W * k / K, u = x / W; sh.lineTo(x, N.h - (.95 + 1.75 * Math.pow(Math.abs(u), 2.2) + .6 * Math.sin(z * .19 + u * 1.7))); }
     sh.lineTo(W, top); sh.closePath();
     const g = new THREE.ExtrudeGeometry(sh, { depth: .14, bevelEnabled: false }); g.translate(0, 0, z - .07);
-    const m = new THREE.Mesh(g, ribM); m.castShadow = m.receiveShadow = true; scene.add(m);
+    const m = new THREE.Mesh(g, ribM); m.receiveShadow = true; scene.add(m);   // the ribs throw no stripes on the floor (Ayman: not logical)
   }
 
   // the galleries: closed rooms, lit from a ceiling panel and by a lamp on every painting
