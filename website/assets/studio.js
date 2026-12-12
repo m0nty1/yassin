@@ -14,6 +14,120 @@ const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 root.classList.add(touch ? 'touch' : 'mouse');
 
+// ---------- looks ----------
+// the same building can be dressed five ways: its floor, its walls, its obelisks and its light. Ayman chose look 1, Limestone morning (Dec 2026); ?look=0 shows the old white-and-oak museum, ?look=2..5 the other options
+const SKINS = {
+  1: { name: 'Limestone morning', exp: 1.08, bg: '#CFDCE6', fog: [40, 420],
+    sky: ['#7FA6CC', '#B9D0E2', '#EFE6D6'], cloud: ['255,255,255', '255,250,240', .5, 160],
+    hemi: ['#F4F6FA', '#D9CCB6', 2.45], sun: ['#FFE9C8', 3.4, .52, .5, 34],
+    wall: ['#FFFBF3', 'ashlar'], floor: { kind: 'limestone', tile: [2.4, 2.4], rough: .62 },
+    gravel: ['#E4D9C4', .35], obelisk: 'limestone', pool: .85, glow: .3 },
+  2: { name: 'White marble', exp: 1, bg: '#DDE3E8', fog: [40, 420],
+    sky: ['#AEBCC9', '#D3DAE0', '#F1F2F2'], cloud: ['255,255,255', '236,240,244', .45, 300],
+    hemi: ['#FFFFFF', '#D6D9DC', 2.2], sun: ['#FFF7EA', 1.5, .35, .3, 34],
+    wall: ['#FFFFFF', 'smooth'], floor: { kind: 'marble', tile: [2.4, 2.4], rough: .16, env: .55 },
+    gravel: ['#E6E3DC', .25], obelisk: 'marble', pool: .7, glow: .2 },
+  3: { name: 'Golden hour', exp: 1.02, bg: '#EBD3B8', fog: [34, 380],
+    sky: ['#6E8DB2', '#E9C6A4', '#FFE2BC'], cloud: ['255,206,160', '255,232,200', .6, 220],
+    hemi: ['#F8EEE2', '#CDB79C', 1.8], sun: ['#FFD3A0', 3.3, .95, .16, 27],
+    wall: ['#FFF8EC', 'lime'], floor: { kind: 'chevron', tile: [1.6, 1.6], rough: .48 },
+    gravel: ['#E6DAC6', .35], obelisk: 'sandstone', pool: 1, glow: .45 },
+  4: { name: 'Evening', exp: 1, bg: '#232B3A', fog: [30, 300],
+    sky: ['#0E1524', '#27334A', '#8A6A5C'], cloud: ['20,26,40', '120,110,120', .35, 120], stars: 900,
+    hemi: ['#C4C8D4', '#8A7A68', 1.05], sun: ['#C9D4EE', .5, .4, .45, 34],
+    wall: ['#FFFDF8', 'smooth'], floor: { kind: 'walnut', tile: [2.2, 5.2], rough: .24, env: .25 },
+    gravel: ['#B9AF9E', .3], obelisk: 'basalt', pool: 1.6, glow: 1, dim: .3, city: '#3A4252', uplight: 1 },
+  5: { name: 'Soft grey', exp: 1.06, bg: '#D5D6D4', fog: [36, 400],
+    sky: ['#B4B8BB', '#D2D4D3', '#E9E8E4'], cloud: ['245,245,243', '190,194,198', .3, 320],
+    hemi: ['#FBFBFA', '#CFCAC2', 2.75], sun: ['#FFF4E2', .95, .4, .4, 34],
+    wall: ['#F3EFE8', 'smooth'], floor: { kind: 'cement', tile: [6, 6], rough: .42, env: .2 },
+    gravel: ['#D6D2CA', .25], obelisk: 'granite', pool: .8, glow: .28 }
+};
+const LOOK_Q = new URLSearchParams(location.search).get('look'), LOOK_N = LOOK_Q != null ? +LOOK_Q : +(window.STUDIO_LOOK || 1), LOOK = SKINS[LOOK_N] || null;
+const mkRnd = s0 => { let s = s0; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+// every stone and board below is drawn so that its edges meet when it repeats
+function lookFloor(kind, g, w, h) {
+  const rnd = mkRnd(11);
+  const mottle = (n, cols, r0, r1, a) => { for (let i = 0; i < n; i++) { const x = rnd() * w, y = rnd() * h, r = r0 + rnd() * r1, c = cols[i % cols.length]; for (let ox = -w; ox <= w; ox += w) for (let oy = -h; oy <= h; oy += h) { if (x + ox + r < 0 || x + ox - r > w || y + oy + r < 0 || y + oy - r > h) continue; const q = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); q.addColorStop(0, `rgba(${c},${a * (.4 + rnd() * .6)})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2); } } };
+  const grainDots = (n, cols, a) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${cols[i % cols.length]},${a * rnd()})`; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 1.6, 1 + rnd() * 1.6); } };
+  if (kind === 'limestone') {          // honed cream limestone in long slabs, laid down the hall with staggered ends
+    g.fillStyle = '#E9DFCB'; g.fillRect(0, 0, w, h);
+    const nc = 4, cw = w / nc, sl = h / 2;
+    for (let c = 0; c < nc; c++) for (let r = -1; r < 2; r++) { const y = r * sl + (c % 2 ? sl / 2 : 0), L = 86 + rnd() * 3.2; g.fillStyle = `hsl(${38 + rnd() * 4},${30 + rnd() * 6}%,${L}%)`; g.fillRect(c * cw, y, cw, sl); }
+    mottle(70, ['255,250,238', '196,180,150'], 30, 110, .1); grainDots(9000, ['150,132,104', '255,252,244'], .16);
+    for (let i = 0; i < 26; i++) { const y = rnd() * h, x = rnd() * w; g.strokeStyle = `rgba(168,148,116,${.05 + rnd() * .06})`; g.lineWidth = .6 + rnd(); g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + 20, y + 30 + rnd() * 40, x - 20, y + 80, x + (rnd() - .5) * 30, y + 120 + rnd() * 80); g.stroke(); }
+    for (let c = 0; c < nc; c++) { g.fillStyle = 'rgba(120,104,80,.34)'; g.fillRect(c * cw - 1, 0, 2, h); g.fillStyle = 'rgba(255,252,244,.35)'; g.fillRect(c * cw + 1, 0, 1, h); for (let r = -1; r < 3; r++) { const y = r * sl + (c % 2 ? sl / 2 : 0); g.fillStyle = 'rgba(120,104,80,.34)'; g.fillRect(c * cw, y - 1, cw, 2); } }
+  } else if (kind === 'marble') {      // white marble in square slabs, with soft grey veins that wander across each one
+    g.fillStyle = '#F4F3F1'; g.fillRect(0, 0, w, h);
+    mottle(60, ['255,255,255', '206,210,216'], 50, 160, .16);
+    g.lineCap = 'round';
+    for (let i = 0; i < 20; i++) {
+      let x = rnd() * w, y = rnd() * h; const ang = -.6 + rnd() * .5, big = i < 7, a = big ? .3 + rnd() * .14 : .14 + rnd() * .08;
+      for (let ox = -w; ox <= w; ox += w) for (let oy = -h; oy <= h; oy += h) {
+        const r2 = mkRnd(100 + i); let px = x + ox, py = y + oy;
+        g.shadowColor = `rgba(120,126,136,${a})`; g.shadowBlur = big ? 22 : 8; g.strokeStyle = `rgba(128,134,144,${a})`; g.lineWidth = big ? 4 + r2() * 7 : 2;
+        g.beginPath(); g.moveTo(px, py);
+        for (let k = 0; k < 9; k++) { const d = 70 + r2() * 130, t = ang + (r2() - .5) * 1.1; px += Math.cos(t) * d; py += Math.sin(t) * d; g.lineTo(px, py); }
+        g.stroke();
+      }
+    }
+    g.shadowBlur = 0; g.shadowColor = 'transparent';
+    for (let k = 0; k < 2; k++) { g.fillStyle = 'rgba(136,140,148,.3)'; g.fillRect(k * w / 2 - 1, 0, 1.6, h); g.fillRect(0, k * h / 2 - 1, w, 1.6); }
+  } else if (kind === 'chevron') {     // oak laid in chevrons: short boards meeting in points all the way down the hall
+    g.fillStyle = '#B98F5F'; g.fillRect(0, 0, w, h);
+    const nc = 4, cw = w / nc, st = h / 16;
+    for (let c = 0; c < nc; c++) for (let k = -18; k < 18; k++) {
+      const up = c % 2 === 0, x0 = c * cw, y0 = k * st, dy = up ? -cw : cw, L = 58 + rnd() * 9, hue = 29 + rnd() * 4;
+      g.save(); g.beginPath(); g.rect(x0, 0, cw, h); g.clip();
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + cw, y0 + dy); g.lineTo(x0 + cw, y0 + dy + st); g.lineTo(x0, y0 + st); g.closePath();
+      g.fillStyle = `hsl(${hue},30%,${L + 6}%)`; g.fill();
+      g.save(); g.clip();
+      for (let j = 0; j < 9; j++) { const t = rnd() * st; g.strokeStyle = rnd() < .7 ? `rgba(92,58,28,${.04 + rnd() * .07})` : `rgba(255,236,206,${.04 + rnd() * .06})`; g.lineWidth = .7 + rnd() * 1.6; g.beginPath(); g.moveTo(x0, y0 + t); g.lineTo(x0 + cw, y0 + dy + t + (rnd() - .5) * 3); g.stroke(); }
+      g.restore();
+      g.strokeStyle = 'rgba(58,36,16,.5)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + cw, y0 + dy); g.stroke();
+      g.restore();
+    }
+    for (let c = 0; c < nc; c++) { g.fillStyle = 'rgba(58,36,16,.5)'; g.fillRect(c * cw - 1, 0, 2, h); }
+  } else if (kind === 'walnut') {      // dark walnut boards, oiled, so the lamps lie on them
+    const n = 12, bw = w / n;
+    for (let i = 0; i < n; i++) {
+      let y = -rnd() * h * .5;
+      while (y < h) {
+        const len = h * (.3 + rnd() * .3);
+        g.fillStyle = `hsl(${22 + rnd() * 5},${28 + rnd() * 8}%,${30 + rnd() * 6}%)`; g.fillRect(i * bw, y, bw, len);
+        for (let k = 0; k < 60; k++) { const gx = i * bw + rnd() * bw, a = .04 + rnd() * .08, y0 = y + rnd() * len * .5, l2 = len * (.25 + rnd() * .75); g.strokeStyle = rnd() < .6 ? `rgba(20,10,4,${a})` : `rgba(190,140,96,${a * .7})`; g.lineWidth = .7 + rnd() * 1.6; g.beginPath(); g.moveTo(gx, y0); g.bezierCurveTo(gx + (rnd() - .5) * 9, y0 + l2 * .3, gx + (rnd() - .5) * 9, y0 + l2 * .7, gx + (rnd() - .5) * 5, y0 + l2); g.stroke(); }
+        g.fillStyle = 'rgba(10,6,2,.6)'; g.fillRect(i * bw, y + len - 1.5, bw, 2.5); y += len;
+      }
+      g.fillStyle = 'rgba(10,6,2,.55)'; g.fillRect(i * bw - 1, 0, 2.5, h);
+    }
+  } else {                              // poured micro-cement: one seamless pale grey surface with slow clouds in it
+    g.fillStyle = '#D9D7D2'; g.fillRect(0, 0, w, h);
+    mottle(150, ['240,239,235', '176,174,168', '226,222,214'], 60, 240, .13); grainDots(14000, ['120,118,112', '255,255,255'], .1);
+  }
+}
+function lookWall(kind, g, w, h) {
+  const rnd = mkRnd(5);
+  g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h);
+  if (kind === 'ashlar') {             // big dressed stone blocks with hair-thin joints
+    for (let r = 0; r < 2; r++) for (let c = -1; c < 2; c++) { const x = c * w + (r ? w / 2 : 0), y = r * h / 2, v = 244 + rnd() * 10; g.fillStyle = `rgb(${v},${v - 1},${v - 4})`; g.fillRect(x, y, w, h / 2); }
+    for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${i % 2 ? '150,140,124' : '255,255,255'},${.07 * rnd()})`; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd()); }
+    for (let r = 0; r < 2; r++) { const y = r * h / 2; g.fillStyle = 'rgba(132,120,100,.3)'; g.fillRect(0, y, w, 1.6); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(0, y + 1.6, w, 1.2); const x = r ? w / 2 : 0; g.fillStyle = 'rgba(132,120,100,.26)'; g.fillRect(x, y, 1.6, h / 2); }
+  } else if (kind === 'lime') {        // hand-brushed limewash: broad soft strokes, barely there
+    for (let i = 0; i < 260; i++) { const x = rnd() * w, y = rnd() * h, rw = 30 + rnd() * 90, rh = 8 + rnd() * 22; g.fillStyle = `rgba(${i % 3 ? '214,202,184' : '255,255,255'},${.03 + rnd() * .04})`; for (let ox = -w; ox <= w; ox += w) for (let oy = -h; oy <= h; oy += h) { g.beginPath(); g.ellipse(x + ox, y + oy, rw, rh, (rnd() - .5) * .5, 0, 7); g.fill(); } }
+  } else {                              // smooth fine plaster
+    for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(${i % 2 ? '160,154,146' : '255,255,255'},${.045 * rnd()})`; g.fillRect(rnd() * w, rnd() * h, 1 + rnd(), 1 + rnd()); }
+  }
+}
+function lookStone(kind, g, w, h) {
+  const rnd = mkRnd(23);
+  const dots = (n, list) => { for (let i = 0; i < n; i++) { const d = list[i % list.length], r = d[2] + rnd() * d[3], x = rnd() * w, y = rnd() * h; g.fillStyle = `rgba(${d[0]},${d[1] * (.4 + rnd() * .6)})`; g.beginPath(); g.ellipse(x, y, r * (d[4] || 1), r, rnd() * 3, 0, 7); g.fill(); } };
+  if (kind === 'granite') { g.fillStyle = '#C99A8E'; g.fillRect(0, 0, w, h); dots(16000, [['92,60,58', .55, .8, 1.8], ['238,214,204', .6, .9, 2.2], ['40,34,36', .6, .6, 1.3], ['176,120,110', .5, 1.2, 2.6]]); }
+  else if (kind === 'basalt') { g.fillStyle = '#26272A'; g.fillRect(0, 0, w, h); dots(9000, [['120,124,132', .35, .5, 1.1], ['8,8,10', .5, .8, 2], ['70,72,78', .3, .6, 1.4]]); }
+  else if (kind === 'sandstone') { g.fillStyle = '#DDBE92'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 3 + rnd() * 9) { g.fillStyle = `rgba(${rnd() < .5 ? '150,108,62' : '255,236,200'},${.05 + rnd() * .1})`; g.fillRect(0, y, w, 1 + rnd() * 5); } dots(7000, [['140,100,60', .2, .5, 1.1], ['255,240,210', .3, .5, 1.2]]); }
+  else if (kind === 'marble') { lookFloor('marble', g, w, h); }
+  else { g.fillStyle = '#EFE5D2'; g.fillRect(0, 0, w, h); dots(9000, [['170,150,120', .16, .5, 1.2], ['255,252,244', .4, .6, 1.4], ['196,180,150', .1, 3, 9, 3]]); }
+}
+
 // ---------- renderer ----------
 let renderer;
 try {
@@ -23,7 +137,7 @@ try {
 }
 let PR = Math.min(devicePixelRatio, 1.5); renderer.setPixelRatio(PR);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1;
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = LOOK ? LOOK.exp : 1;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;   // the building never moves: shadows are redrawn only now and then, for the people walking
 let shadowEvery = touch ? 0 : 3, frameNo = 0, slow = 0, quality = 0;
@@ -31,15 +145,15 @@ root.prepend(renderer.domElement);
 renderer.domElement.setAttribute('aria-label', T('A 3D walk through the studio'));
 
 const scene = new THREE.Scene();
-const BG = new THREE.Color('#AEB4B9');
+const BG = new THREE.Color(LOOK ? LOOK.bg : '#AEB4B9');
 scene.background = BG;
-scene.fog = new THREE.Fog(BG, 26, 260);
+scene.fog = LOOK ? new THREE.Fog(BG, LOOK.fog[0], LOOK.fog[1]) : new THREE.Fog(BG, 26, 260);
 const camera = new THREE.PerspectiveCamera(70, 1, .05, 600);
 const EYE = 1.6;
 
 // soft light from everywhere, warmed from below by the wooden floor, and daylight falling through the hall roof
-const hemi = new THREE.HemisphereLight('#E6EAEE', '#AFA392', 1.9); scene.add(hemi);
-const sun = new THREE.DirectionalLight('#FFEAD0', 3.1); sun.castShadow = true; scene.add(sun); scene.add(sun.target);
+const hemi = LOOK ? new THREE.HemisphereLight(...LOOK.hemi) : new THREE.HemisphereLight('#E6EAEE', '#AFA392', 1.9); scene.add(hemi);
+const sun = LOOK ? new THREE.DirectionalLight(LOOK.sun[0], LOOK.sun[1]) : new THREE.DirectionalLight('#FFEAD0', 3.1); sun.castShadow = true; scene.add(sun); scene.add(sun.target);
 
 // ---------- textures drawn in code ----------
 function canvasTex(w, h, draw, repeat) {
@@ -49,7 +163,7 @@ function canvasTex(w, h, draw, repeat) {
   return t;
 }
 // oak floor: narrow boards laid down the length of the hall, close in tone, with fine grain and the odd knot
-const wood = canvasTex(touch ? 1024 : 2048, touch ? 1024 : 2048, (g, w, h) => {
+const woodDraw = (g, w, h) => {
   let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const n = 12, bw = w / n;
   for (let i = 0; i < n; i++) {
@@ -70,18 +184,20 @@ const wood = canvasTex(touch ? 1024 : 2048, touch ? 1024 : 2048, (g, w, h) => {
     }
     g.fillStyle = 'rgba(52,32,14,.45)'; g.fillRect(i * bw - 1, 0, 2.5, h);
   }
-}, true);
+};
+const wood = canvasTex(touch ? 1024 : 2048, touch ? 1024 : 2048, LOOK ? (g, w, h) => lookFloor(LOOK.floor.kind, g, w, h) : woodDraw, true);
 wood.anisotropy = 8;
+const oakTex = LOOK ? canvasTex(1024, 1024, woodDraw, true) : wood;   // the oak of the frames and benches stays oak, whatever the floor is
 // the textures of everything else: trowelled plaster, mown grass, gravel, slow water
 const speck = (seed, base, dots, n = 9000) => canvasTex(512, 512, (g, w, h) => {
   let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   g.fillStyle = base; g.fillRect(0, 0, w, h);
   for (let i = 0; i < n; i++) { const d = dots[i % dots.length], x = rnd() * w, y = rnd() * h, r = d[2] + rnd() * d[3]; g.fillStyle = `rgba(${d[0]},${d[1] * (.4 + rnd() * .6)})`; g.beginPath(); g.ellipse(x, y, r * (d[4] || 1), r, rnd() * 3, 0, 7); g.fill(); if (x < 8 || y < 8) { g.beginPath(); g.ellipse(x + (x < 8 ? w : 0), y + (y < 8 ? h : 0), r * (d[4] || 1), r, 0, 0, 7); g.fill(); } }
 }, true);
-const plasterTex = speck(3, '#FBFAF7', [['150,144,134', .05, .5, 1.1], ['255,255,255', .6, .7, 1.6], ['170,164,154', .04, .6, 1.3, 3]], 9000);
+const plasterTex = LOOK ? canvasTex(1024, 1024, (g, w, h) => lookWall(LOOK.wall[1], g, w, h), true) : speck(3, '#FBFAF7', [['150,144,134', .05, .5, 1.1], ['255,255,255', .6, .7, 1.6], ['170,164,154', .04, .6, 1.3, 3]], 9000);
 const limeTex = speck(21, '#F8F4EC', [['205,196,180', .05, 7, 26, 2.6], ['255,255,255', .55, .7, 1.6], ['150,140,124', .07, .5, 1.2], ['222,214,200', .08, 2, 5, 4]], 8000);
 const grassTex = speck(9, '#66744E', [['48,62,36', .35, .8, 2.2], ['128,142,92', .3, .7, 1.8], ['84,100,60', .2, 8, 26]], 12000);
-const gravelTex = speck(13, '#CBC4B6', [['120,112,100', .4, .8, 1.8], ['238,234,226', .5, .8, 1.8], ['160,152,140', .3, 1.5, 3]], 12000);
+const GK = LOOK ? LOOK.gravel[1] : 1, gravelTex = speck(13, LOOK ? LOOK.gravel[0] : '#CBC4B6', [['120,112,100', .4 * GK, .8, 1.8], ['238,234,226', .5 * GK, .8, 1.8], ['160,152,140', .3 * GK, 1.5, 3]], 12000);
 const waterTex = speck(17, '#61747D', [['214,224,230', .16, .5, 1, 18], ['40,56,66', .2, .6, 1.2, 22], ['96,116,126', .2, 6, 14, 4]], 5000);
 // lets one texture run across every wall at the same size, whatever the shape of the wall, by placing it in the world rather than on the surface
 function worldTex(mat, tex, scale) {
@@ -116,10 +232,12 @@ const glowTex = canvasTex(128, 128, (g, w, h) => { const r = g.createRadialGradi
 // an overcast sky: a grey sheet with heavier and lighter cloud drifting through it
 const skyTex = canvasTex(2048, 1024, (g, w, h) => {
   let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const l = g.createLinearGradient(0, 0, 0, h * .55); l.addColorStop(0, '#77808A'); l.addColorStop(.6, '#A2A9B0'); l.addColorStop(1, '#C3C7CA'); g.fillStyle = l; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 520; i++) {
+  const l = g.createLinearGradient(0, 0, 0, h * .55); const SK = LOOK ? LOOK.sky : ['#77808A', '#A2A9B0', '#C3C7CA'], CL = LOOK ? LOOK.cloud : ['70,78,88', '226,229,232', 1, 520];
+  l.addColorStop(0, SK[0]); l.addColorStop(.6, SK[1]); l.addColorStop(1, SK[2]); g.fillStyle = l; g.fillRect(0, 0, w, h);
+  if (LOOK && LOOK.stars) for (let i = 0; i < LOOK.stars; i++) { const y = rnd() * h * .42; g.fillStyle = `rgba(255,250,236,${(.25 + rnd() * .6) * (1 - y / (h * .46))})`; g.fillRect(rnd() * w, y, 1 + rnd() * 1.2, 1 + rnd() * 1.2); }
+  for (let i = 0; i < CL[3]; i++) {
     const y = rnd() * rnd() * h * .52 + rnd() * 20, x = rnd() * w, r = 40 + rnd() * 150 * (.35 + y / (h * .5)), dark = rnd() < .55;
-    const c = dark ? '70,78,88' : '226,229,232', a = dark ? .1 + rnd() * .12 : .08 + rnd() * .12;
+    const c = dark ? CL[0] : CL[1], a = (dark ? .1 + rnd() * .12 : .08 + rnd() * .12) * CL[2];
     [0, -w, w].forEach(o => { const q = g.createRadialGradient(x + o, y, 0, x + o, y, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.save(); g.translate(0, y); g.scale(1, .42); g.translate(0, -y); g.fillRect(x + o - r, y - r, r * 2, r * 2); g.restore(); });
   }
 });
@@ -156,9 +274,9 @@ const works = [], clickables = [];
 const CATS = { egypt: T('Ancient Egypt'), people: T('People'), places: T('Places'), flowers: T('Flowers'), animals: T('Animals'), dreams: T('Dreams'), stories: T('Stories') };
 let floorMesh, COLL = [], spawn, logoTick = null, juke = null;
 const PACK = window.STUDIO_PACK || null;
-const WHITE = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9' }), plasterTex, .42);
+const WHITE = worldTex(new THREE.MeshLambertMaterial({ color: (LOOK ? LOOK.wall[0] : '#FFFDF9') }), plasterTex, .42);
 const SOFFIT = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFFFF' }), plasterTex, .42);
-const WALL2 = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', side: THREE.DoubleSide }), plasterTex, .42);
+const WALL2 = worldTex(new THREE.MeshLambertMaterial({ color: (LOOK ? LOOK.wall[0] : '#FFFDF9'), side: THREE.DoubleSide }), plasterTex, .42);
 const PEBBLE = new THREE.MeshStandardMaterial({ color: '#F3F0EA', roughness: .28 });
 const GLASS = new THREE.MeshBasicMaterial({ color: '#DCE8EE', transparent: true, opacity: .1, depthWrite: false, side: THREE.DoubleSide });
 const OAK = new THREE.MeshLambertMaterial({ color: '#B88D5E' }), DARK = new THREE.MeshLambertMaterial({ color: '#2B2A28' });
@@ -242,7 +360,7 @@ function garden(S, X1, zc) {
   flat(6, 70, 0, -.03, N.lobby + 36, gv);           // the path to the door
   flat(3.5, 1100, 58, -.03, zc, gv2);               // the walk along the water
   cityTex.repeat.set(3, 1);
-  const city = new THREE.Mesh(new THREE.PlaneGeometry(1100, 46), new THREE.MeshBasicMaterial({ map: cityTex, transparent: true, fog: false, opacity: .85 }));
+  const city = new THREE.Mesh(new THREE.PlaneGeometry(1100, 46), new THREE.MeshBasicMaterial({ map: cityTex, transparent: true, fog: false, opacity: .85, color: LOOK && LOOK.city || '#FFFFFF' }));
   city.rotation.y = -Math.PI / 2; city.position.set(256, 21, zc); scene.add(city);
   // palms and round trees, scattered, thick along the water
   let s = 77; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -285,12 +403,13 @@ async function build() {
 
   // floor: oak boards under everything
   const fw = (X1 + 2) * 2, fl = L + N.lobby + 4, zc = (N.lobby - L) / 2;
-  const fg = new THREE.PlaneGeometry(fw, fl); wood.repeat.set(fw / 2.2, fl / 5.2);
-  floorMesh = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: wood, roughness: .5, metalness: 0 }));
+  const fg = new THREE.PlaneGeometry(fw, fl), FT = LOOK ? LOOK.floor.tile : [2.2, 5.2]; wood.repeat.set(fw / FT[0], fl / FT[1]);
+  floorMesh = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: wood, roughness: LOOK ? LOOK.floor.rough : .5, metalness: 0 }));
+  if (LOOK && LOOK.floor.env) { skyTex.mapping = THREE.EquirectangularReflectionMapping; floorMesh.material.envMap = skyTex; floorMesh.material.envMapIntensity = LOOK.floor.env; }   // a polished floor carries a faint sheen of the sky
   floorMesh.rotation.x = -Math.PI / 2; floorMesh.position.set(0, 0, zc); floorMesh.receiveShadow = true; scene.add(floorMesh);
 
   // daylight comes down through the hall roof at a slant; one shadow map covers the whole building
-  sun.position.set(.52 * 34, 34, zc + .5 * 34); sun.target.position.set(0, 0, zc);
+  if (LOOK) sun.position.set(LOOK.sun[2] * 34, LOOK.sun[4], zc + LOOK.sun[3] * 34); else sun.position.set(.52 * 34, 34, zc + .5 * 34); sun.target.position.set(0, 0, zc);
   const sc = sun.shadow.camera; sc.up.set(0, 0, -1);
   sc.left = -(X1 + 10); sc.right = X1 + 10; sc.top = fl / 2 + 6; sc.bottom = -(fl / 2 + 40); sc.near = 4; sc.far = 70; sc.updateProjectionMatrix();
   sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 2048 : 4096); sun.shadow.bias = -.0006; sun.shadow.normalBias = .035;
@@ -319,7 +438,8 @@ async function build() {
   const ez = N.lobby;
   box(-W - T, -W, 0, N.h, ez, ez + T); box(W, W + T, 0, N.h, ez, ez + T);
   {
-    const stone = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', emissive: '#FFF3DC', emissiveIntensity: .2 }), plasterTex, .42), gold = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .38, metalness: .35 });
+    const OB = LOOK && LOOK.obelisk, obTex = OB && canvasTex(1024, 1024, (g, w, h) => lookStone(OB, g, w, h), true), polished = OB === 'marble' || OB === 'basalt' || OB === 'granite';
+    const stone = OB ? worldTex(new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: polished ? .3 : .85, metalness: 0, emissive: '#000000', emissiveIntensity: 0 }), obTex, OB === 'marble' ? .22 : .5) : worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', emissive: '#FFF3DC', emissiveIntensity: .2 }), plasterTex, .42), gold = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .38, metalness: .35 });
     const q = Math.PI / 4, r2 = Math.SQRT2 / 2, OH = 15, y0 = 1.3, HB = .8, HT = .5, hwAt = y => HB - (HB - HT) * (y - y0) / OH, lean = Math.atan((HB - HT) / OH);
     [-1, 1].forEach(sd => {
       const x = sd * (W + T / 2), z = ez + T + 1.1, G = new THREE.Group(); G.position.set(x, 0, z);
@@ -380,7 +500,7 @@ async function build() {
     };
     const LIN = new THREE.MeshLambertMaterial({ color: '#E9DFC8' });
     // each board sits in a thin oak frame, the same wood as the floor, with a small brass-and-black lamp over it throwing a warm pool on the wall
-    const bw = wood.clone(); bw.repeat.set(.05, .25); bw.offset.set(.03, 0); bw.needsUpdate = true;
+    const bw = oakTex.clone(); bw.repeat.set(.05, .25); bw.offset.set(.03, 0); bw.needsUpdate = true;
     const BFR = new THREE.MeshStandardMaterial({ map: bw, color: '#FFFFFF', roughness: .5 }), LAMPM = new THREE.MeshStandardMaterial({ color: '#2B2A28', roughness: .45, metalness: .4 });
     const poolTex = canvasTex(256, 512, (g, w, h) => {                  // a soft cone of light, from the lamp at the top down over the board
       const im = g.createImageData(w, h);
@@ -845,7 +965,8 @@ async function build() {
   const frameMat = new THREE.MeshLambertMaterial({ color: '#FFFFFF' });
   const dropMat = new THREE.MeshBasicMaterial({ map: dropTex, transparent: true, depthWrite: false, opacity: .9 });
   const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, toneMapped: false, opacity: 1 });
-  const glowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, toneMapped: false, opacity: .42 });
+  if (LOOK) { poolMat.opacity = Math.min(1, LOOK.pool); if (LOOK.pool > 1) { poolMat.blending = THREE.AdditiveBlending; poolMat.opacity = LOOK.pool - 1; } }
+  const glowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, toneMapped: false, opacity: LOOK ? LOOK.glow : .42 });
   const lampG = new THREE.CylinderGeometry(.045, .055, .17, 14).rotateX(Math.PI / 2), lamps = new THREE.InstancedMesh(lampG, DARK, S.works.length);
   const stemG = new THREE.CylinderGeometry(.008, .008, 1, 6).translate(0, .5, 0), stems = new THREE.InstancedMesh(stemG, DARK, S.works.length), D = new THREE.Object3D();
   let loaded = 0;
@@ -914,9 +1035,11 @@ async function build() {
   // start in the low lobby, looking down the hall at the far wall
   spawn = { x: 0, z: N.lobby + T + 17.6 + 9 };                                    // you arrive in the garden: it is the gate of the museum
   pos.set(spawn.x, EYE, spawn.z); yaw = 0; pitch = 0;
-  const at = (new URLSearchParams(location.search).get('at') || '').split(',').map(Number);  // ?at=x,z,degrees starts you somewhere else
+  const at = (new URLSearchParams(location.search).get('at') || window.STUDIO_AT || '').split(',').map(Number);  // ?at=x,z,degrees starts you somewhere else
   if (at.length >= 2 && at.every(isFinite)) { pos.set(at[0], EYE, at[1]); yaw = (at[2] || 0) * Math.PI / 180; }
   if (at.length >= 2 && at.every(isFinite) && new URLSearchParams(location.search).get('with')) { const a = pos.clone(); pos.x -= Math.sin(yaw) * 1.8; pos.z -= Math.cos(yaw) * 1.8; if (crosses(a, pos)) pos.copy(a); else yaw += Math.PI; collide(pos); }   // a few steps in front of the friend who invited you, facing them
+  if (LOOK && LOOK.dim) { const seen = new Set(); scene.traverse(o => { const m = o.material; if (m && m.emissive && !seen.has(m) && !(m.userData && m.userData.keep)) { seen.add(m); m.emissiveIntensity *= LOOK.dim; } }); }   // in the evening nothing glows by itself but the lamps
+  window.studioWhere = () => [pos.x.toFixed(2), pos.z.toFixed(2), (yaw * 180 / Math.PI).toFixed(1)].join(',');
   pump(); progress();
 }
 
