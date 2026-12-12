@@ -136,7 +136,7 @@ AR = {
     'Send it to a friend. The link opens this piece.': 'ابعتها لصاحبك. اللينك هيفتح القطعة دي.',
     'Paintings you can wear': 'لوحات تتلبس',
     'Pick a piece from the ring, then try it on here.': 'اختار قطعة من الحلقة، وجربها هنا.', 'Try it on': 'جربها', 'Look in the mirror': 'بص في المراية',
-    'See it in the shop': 'شوفها في المتجر', 'Take it off': 'اقلعها', 'Piece': 'القطعة', 'Picked by': 'اختارها',
+    'See it in the shop': 'شوفها في المتجر', 'Take it off': 'اقلعها', 'See yourself': 'شوف نفسك', 'Back to your own eyes': 'ارجع لعينك', 'Turn the camera': 'لف الكاميرا', 'Piece': 'القطعة', 'Picked by': 'اختارها',
     'See the whole line.': 'شوف الخط كله.', '{title}. Picked by {name}.': '{title}. اختارها {name}.', '{title}.': '{title}.',
     '{title} from YASSIN. Every piece is painted by hand.': '{title} من ياسين. كل قطعة مرسومة بالإيد.',
     'Your look, <em>painted by hand.</em>': 'لبسك، <em>مرسوم بالإيد.</em>',

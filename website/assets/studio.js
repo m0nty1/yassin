@@ -1615,6 +1615,7 @@ function frame(t) {
   marker.material.opacity *= walkTo ? .985 : .85;
   camera.position.copy(pos);
   camera.rotation.set(pitch, yaw, 0, 'YXZ');
+  if (wear) wear.cam(pos, yaw, pitch);
   if (locked) {
     const h = pick(innerWidth / 2, innerHeight / 2);
     root.classList.toggle('aiming', !!(h && (h.work || h.wear)));
@@ -1627,7 +1628,7 @@ build().then(() => {
   // the clothing gallery: the pieces on the turning ring, the mirror, and trying a piece on
   if (wearAt && !PACK && (window.STUDIO_WEAR || []).length) import('./wear.js').then(m => {
     wear = m.default({
-      THREE, scene, camera, renderer, room: wearAt, items: window.STUDIO_WEAR, clickables, blob, canvasTex, visitor, look: me.c, touch, reduceMotion, root, T,
+      THREE, scene, camera, renderer, room: wearAt, items: window.STUDIO_WEAR, clickables, blob, canvasTex, visitor, crosses, look: me.c, touch, reduceMotion, root, T,
       go: (p, y, pt) => { walkTo = null; if (focus) unfocus(); let d = y - yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); tween({ p: new THREE.Vector3(p.x, EYE, p.z), yaw: yaw + d, pitch: pt }, 1200); },
       unlock: () => { if (locked) document.exitPointerLock(); }
     });
