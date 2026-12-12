@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the press kit that the Press page offers: kit/yassin-press-kit.pdf (English pages, then Arabic) and kit/yassin-press-kit.zip (the PDF with the photos, marks and paintings as files).
+"""Makes the press kit that the Press page offers: kit/yassin-press-kit-en.pdf, kit/yassin-press-kit-ar.pdf and kit/yassin-press-kit.zip (the PDF with the photos, marks and paintings as files).
 Run from website/: python3 kit/make_kit.py  (needs Node with Playwright for the PDF). Then run build.py, so the page shows the new file size.
 The words are in WORDS below; the list of exhibitions is website/cv.json; the press names come from website/press.json."""
 import json, pathlib, subprocess, sys, zipfile, base64, tempfile
@@ -13,7 +13,10 @@ PAINTINGS = ['site-whale', 'ART-0060', 'ART-0053', 'ART-0074', 'ART-0107', 'ART-
 
 def data(p, mime): return f'data:{mime};base64,' + base64.b64encode(p.read_bytes()).decode()
 
-PDF = HERE / 'yassin-press-kit.pdf'
+PDFS = {'en': HERE / 'yassin-press-kit-en.pdf', 'ar': HERE / 'yassin-press-kit-ar.pdf'}
+# the outlets whose logo the site already shows (img/press/<file>.png), and the name each one covers in press.json
+OUTLETS = [('reuters', 'Reuters'), ('ap', 'Associated Press'), ('ft', 'Financial Times'), ('euronews', 'Euronews'), ('voa', 'Voice of America'), ('africanews', 'Africanews'), ('mcd', 'Monte Carlo Doualiya'), ('youm7', 'Youm7'),
+           ('merip', 'MERIP'), ('inkstick', 'Inkstick'), ('raseef22', 'Raseef22'), ('qantara', 'Qantara.de'), ('manassa', 'Al Manassa'), ('dailysabah', 'Daily Sabah'), ('arabnews', 'Arab News'), ('drawingcenter', 'The Drawing Center')]
 WHATSAPP = '+20 103 073 3181'
 SOCIAL = [('Instagram', '@yassindraws'), ('TikTok', '@yassindraw'), ('YouTube', '@yassindraws'), ('Facebook', 'yassin1911'), ('X', '@yassindraws')]
 SHOTS = [('img/clothes/6287.jpg', 'Night Swirl Jacket')]
@@ -35,7 +38,7 @@ WORDS = {
     know='Good to know', know_l=['Shown in New York in 2019, at The Drawing Center and at apexart.', 'A museum bought one of his paintings in 2023.', 'One painting was seen three million times in a single day.', '«141», a film about him by Saif Eldouh, travelled to festivals in Spain, France and Lebanon.', 'Close to a million people follow him on TikTok.'],
     works='Paintings', works_h='A few <em>paintings</em>', works_n='All the paintings: yassindraw.com/website/works.html',
     cv='Exhibitions, festivals, live painting', cv_h='Where his work <em>has been</em>',
-    press='Press', press_h='On screen <em>and in print</em>', tv='TV and radio', pr='Newspapers and sites',
+    press='Press', press_h='On screen <em>and in print</em>', tv='As seen in', pr='Also on',
     wear='YASSIN clothing', wear_p='Jackets, denim and tees painted by hand, one by one. No two are the same.',
     order='Order a painting', order_p='Yassin paints on order: a canvas, a wall, a ceiling or a piece of clothing. Delivered in Egypt and the Gulf.',
     contact='Contact', contact_h='Write <em>to us</em>', site='Website', wa='WhatsApp', credit='Please credit', credit_v='YASSIN (Yassin Mohamed), yassindraw.com',
@@ -49,7 +52,7 @@ WORDS = {
     know='معلومات سريعة', know_l=['رسوماته اتعرضت في نيويورك سنة 2019، في The Drawing Center وفي apexart.', 'متحف اقتنى لوحة من لوحاته سنة 2023.', 'لوحة من لوحاته اتشافت 3 مليون مرة في يوم واحد.', 'فيلم «141» عنه، لسيف الضوح، اتعرض في مهرجانات في إسبانيا وفرنسا ولبنان.', 'قريب من مليون متابع على تيك توك.'],
     works='اللوحات', works_h='شوية من اللوحات', works_n='كل اللوحات: yassindraw.com/website/ar/works.html',
     cv='معارض ومهرجانات ورسم لايف', cv_h='شغله اتعرض فين',
-    press='الصحافة', press_h='على الشاشة وفي الصحافة', tv='تليفزيون وراديو', pr='جرايد ومواقع',
+    press='الصحافة', press_h='على الشاشة وفي الصحافة', tv='اتكلموا عنه', pr='وكمان في',
     wear='هدوم ياسين', wear_p='جواكت وجينز وتيشيرتات مرسومة بالإيد، قطعة قطعة. مفيش قطعتين زي بعض.',
     order='اطلب لوحة', order_p='ياسين بيرسم بالطلب: كانفاس أو حيطة أو سقف أو قطعة هدوم. والتوصيل في مصر والخليج.',
     contact='تواصل', contact_h='اكتبلنا', site='الموقع', wa='واتساب', credit='الكريدت', credit_v='YASSIN (Yassin Mohamed), yassindraw.com',
@@ -86,7 +89,8 @@ ul{list-style:none;margin:0;padding:0}
 .grid figcaption{font:400 12pt/1.3 'Playfair Display',Georgia,serif;margin-top:2mm}.grid small{display:block;font:400 8.6pt/1.4 Inter,sans-serif;color:#6B645A}
 .cv li{display:grid;grid-template-columns:18mm 1fr;padding:4.2mm 0;border-bottom:.2mm solid #DCD4C4}.cv span{color:#6B645A;font-size:10.5pt;padding-top:1.2mm}
 .cv b{font:400 16pt/1.3 'Playfair Display',Georgia,serif;display:block}.cv em{font-style:normal;color:#6B645A;font-size:11pt}
-.names{font:400 13.5pt/1.85 'Playfair Display',Georgia,serif}.names s{text-decoration:none;color:#F2B705;padding:0 1.6mm}
+.lgs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:.2mm solid #DCD4C4;margin-top:-3mm}.lgs div{height:23mm;display:flex;align-items:center;justify-content:center;border-bottom:.2mm solid #DCD4C4;padding:4mm 5mm}.lgs img{max-width:100%;max-height:100%;filter:grayscale(1) contrast(1.1);opacity:.85;mix-blend-mode:multiply}
+.names{font:400 11.5pt/1.8 'Playfair Display',Georgia,serif}.names s{text-decoration:none;color:#F2B705;padding:0 1.6mm}
 .band{background:#F2ECDF;padding:5mm 7mm;font-size:11pt;display:grid;grid-template-columns:34mm 1fr;gap:8mm;align-items:center;margin-top:7mm}.band img{width:34mm;display:block}.band+.band{margin-top:5mm;grid-template-columns:1fr}
 .note{font-size:10pt;color:#6B645A;margin-top:5mm}
 [dir=rtl]{font-family:Alexandria,Tahoma,sans-serif;font-weight:300;line-height:1.8}
@@ -118,7 +122,9 @@ def pages(lang, im):
         return f'<figure><div class="im"><img src="{im[k]}" alt=""></div><figcaption>{(w.get("ar") or tr(w["en"])) if ar else w["en"]}<small>{sub}</small></figcaption></figure>'
     paint = pg(f'<span class="k">{T["works"]}</span><h1>{T["works_h"]}</h1><div class="grid">{"".join(fig(k) for k in PAINTINGS)}</div><p class="note"><span class="ltr">{T["works_n"].split(": ")[1]}</span></p>')
     shows = pg(f'<span class="k">{T["cv"]}</span><h1>{T["cv_h"]}</h1><ul class="cv">{"".join(f"<li><span>{y}</span><div><b>{tr(w)}</b><em>{tr(t)}</em></div></li>" for y, w, t in cv)}</ul>')
-    last = pg(f'<span class="k">{T["press"]}</span><h1>{T["press_h"]}</h1><h3>{T["tv"]}</h3><p class="names ltr">{names(("tv", "radio"))}</p><h3 style="margin-top:7mm">{T["pr"]}</h3><p class="names ltr">{names(("press",))}</p>'
+    have = {n for _, n in OUTLETS}
+    rest = '<s>·</s>'.join(x for x in dict.fromkeys(r[2].split(',')[0].replace('&amp;', '&') for r in press if r[1] in ('tv', 'radio', 'press')) if x not in have)
+    last = pg(f'<span class="k">{T["press"]}</span><h1>{T["press_h"]}</h1><h3>{T["tv"]}</h3><div class="lgs">{"".join(f"<div><img src={im[chr(108) + k]} alt={chr(34)}{n}{chr(34)}></div>" for k, n in OUTLETS)}</div><h3 style="margin-top:6mm">{T["pr"]}</h3><p class="names ltr">{rest}</p>'
               f'<div class="band"><img src="{im["wear"]}" alt=""><div><h3>{T["wear"]}</h3><p style="margin:0">{T["wear_p"]}</p></div></div><div class="band"><div><h3>{T["order"]}</h3><p style="margin:0">{T["order_p"]}</p></div></div>')
     row = lambda a, b, lat=False: f'<dt>{f"<span class=ltr>{a}</span>" if lat else a}</dt><dd><span class="ltr">{b}</span></dd>'
     end = pg(f'<span class="k">{T["contact"]}</span><h1>{T["contact_h"]}</h1><div class="end"><dl class="wide">{row(T["site"], "yassindraw.com")}{row(T["wa"], WHATSAPP)}'
@@ -127,26 +133,28 @@ def pages(lang, im):
     return cover + about + paint + shows + last + end
 
 def biography():
-    """The press kit as one PDF: English, then Arabic."""
+    """The press kit as a PDF, one file in English and one in Arabic."""
     works = {w['id']: w for w in json.load(open(SITE / 'works.json', encoding='utf-8'))}
     im = {'mark': data(SITE / 'assets' / 'mark.svg', 'image/svg+xml'), 'cover': pic(PHOTOS / 'st1.jpg', 1500, 86), 'portrait': pic(PHOTOS / 'st4.jpg', 700), 'wear': pic(SITE / 'img/clothes/6287.jpg', 420), 'end': pic(PHOTOS / 'st6.jpg', 700)}
     for k in PAINTINGS: im[k] = pic(SITE / works[k]['src'], 520)
-    html = ('<!doctype html><html><head><meta charset="utf-8"><title>YASSIN · Press kit</title>'
-            '<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&family=Alexandria:wght@300;400;500&display=swap" rel="stylesheet">'
-            f'<style>{CSS}</style></head><body>{pages("en", im)}{pages("ar", im)}</body></html>')
-    with tempfile.TemporaryDirectory() as d:
-        src = pathlib.Path(d) / 'b.html'; src.write_text(html, encoding='utf-8')
-        js = ("const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();"
-              f"await p.goto('file://{src}',{{waitUntil:'networkidle'}});await p.evaluate(()=>document.fonts.ready);"
-              f"await p.pdf({{path:'{PDF}',format:'A4',printBackground:true,preferCSSPageSize:true}});await b.close()}})()")
-        subprocess.run(['node', '-e', js], check=True)
-    print('wrote', PDF.name, round(PDF.stat().st_size / 1e6, 1), 'MB')
+    for k, _ in OUTLETS: im['l' + k] = data(SITE / 'img' / 'press' / (k + '.png'), 'image/png')
+    for lang, out in PDFS.items():
+        html = (f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><title>YASSIN · {WORDS[lang]["kit"]}</title>'
+                '<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&family=Alexandria:wght@300;400;500&display=swap" rel="stylesheet">'
+                f'<style>{CSS}</style></head><body>{pages(lang, im)}</body></html>')
+        with tempfile.TemporaryDirectory() as d:
+            src = pathlib.Path(d) / 'b.html'; src.write_text(html, encoding='utf-8')
+            js = ("const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();"
+                  f"await p.goto('file://{src}',{{waitUntil:'networkidle'}});await p.evaluate(()=>document.fonts.ready);"
+                  f"await p.pdf({{path:'{out}',format:'A4',printBackground:true,preferCSSPageSize:true}});await b.close()}})()")
+            subprocess.run(['node', '-e', js], check=True)
+        print('wrote', out.name, round(out.stat().st_size / 1e6, 1), 'MB')
 
 def kit():
     works = {w['id']: w for w in json.load(open(SITE / 'works.json', encoding='utf-8'))}
     out = HERE / 'yassin-press-kit.zip'
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_STORED) as z:
-        z.write(PDF, 'YASSIN press kit/YASSIN - press kit (English and Arabic).pdf')
+        z.write(PDFS['en'], 'YASSIN press kit/YASSIN - press kit (English).pdf'); z.write(PDFS['ar'], 'YASSIN press kit/YASSIN - press kit (Arabic).pdf')
         for i in range(1, 8):
             z.write(PHOTOS / f'st{i}.jpg', f'YASSIN press kit/Portraits/yassin-in-his-studio-{i}.jpg')
         for f in sorted(LOGOS.glob('*.png')):
@@ -158,7 +166,7 @@ def kit():
             z.write(SITE / w['src'], f'YASSIN press kit/Paintings/{name}.jpg')
             lines.append(' · '.join(x for x in (w['en'], w.get('ar') or '', w.get('med') or '', w.get('size') or '', str(w.get('year') or '')) if x))
         z.writestr('YASSIN press kit/Read me.txt', 'YASSIN · press kit\n\nYassin Mohamed, Egyptian painter, Cairo.\nhttps://yassindraw.com\n\n'
-                   'Inside: the press kit in English and Arabic (PDF), seven portraits of Yassin in his studio, his marks, and a few paintings.\n\n'
+                   'Inside: the press kit as a PDF, in English and in Arabic, seven portraits of Yassin in his studio, his marks, and a few paintings.\n\n'
                    'Paintings:\n' + '\n'.join('- ' + l for l in lines) + '\n\nPlease credit: YASSIN (Yassin Mohamed), yassindraw.com\n'
                    'Press and collaborations: https://yassindraw.com/website/press.html#collab\n')
     print('wrote', out.name, round(out.stat().st_size / 1e6, 1), 'MB')

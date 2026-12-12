@@ -652,14 +652,14 @@ CV = json.load(open(HERE / 'cv.json', encoding='utf-8'))  # exhibitions, festiva
 KIT = HERE / 'kit' / 'yassin-press-kit.zip'
 def press_kit():
     mb = f'{KIT.stat().st_size / 1e6:.0f} MB' if KIT.exists() else ''
-    pdf = HERE / 'kit' / 'yassin-press-kit.pdf'; pmb = f'{pdf.stat().st_size / 1e6:.0f} MB' if pdf.exists() else ''
+    pdf = HERE / 'kit' / 'yassin-press-kit-en.pdf'; pmb = f'{pdf.stat().st_size / 1e6:.0f} MB' if pdf.exists() else ''
     rows = ''.join(f'<li><span class="yr">{y}</span><b>{w}</b><em>{t}</em></li>' for y, w, t in CV)
     return f'''<section class="kit" id="kit"><div class="wrap kit-grid">
   <div class="kit-l">
     <div class="kicker rv">For galleries, festivals and press</div>
     <h2 class="split">The press kit, <em>in one file.</em></h2>
-    <p class="lede rv">Who Yassin is, his paintings, where his work has been shown and how to reach us. In English and Arabic.</p>
-    <div class="btns rv"><a class="btn fill" href="kit/yassin-press-kit.pdf" target="_blank" rel="noopener" data-kit>Download the press kit<small>PDF · {pmb}</small></a>
+    <p class="lede rv">Who Yassin is, his paintings, where his work has been shown and how to reach us.</p>
+    <div class="btns rv"><a class="btn fill" href="kit/yassin-press-kit-en.pdf" target="_blank" rel="noopener" data-kit>Download the press kit<small>PDF · {pmb}</small></a>
     <a class="btn" href="kit/yassin-press-kit.zip" download data-kit>Photos and logos<small>ZIP · {mb}</small></a></div>
   </div>
   <div class="kit-r rv">
@@ -900,7 +900,7 @@ for name, fn in [('index.html', page_index), ('works.html', page_works), ('studi
                  ('story.html', page_story), ('press.html', page_press), ('contact.html', page_contact), ('commission.html', page_commission), ('checkout.html', page_checkout), ('game.html', page_game)]:
     page = fresh(fn().replace('</body>', '<script defer src="assets/track.js"></script>\n</body>'))  # visitor numbers and the cookie notice, last and after the page
     (HERE / name).write_text(seo.apply(name, page.replace('@@LANG@@', lang_link(name, 'ar'))), encoding='utf-8')
-    ar = i18n_build.ar_page(name, page.replace('@@LANG@@', '@@LANGEN@@'), KEYS).replace('@@LANGEN@@', lang_link(name, 'en'))
+    ar = i18n_build.ar_page(name, page.replace('@@LANG@@', '@@LANGEN@@'), KEYS).replace('@@LANGEN@@', lang_link(name, 'en')).replace('yassin-press-kit-en.pdf', 'yassin-press-kit-ar.pdf')
     (HERE / 'ar' / name).write_text(seo.apply(name, ar, 'ar'), encoding='utf-8')
     print('wrote', name, '+ ar/' + name)
 
