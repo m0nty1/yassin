@@ -427,7 +427,8 @@ async function build() {
       z = r.z0 - (r.l || RM.l) - T;
     });
     curvedWall(s * W, s * (W + T), N.lobby, -L, N.h, ops, 5.35);
-    foot(s * W, N.lobby, s * W, -L, -s, 0);
+    // the shade along the foot of the wall stops at each doorway, so no dark band lies across the way in (Ayman)
+    let fz = N.lobby; rs.map(r => r.z0 - (r.l || RM.l) / 2).forEach(c => { if (fz > c + 3.1) foot(s * W, fz, s * W, c + 3.1, -s, 0); fz = c - 3.1; }); foot(s * W, fz, s * W, -L, -s, 0);
   });
   // the far wall bends away from you in one long curve
   const AR = 9, ad = Math.sqrt(AR * AR - W * W), aa = Math.asin(W / AR);
@@ -459,7 +460,7 @@ async function build() {
     for (let k = 0; k <= K; k++) { const x = -W + 2 * W * k / K, u = x / W; sh.lineTo(x, N.h - (.95 + 1.75 * Math.pow(Math.abs(u), 2.2) + .6 * Math.sin(z * .19 + u * 1.7))); }
     sh.lineTo(W, top); sh.closePath();
     const g = new THREE.ExtrudeGeometry(sh, { depth: .14, bevelEnabled: false }); g.translate(0, 0, z - .07);
-    const m = new THREE.Mesh(g, ribM); m.receiveShadow = true; scene.add(m);   // the ribs throw no stripes on the floor (Ayman: not logical)
+    const m = new THREE.Mesh(g, ribM); m.castShadow = m.receiveShadow = true; scene.add(m);
   }
 
   // the galleries: closed rooms, lit from a ceiling panel and by a lamp on every painting
@@ -467,7 +468,7 @@ async function build() {
     const s = r.s, rl = r.l || RM.l, rd = r.d || RM.d, rh = r.h || RM.h, xa = s * (W + T), xb = s * (W + T + rd), za = r.z0, zb = r.z0 - rl, xm = (xa + xb) / 2, zm = (za + zb) / 2;
     box(xb, xb + s * T, 0, rh, za + T, zb - T);                         // back wall
     box(xa, xb, 0, rh, za, za + T); box(xa, xb, 0, rh, zb - T, zb);   // side walls
-    foot(xb, za, xb, zb, -s, 0); foot(xa, za, xb, za, 0, -1); foot(xa, zb, xb, zb, 0, 1); foot(xa, za, xa, zb, s, 0, .8);
+    foot(xb, za, xb, zb, -s, 0); foot(xa, za, xb, za, 0, -1); foot(xa, zb, xb, zb, 0, 1); { const c = za - rl / 2; foot(xa, za, xa, c + 3.1, s, 0, .8); foot(xa, c - 3.1, xa, zb, s, 0, .8); }
     // the roof, with an oval skylight cut in it
     const rs = new THREE.Shape(); rs.moveTo(xa, zb - T); rs.lineTo(xb + s * T, zb - T); rs.lineTo(xb + s * T, za + T); rs.lineTo(xa, za + T); rs.closePath();
     const ov = new THREE.Path(); ov.absellipse(xm, zm, 1.75 * rd / RM.d, 3.7 * rl / RM.l, 0, Math.PI * 2, true); rs.holes.push(ov);
