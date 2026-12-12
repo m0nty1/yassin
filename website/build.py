@@ -250,7 +250,7 @@ SCRIPTS = '''<script src="assets/i18n.js"></script>
 '''
 
 import os, urllib.parse
-WA_NUMBER = ''  # the WhatsApp number people write to, with the country code (201xxxxxxxxx). Empty: no WhatsApp buttons anywhere.
+WA_NUMBER = '201030733181'  # the WhatsApp number people write to, with the country code (201xxxxxxxxx). Empty: no WhatsApp buttons anywhere.
 WA = re.sub(r'\D', '', os.environ.get('YASSIN_WA') or WA_NUMBER)
 WA_ICON = '<svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 8.5c-.6.5-.8 1.3-.4 2.3.7 1.7 2.1 3.1 3.8 3.8 1 .4 1.8.2 2.3-.4l.3-.6-1.6-1-.7.6c-.9-.3-1.9-1.3-2.2-2.200l.6-.7-1-1.6-.6.3Z" fill="currentColor"/></svg>'
 def wa(label, text='', cls='', attrs=''):
@@ -350,7 +350,7 @@ def page_works():
         r.append(['Edition', 'One of one'])
         if status(w): r.insert(0, ['Status', STATUS[status(w)]])
         return r
-    items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w), 'sold': bool(w.get('sold')), 'st': status(w), 'page': '' if w.get('sens') else slug(w['en']), 'cap': w.get('cap_en') or '', 'cap_ar': w.get('cap_ar') or '', 'voice': w.get('voice') or ''} for w in WORKS_DATA]
+    items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w), 'sold': bool(w.get('sold')), 'st': status(w), 'page': slug(w['en']), 'cap': w.get('cap_en') or '', 'cap_ar': w.get('cap_ar') or '', 'voice': w.get('voice') or ''} for w in WORKS_DATA]
     def card(i, w):
         st = status(w); tag = f'<i class="stag st-{st}">{STATUS[st]}</i>' if st else ''
         yr = (re.findall(r'(?:19|20)\d\d', str(w.get('year') or '')) or ['0'])[-1]
@@ -652,14 +652,15 @@ CV = json.load(open(HERE / 'cv.json', encoding='utf-8'))  # exhibitions, festiva
 KIT = HERE / 'kit' / 'yassin-press-kit.zip'
 def press_kit():
     mb = f'{KIT.stat().st_size / 1e6:.0f} MB' if KIT.exists() else ''
+    pdf = HERE / 'kit' / 'yassin-press-kit.pdf'; pmb = f'{pdf.stat().st_size / 1e6:.0f} MB' if pdf.exists() else ''
     rows = ''.join(f'<li><span class="yr">{y}</span><b>{w}</b><em>{t}</em></li>' for y, w, t in CV)
     return f'''<section class="kit" id="kit"><div class="wrap kit-grid">
   <div class="kit-l">
     <div class="kicker rv">For galleries, festivals and press</div>
     <h2 class="split">The press kit, <em>in one file.</em></h2>
-    <p class="lede rv">A short biography in English and Arabic, portraits of Yassin, his three marks, and eight paintings in large size.</p>
-    <div class="btns rv"><a class="btn fill" href="kit/yassin-press-kit.zip" download data-kit>Download the press kit<small>ZIP · {mb}</small></a>
-    <a class="btn" href="kit/yassin-biography.pdf" target="_blank" rel="noopener" data-kit>Read the biography</a></div>
+    <p class="lede rv">Who Yassin is, his paintings, where his work has been shown and how to reach us. In English and Arabic.</p>
+    <div class="btns rv"><a class="btn fill" href="kit/yassin-press-kit.pdf" target="_blank" rel="noopener" data-kit>Download the press kit<small>PDF · {pmb}</small></a>
+    <a class="btn" href="kit/yassin-press-kit.zip" download data-kit>Photos and logos<small>ZIP · {mb}</small></a></div>
   </div>
   <div class="kit-r rv">
     <h3 class="pl-h"><span>Exhibitions, festivals and live painting</span><sup>{len(CV)}</sup></h3>
@@ -938,7 +939,7 @@ def painting_pages():
     (HERE / 'p').mkdir(exist_ok=True); (HERE / 'ar' / 'p').mkdir(parents=True, exist_ok=True); (HERE / 'img' / 'og').mkdir(exist_ok=True)
     keep, made = set(), []
     for w in WORKS_DATA:
-        if w.get('sens') or not w.get('en'): continue
+        if not w.get('en'): continue
         sl = slug(w['en']); keep.add(sl + '.html')
         og = HERE / 'img' / 'og' / (w['id'] + '.jpg')
         if not og.exists() or og.stat().st_mtime < (HERE / w['src']).stat().st_mtime: og_card(w, og)

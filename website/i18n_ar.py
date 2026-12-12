@@ -77,7 +77,8 @@ AR = {
     # ---------- press kit ----------
     'For galleries, festivals and press': 'للجاليريهات والمهرجانات والصحافة', 'The press kit,': 'الملف الصحفي،', 'in one file.': 'في ملف واحد.',
     'A short biography in English and Arabic, portraits of Yassin, his three marks, and eight paintings in large size.': 'نبذة قصيرة بالعربي والإنجليزي، وصور لياسين، وعلاماته التلاتة، وتمن لوحات بمقاس كبير.',
-    'Download the press kit': 'نزّل الملف الصحفي', 'Read the biography': 'اقرا النبذة', 'ZIP ·': 'ZIP ·',
+    'Download the press kit': 'نزّل الملف الصحفي', 'Photos and logos': 'الصور واللوجوهات', 'ZIP ·': 'ZIP ·', 'PDF ·': 'PDF ·',
+    'Who Yassin is, his paintings, where his work has been shown and how to reach us. In English and Arabic.': 'مين ياسين، ولوحاته، وشغله اتعرض فين، وإزاي توصلّنا. بالعربي والإنجليزي.',
     'Exhibitions, festivals and live painting': 'معارض ومهرجانات ورسم لايف',
     'Lebanon Short Film Festival, Beirut': 'مهرجان لبنان للأفلام القصيرة، بيروت', '«141» screened, 13th edition': 'عرض فيلم «141»، الدورة 13',
     'A live sketch in front of the kings': 'اسكتش لايف قدام الملوك',
