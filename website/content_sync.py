@@ -94,7 +94,7 @@ def main():
         ww, hh = size or (w['w'], w['h'])
         works.append({'id': w['id'], 'src': src, 'w': ww, 'h': hh, 'en': w['en'], 'ar': w['ar'], 'cat': w['cat'], 'sens': w['sens'],
                       'lowres': w['lowres'], 'size': w['size'], 'med': w['med'], 'year': w['year'], 'sold': w['sold'],
-                      'cap_en': w['cap_en'], 'cap_ar': w['cap_ar'], 'voice': voice(w.get('voice'))})
+                      'cap_en': w['cap_en'], 'cap_ar': w['cap_ar'], 'voice': voice(w.get('voice')), 'video': w.get('video') or ''})
     a = write('clothing.json', clothing)
     b = write('works.json', works)
     print('CHANGED' if a or b else 'same', len(clothing), 'pieces,', len(works), 'paintings')
