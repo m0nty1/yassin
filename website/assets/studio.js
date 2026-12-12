@@ -17,9 +17,9 @@ root.classList.add(touch ? 'touch' : 'mouse');
 // ---------- looks ----------
 // the same building can be dressed five ways: its floor, its walls, its obelisks and its light. Ayman chose look 1, Limestone morning (Dec 2026); ?look=0 shows the old white-and-oak museum, ?look=2..5 the other options
 const SKINS = {
-  1: { name: 'Limestone morning', exp: 1.08, bg: '#CFDCE6', fog: [40, 420],
+  1: { name: 'Limestone morning', exp: 1.0, bg: '#CFDCE6', fog: [40, 420],
     sky: ['#7FA6CC', '#B9D0E2', '#EFE6D6'], cloud: ['255,255,255', '255,250,240', .5, 160],
-    hemi: ['#F4F6FA', '#D9CCB6', 2.45], sun: ['#FFE9C8', 3.4, .52, .5, 34],
+    hemi: ['#F8F7F4', '#E8DCC6', 3.25], sun: ['#FFEBD0', 2.0, .42, .34, 46],
     wall: ['#FFFBF3', 'ashlar'], floor: { kind: 'limestone', tile: [2.4, 2.4], rough: .62 },
     gravel: ['#E4D9C4', .35], obelisk: 'limestone', pool: .85, glow: .3 },
   2: { name: 'White marble', exp: 1, bg: '#DDE3E8', fog: [40, 420],
@@ -1036,9 +1036,10 @@ async function build() {
   spawn = { x: 0, z: N.lobby + T + 17.6 + 9 };                                    // you arrive in the garden: it is the gate of the museum
   pos.set(spawn.x, EYE, spawn.z); yaw = 0; pitch = 0;
   const at = (new URLSearchParams(location.search).get('at') || window.STUDIO_AT || '').split(',').map(Number);  // ?at=x,z,degrees starts you somewhere else
-  if (at.length >= 2 && at.every(isFinite)) { pos.set(at[0], EYE, at[1]); yaw = (at[2] || 0) * Math.PI / 180; }
+  if (at.length >= 2 && at.every(isFinite)) { pos.set(at[0], EYE, at[1]); yaw = (at[2] || 0) * Math.PI / 180; pitch = (at[3] || 0) * Math.PI / 180; }
   if (at.length >= 2 && at.every(isFinite) && new URLSearchParams(location.search).get('with')) { const a = pos.clone(); pos.x -= Math.sin(yaw) * 1.8; pos.z -= Math.cos(yaw) * 1.8; if (crosses(a, pos)) pos.copy(a); else yaw += Math.PI; collide(pos); }   // a few steps in front of the friend who invited you, facing them
   if (LOOK && LOOK.dim) { const seen = new Set(); scene.traverse(o => { const m = o.material; if (m && m.emissive && !seen.has(m) && !(m.userData && m.userData.keep)) { seen.add(m); m.emissiveIntensity *= LOOK.dim; } }); }   // in the evening nothing glows by itself but the lamps
+  catInit(S);
   window.studioWhere = () => [pos.x.toFixed(2), pos.z.toFixed(2), (yaw * 180 / Math.PI).toFixed(1)].join(',');
   pump(); progress();
 }
@@ -1191,6 +1192,153 @@ function peopleTick(dt, t) {
     n.G.visible = !n.off && !(focus && Math.hypot(focus.x - n.x, focus.z - n.z) < 4.5);   // never between you and the painting you opened
     if (!focus && !anim) { const ox = pos.x - n.x, oz = pos.z - n.z, d = Math.hypot(ox, oz); if (d < .55 && d > 1e-4) { pos.x += ox / d * (.55 - d); pos.z += oz / d * (.55 - d); } }
   }
+}
+
+// ---------- the museum cat: a black cat with a gold collar who walks ahead of you, stops and looks back as if to say "this way", and takes you from painting to painting ----------
+// She walks a small map of the building (the path to the door, the middle of the hall, each doorway, a ring round each bench) so she never goes through a wall.
+const cat = { on: false };
+function catInit(S) {
+  const N = S.nave, RM = S.room, W = N.w, TW = N.t, L = N.len;
+  const clear = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1, ox = -dz / d * .24, oz = dx / d * .24; return !crosses(a, b) && !crosses({ x: a.x + ox, z: a.z + oz }, { x: b.x + ox, z: b.z + oz }) && !crosses({ x: a.x - ox, z: a.z - oz }, { x: b.x - ox, z: b.z - oz }); };
+  const nodes = [], add = (x, z) => { nodes.push({ x, z, e: [] }); return nodes.length - 1; };
+  for (let z = spawn.z - 1; z > N.lobby + 1; z -= 3.5) add(0, z);                        // the walk from the gate
+  for (let z = N.lobby; z > -L + 2; z -= 3) add(0, z), add(-2.6, z), add(2.6, z);          // the hall
+  S.rooms.forEach(r => {
+    const s = r.s, zc = r.z0 - RM.l / 2, xm = s * (W + TW + RM.d / 2);
+    add(s * (W - 1.3), zc); add(s * (W + TW + 1.3), zc); add(s * (W + TW + 1.3), zc + 2.4); add(s * (W + TW + 1.3), zc - 2.4);  // either side of the doorway
+    add(xm, zc + 2.7); add(xm, zc - 2.7); add(xm + s * 2.4, zc); add(xm + s * 2.4, zc + 3.6); add(xm + s * 2.4, zc - 3.6);  // round the bench
+  });
+  for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+    const a = nodes[i], b = nodes[j], d = Math.hypot(a.x - b.x, a.z - b.z);
+    if (d < 9 && clear(a, b)) { a.e.push([j, d]); b.e.push([i, d]); }
+  }
+  // the way from a to b: straight if nothing is in between, otherwise through the map
+  cat.route = (a, b) => {
+    if (clear(a, b)) return [{ x: b.x, z: b.z }];
+    const near = p => nodes.map((n, i) => [i, Math.hypot(n.x - p.x, n.z - p.z)]).filter(q => q[1] < 12).sort((p, q) => p[1] - q[1]).filter(q => clear(p, nodes[q[0]])).slice(0, 6);
+    const A = near(a), B = near(b); if (!A.length || !B.length) return [{ x: b.x, z: b.z }];
+    const dist = new Map(), prev = new Map(), open = new Set(); A.forEach(([i, d]) => { dist.set(i, d); open.add(i); });
+    const goal = new Map(B.map(([i, d]) => [i, d])); let best = null, bestD = 1e9;
+    while (open.size) {
+      let u = -1, du = 1e9; open.forEach(i => { if (dist.get(i) < du) { du = dist.get(i); u = i; } }); open.delete(u);
+      if (du >= bestD) break;
+      if (goal.has(u) && du + goal.get(u) < bestD) { bestD = du + goal.get(u); best = u; }
+      for (const [v, w] of nodes[u].e) { const nd = du + w; if (nd < (dist.has(v) ? dist.get(v) : 1e9)) { dist.set(v, nd); prev.set(v, u); open.add(v); } }
+    }
+    if (best == null) return [{ x: b.x, z: b.z }];
+    const out = [{ x: b.x, z: b.z }]; for (let u = best; u != null; u = prev.get(u)) out.unshift({ x: nodes[u].x, z: nodes[u].z });
+    for (let k = out.length - 2; k > 0; k--) if (clear(out[k - 1], out[k + 1])) out.splice(k, 1);    // cut the corners she can
+    return out;
+  };
+  // the tour: gallery by gallery from the door, and round each gallery from its doorway
+  cat.stops = [];
+  S.rooms.forEach((r, k) => {
+    const s = r.s, zm = r.z0 - RM.l / 2, xm = s * (W + TW + RM.d / 2);
+    works.filter(w => w.room === k).map(w => ({ w, a: (Math.atan2(w.z - zm, (w.x - xm) * -s) * s + Math.PI * 2) % (Math.PI * 2) })).sort((p, q) => p.a - q.a).forEach(({ w }) => {
+      const nx = Math.sin(w.rot), nz = Math.cos(w.rot);
+      cat.stops.push({ w, x: w.x + nx * 1.45 - nz * .7, z: w.z + nz * 1.45 + nx * .7, seen: 0 });   // she sits a little to one side, so she is not in your way
+    });
+  });
+  works.filter(w => w.room == null).forEach(w => { const nx = Math.sin(w.rot), nz = Math.cos(w.rot); cat.stops.push({ w, x: w.x + nx * 1.45 - nz * .7, z: w.z + nz * 1.45 + nx * .7, seen: 0 }); });
+
+  // she is made of a few soft shapes: long body, small round head, tall ears, thin legs, a tail in a question mark
+  const fur = new THREE.MeshStandardMaterial({ color: '#211E22', roughness: .62, metalness: 0 }), gold = new THREE.MeshStandardMaterial({ color: '#E9B10C', roughness: .32, metalness: .55 });
+  const eyeM = new THREE.MeshBasicMaterial({ color: '#E7C23E' }), dark = new THREE.MeshBasicMaterial({ color: '#0B0A0B' }), pink = new THREE.MeshLambertMaterial({ color: '#B9787C' });
+  const P = (g, m, par, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); par.add(o); return o; };
+  const G = new THREE.Group(); G.scale.setScalar(1.25);
+  const hips = new THREE.Group(); hips.position.set(0, .2, -.12); G.add(hips);
+  P(new THREE.SphereGeometry(1, 22, 14), fur, hips, 0, .01, .14).scale.set(.1, .1, .23);
+  P(new THREE.SphereGeometry(1, 16, 12), fur, hips, 0, .02, .27).scale.set(.095, .1, .1);                          // chest
+  P(new THREE.SphereGeometry(1, 16, 12), fur, hips, 0, 0, -.02).scale.set(.095, .095, .1);                         // haunches
+  const neck = new THREE.Group(); neck.position.set(0, .08, .33); hips.add(neck);
+  P(new THREE.CylinderGeometry(.045, .06, .12, 12), fur, neck, 0, .03, 0).rotation.x = .5;
+  P(new THREE.TorusGeometry(.052, .011, 8, 20), gold, neck, 0, .0, .01).rotation.x = Math.PI / 2 - .5;            // the collar
+  P(new THREE.CylinderGeometry(.018, .018, .005, 14), gold, neck, 0, -.045, .045).rotation.x = Math.PI / 2 - .3;  // its tag
+  const head = new THREE.Group(); head.position.set(0, .1, .04); neck.add(head);
+  P(new THREE.SphereGeometry(.078, 20, 14), fur, head).scale.set(1.05, .9, 1);
+  P(new THREE.SphereGeometry(.04, 12, 8), fur, head, 0, -.025, .06).scale.set(1.15, .8, 1);
+  P(new THREE.SphereGeometry(.009, 8, 6), pink, head, 0, -.012, .098);
+  const earG = new THREE.ConeGeometry(.034, .075, 4).rotateY(Math.PI / 4);
+  [-1, 1].forEach(e => { const ear = P(earG, fur, head, e * .045, .07, -.005); ear.rotation.z = -e * .32; ear.scale.z = .55;
+    const eye = P(new THREE.SphereGeometry(.016, 10, 8), eyeM, head, e * .032, .012, .066); eye.scale.z = .5;
+    P(new THREE.BoxGeometry(.005, .019, .004), dark, eye, 0, 0, .014); });
+  const legG = new THREE.CylinderGeometry(.021, .017, .2, 8).translate(0, -.1, 0), pawG = new THREE.SphereGeometry(.024, 8, 6).scale(1, .6, 1.3).translate(0, -.198, .008);
+  const legs = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([e, f]) => { const l = new THREE.Group(); l.position.set(e * .052, .2, f > 0 ? .14 : -.1); P(legG, fur, l); P(pawG, fur, l); G.add(l); l.f = f; return l; });
+  const tail = []; let tp = new THREE.Group(); tp.position.set(0, .05, -.1); hips.add(tp);
+  const segG = new THREE.CylinderGeometry(.016, .019, .06, 8).rotateX(Math.PI / 2).translate(0, 0, -.03);
+  for (let i = 0; i < 8; i++) { P(segG, fur, tp); tail.push(tp); const nx = new THREE.Group(); nx.position.z = -.058; tp.add(nx); tp = nx; }
+  blob(0, 0, .45, .7, G, .55);
+  // a small "this way" when she stops and looks back at you
+  const tag = canvasTex(512, 128, (c, cw, ch) => {
+    c.clearRect(0, 0, cw, ch); c.font = '500 50px Inter, Arial, sans-serif'; const tx = T('This way'), tw = Math.min(cw - 140, c.measureText(tx).width), bw = tw + 120;
+    c.fillStyle = 'rgba(255,253,248,.95)'; c.beginPath(); c.roundRect((cw - bw) / 2, 18, bw, 90, 45); c.fill();
+    c.fillStyle = '#1C1C1C'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tx, cw / 2 + 22, 64, cw - 150);
+    const px = (cw - bw) / 2 + 42, py = 64; c.fillStyle = '#E9B10C'; c.beginPath(); c.ellipse(px, py + 7, 13, 11, 0, 0, 7); c.fill();          // a paw print
+    [[-14, -9], [-5, -16], [5, -16], [14, -9]].forEach(([dx, dy]) => { c.beginPath(); c.ellipse(px + dx, py + dy, 5, 6, 0, 0, 7); c.fill(); });
+  });
+  const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: tag, transparent: true, depthWrite: false, opacity: 0 })); bubble.scale.set(1.04, .26, 1); bubble.position.y = .86; bubble.renderOrder = 5; G.add(bubble);
+  scene.add(G);
+  Object.assign(cat, { on: true, G, hips, neck, head, legs, tail, bubble, x: spawn.x + .9, z: spawn.z - 3.4, ry: Math.PI, sit: 1, ph: 0, walk: 0, mode: 'start', path: [], i: 0, wait: 0, said: -1e9, near: 0 });
+}
+function catTick(dt, t) {
+  if (!cat.on) return;
+  const c = cat, ux = pos.x, uz = pos.z, du = Math.hypot(ux - c.x, uz - c.z);
+  // a painting counts as seen once you have stood by it for a moment, or opened it
+  for (const s of c.stops) if (!s.done) { if (focus === s.w) s.done = 1; else if (Math.hypot(ux - s.x, uz - s.z) < 2.6) { s.seen += dt; if (s.seen > 1.6) s.done = 1; } }
+  const next = () => { const k = c.stops.findIndex(s => !s.done); return k < 0 ? (c.stops.forEach(s => { s.done = 0; s.seen = 0; }), 0) : k; };
+  const go = (x, z, mode) => { c.path = c.route({ x: c.x, z: c.z }, { x, z }); c.mode = mode; c.gx = x; c.gz = z; };
+  let speed = 0, look = null, sitting = false;
+  if (c.mode === 'start') { sitting = true; look = [ux, uz]; if (entered) { if (du < 8) { c.k = next(); go(c.stops[c.k].x, c.stops[c.k].z, 'lead'); } else go(ux, uz, 'fetch'); } }
+  else if (du > 11 && c.mode !== 'fetch') go(ux, uz, 'fetch');                                     // you went off somewhere: she comes to find you
+  if (c.mode === 'fetch') {
+    if (Math.hypot(c.gx - ux, c.gz - uz) > 2.5) go(ux, uz, 'fetch');
+    if (du < 2.2) {                                                                                   // and then leads on from where you are: the nearest painting you have not seen
+      let bk = -1, bd = 1e9; c.stops.forEach((s, k) => { if (s.done) return; const d = Math.hypot(s.x - ux, s.z - uz) + (crosses(pos, s) ? 6 : 0); if (d < bd) { bd = d; bk = k; } });
+      c.k = bk < 0 ? next() : bk; go(c.stops[c.k].x, c.stops[c.k].z, 'lead');
+    } else speed = 3;
+  }
+  if (c.mode === 'lead') {
+    const st = c.stops[c.k];
+    if (st.done) { c.k = next(); const s2 = c.stops[c.k]; go(s2.x, s2.z, 'lead'); }
+    else if (!c.path.length) {                                                                         // at the painting: she sits, looks up at it, then back at you
+      sitting = true; c.wait += dt; look = (c.wait % 6) < 2.6 && du > 1.6 ? [ux, uz] : [st.w.x, st.w.z];
+    } else if (du > 4.6) { sitting = du > 6; look = [ux, uz]; c.near = 0; }                            // too far ahead: she stops and waits for you
+    else speed = du < 2.2 ? 1.9 : 1.35;
+  }
+  if (speed && c.path.length) {
+    const p = c.path[0], dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz);
+    if (d < .08) { c.path.shift(); if (!c.path.length) c.wait = 0; }
+    else { const v = Math.min(d, speed * dt); c.x += dx / d * v; c.z += dz / d * v; let a = Math.atan2(dx, dz) - c.ry; a = Math.atan2(Math.sin(a), Math.cos(a)); c.ry += a * Math.min(1, dt * 7); }
+  } else speed = 0;
+  if (look && !speed) { let a = Math.atan2(look[0] - c.x, look[1] - c.z) - c.ry; a = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(a) > .9) c.ry += a * Math.min(1, dt * 2.2); }   // turns her body only when she has to
+  // "this way": when she has stopped for you and you are not close yet
+  const waiting = c.mode === 'lead' && c.path.length && !speed && du > 4.6, say = waiting && t - c.said > 9000 && !focus;
+  if (say) c.said = t; const showing = t - c.said < 3200;
+  c.bubble.material.opacity += ((showing ? 1 : 0) - c.bubble.material.opacity) * Math.min(1, dt * 6);
+  // the body: walk or trot, sit down, stand up
+  c.walk += ((speed ? 1 : 0) - c.walk) * Math.min(1, dt * 8);
+  c.sit += ((sitting ? 1 : 0) - c.sit) * Math.min(1, dt * (sitting ? 3 : 6));
+  c.ph += dt * (speed > 2 ? 15 : 10.5) * (speed ? 1 : 0);
+  const w = c.walk, s = c.sit, sw = Math.sin(c.ph);
+  c.hips.rotation.x = -.62 * s; c.hips.position.y = .2 - .08 * s + Math.abs(Math.cos(c.ph)) * .008 * w;
+  const chest = .2 - .08 * s + Math.sin(.62 * s) * .27, cz = -.12 + Math.cos(.62 * s) * .27;
+  c.legs.forEach((l, i) => {
+    const diag = (i === 0 || i === 3) ? 1 : -1;
+    if (l.f > 0) { l.position.set(l.position.x, chest, cz); l.scale.y = chest / .2; l.rotation.x = sw * diag * .55 * w; }
+    else { l.position.y = .2 - .08 * s; l.rotation.x = sw * diag * .55 * w - 1.25 * s; l.scale.y = 1 - .25 * s; }
+  });
+  // she looks where she is going, or at you, or up at the painting
+  let hy = 0, hx = 0;
+  if (look && !speed) { let a = Math.atan2(look[0] - c.x, look[1] - c.z) - c.ry; a = Math.atan2(Math.sin(a), Math.cos(a)); hy = Math.max(-1.3, Math.min(1.3, a)); hx = look === null ? 0 : (c.mode === 'lead' && !c.path.length && look[0] !== ux ? -.45 : -.15); }
+  c.head.rotation.y += (hy - c.head.rotation.y) * Math.min(1, dt * 5); c.head.rotation.x += (hx + .62 * s * .6 - c.head.rotation.x) * Math.min(1, dt * 5);
+  c.neck.rotation.x = .62 * s * .5;
+  // the tail: up like a question mark when she walks, curled round her feet when she sits, always moving a little
+  c.tail.forEach((g, i) => { const k = i / 7;
+    g.rotation.x = (1 - s) * (i === 0 ? 1.15 : (i < 5 ? .12 : -.32)) + s * (i === 0 ? -1.0 : .05);
+    g.rotation.y = (1 - s) * Math.sin(t * .0021 - i * .5) * .1 * (.4 + k) + s * (.36 + Math.sin(t * .0016 - i * .6) * .05 * k) + (sitting && i > 4 ? Math.sin(t * .004) * .12 : 0); });
+  c.G.position.set(c.x, 0, c.z); c.G.rotation.y = c.ry;
+  c.G.visible = !(focus && Math.hypot(focus.x - c.x, focus.z - c.z) < 1.2);
+  if (!focus && !anim && du < .5 && du > 1e-4) { pos.x += (ux - c.x) / du * (.5 - du); pos.z += (uz - c.z) / du * (.5 - du); }   // you cannot walk through her
 }
 
 // ---------- other visitors: anyone walking the museum at the same moment, drawn as plain figures (never as Yassin) ----------
@@ -1717,6 +1865,7 @@ function frame(t) {
   }
   if (logoTick) logoTick(t);
   peopleTick(dt, t);
+  catTick(dt, t);
   netTick(dt, t);
   frameNo++;
   if (frameNo < 4 || frameNo === 90 || (shadowEvery && frameNo % shadowEvery === 0)) renderer.shadowMap.needsUpdate = true;
