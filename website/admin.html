@@ -211,6 +211,8 @@ section.blk{margin-top:42px}
         <button class="chip" data-k="painting" aria-pressed="false">Painting requests</button>
         <button class="chip" data-k="contact" aria-pressed="false">Messages</button>
         <button class="chip" data-k="collab" aria-pressed="false">Collaborations</button>
+        <button class="chip" data-k="commission" aria-pressed="false">Commissions</button>
+        <button class="chip" data-k="notify" aria-pressed="false">Tell me when it is back</button>
         <select id="statusFilter" aria-label="Status"><option value="">Any status</option><option value="new">New</option><option value="confirmed">Confirmed by phone</option><option value="shipped">Shipped</option><option value="done">Done</option><option value="cancelled">Cancelled</option></select>
       </div>
       <div class="orders" id="orders" style="margin-top:18px"></div>
@@ -302,7 +304,8 @@ section.blk{margin-top:42px}
   <label class="f">Year<input type="text" name="year" maxlength="12"></label></div>
   <div class="row2"><label class="f">Size<input type="text" name="size" maxlength="60" placeholder="100 × 200 cm"></label>
   <label class="f">Medium<input type="text" name="med" maxlength="120" placeholder="Oil on canvas"></label></div>
-  <div class="checks"><label class="tog"><input type="checkbox" name="sold"> Sold</label><label class="tog"><input type="checkbox" name="hidden"> Hidden from the site</label></div>
+  <div class="row2"><label class="f">Status shown on the painting (no price)<select name="status"><option value="">Not shown</option><option value="available">Available</option><option value="sold">Sold</option><option value="collection">In a collection</option></select></label>
+  <div class="checks"><label class="tog"><input type="checkbox" name="hidden"> Hidden from the site</label></div></div>
   <label class="f">كلام ياسين عن اللوحة (زي ما كتبه)<textarea name="cap_ar" maxlength="2000" class="ar" dir="rtl"></textarea></label>
   <label class="f">The same words in English<textarea name="cap_en" maxlength="2000"></textarea></label>
   <div class="voice" id="voiceBox"><div class="vk">Voice note from Yassin <small>(up to 3 minutes, plays on the painting's page)</small></div>
@@ -401,7 +404,7 @@ section.blk{margin-top:42px}
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => tab(b.dataset.t)));
 
   /* ---------- orders and messages ---------- */
-  const KIND = { order: 'Clothing order', painting: 'Painting request', contact: 'Message', collab: 'Collaboration' };
+  const KIND = { order: 'Clothing order', painting: 'Painting request', contact: 'Message', collab: 'Collaboration', commission: 'Commission', notify: 'Tell me when it is back' };
   const FIELDS = [['phone', 'Phone'], ['phone2', 'Other phone'], ['email', 'Email'], ['country', 'Country'], ['governorate', 'Governorate'], ['region', 'Region'], ['city', 'City or area'],
     ['address', 'Street and building'], ['apartment', 'Floor and apartment'], ['landmark', 'Landmark'], ['about', 'Asking about'], ['item', 'About'], ['items', 'Pieces'], ['total', 'Total'], ['payment', 'Payment'],
     ['org', 'Organisation'], ['type', 'Type'], ['when', 'When'], ['budget', 'Budget'], ['subject', 'Subject'], ['notes', 'Delivery notes'], ['message', 'Message'], ['link', 'Page']];
@@ -580,20 +583,20 @@ section.blk{margin-top:42px}
     const { data, error } = await sb.from('paintings').select('*').order('sort').order('en');
     if (error) { $('paints').innerHTML = '<p class="empty">Could not read the paintings. Refresh the page.</p>'; return; }
     paints = data;
-    $('paintBar').innerHTML = `<button class="chip" data-f="all" aria-pressed="true">All<sup> ${paints.length}</sup></button>` + Object.entries(WCAT).map(([k, v]) => `<button class="chip" data-f="${k}" aria-pressed="false">${v}</button>`).join('') + '<button class="chip" data-f="sold" aria-pressed="false">Sold</button><button class="chip" data-f="hidden" aria-pressed="false">Hidden</button>';
+    $('paintBar').innerHTML = `<button class="chip" data-f="all" aria-pressed="true">All<sup> ${paints.length}</sup></button>` + Object.entries(WCAT).map(([k, v]) => `<button class="chip" data-f="${k}" aria-pressed="false">${v}</button>`).join('') + '<button class="chip" data-f="available" aria-pressed="false">Available</button><button class="chip" data-f="sold" aria-pressed="false">Sold</button><button class="chip" data-f="hidden" aria-pressed="false">Hidden</button>';
     drawPaints();
   }
   function drawPaints() {
-    const list = paints.map((p, i) => [p, i]).filter(([p]) => paintF === 'all' || p.cat === paintF || (paintF === 'sold' && p.sold) || (paintF === 'hidden' && p.hidden));
+    const list = paints.map((p, i) => [p, i]).filter(([p]) => paintF === 'all' || p.cat === paintF || (paintF === 'sold' && (p.status === 'sold' || p.sold)) || (paintF === 'available' && p.status === 'available') || (paintF === 'hidden' && p.hidden));
     $('paints').innerHTML = list.length ? list.map(([p, i]) => `<button class="item paint${p.hidden ? ' is-hidden' : ''}" type="button" data-i="${i}"><img src="${esc(imgSrc(p.src))}" alt="" loading="lazy"><div><b>${esc(p.en || 'Untitled')}</b><small>${WCAT[p.cat]}${p.year ? ' · ' + esc(p.year) : ''}</small>
-      <span class="flags">${p.sold ? '<span class="flag sold">Sold</span>' : ''}${p.hidden ? '<span class="flag off">Hidden</span>' : ''}${p.sens ? '<span class="flag lock">Sensitive</span>' : ''}</span></div></button>`).join('') : '<p class="empty">No paintings here.</p>';
+      <span class="flags">${(p.status === 'sold' || (!p.status && p.sold)) ? '<span class="flag sold">Sold</span>' : p.status === 'available' ? '<span class="flag">Available</span>' : p.status === 'collection' ? '<span class="flag off">In a collection</span>' : ''}${p.hidden ? '<span class="flag off">Hidden</span>' : ''}${p.sens ? '<span class="flag lock">Sensitive</span>' : ''}</span></div></button>`).join('') : '<p class="empty">No paintings here.</p>';
   }
   $('paintBar').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; paintF = c.dataset.f; document.querySelectorAll('#paintBar .chip').forEach(x => x.setAttribute('aria-pressed', x === c)); drawPaints(); });
   function openP(p) {
     editP = p; const f = $('formP'); f.reset();
     $('edPt').textContent = p ? (p.en || 'Untitled') : 'New painting';
     ['en', 'ar', 'year', 'size', 'med', 'cap_en', 'cap_ar'].forEach(k => f[k].value = p ? p[k] : '');
-    f.cat.value = p ? p.cat : 'dreams'; f.sold.checked = !!(p && p.sold); f.hidden.checked = !!(p && p.hidden);
+    f.cat.value = p ? p.cat : 'dreams'; f.status.value = p ? (p.status || (p.sold ? 'sold' : '')) : ''; f.hidden.checked = !!(p && p.hidden);
     f.sort.value = p ? p.sort : (Math.max(0, ...paints.map(x => x.sort)) + 1);
     $('sensLine').hidden = !(p && p.sens);
     vStopRec(); vSet(p && p.voice, null, ''); vMsg(''); $('vRec').textContent = 'Record';
@@ -611,7 +614,7 @@ section.blk{margin-top:42px}
     btn.disabled = true; m.className = 'msg'; m.textContent = 'Saving…';
     try {
       const row = { en: f.en.value.trim(), ar: f.ar.value.trim(), cat: f.cat.value, year: f.year.value.trim(), size: f.size.value.trim(), med: f.med.value.trim(),
-        sold: f.sold.checked, hidden: f.hidden.checked, cap_en: f.cap_en.value.trim(), cap_ar: f.cap_ar.value.trim(), sort: Math.round(+f.sort.value || 0) };
+        status: f.status.value, sold: f.status.value === 'sold', hidden: f.hidden.checked, cap_en: f.cap_en.value.trim(), cap_ar: f.cap_ar.value.trim(), sort: Math.round(+f.sort.value || 0) };
       if (file) { const u = await upload(file, 'p'); row.src = u.url; row.w = u.w; row.h = u.h; row.lowres = Math.max(u.w, u.h) < 900; }
       row.voice = (await vUpload()) || null;
       let r;

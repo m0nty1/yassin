@@ -93,7 +93,7 @@ def main():
         src, size = picture(w['src'])
         ww, hh = size or (w['w'], w['h'])
         works.append({'id': w['id'], 'src': src, 'w': ww, 'h': hh, 'en': w['en'], 'ar': w['ar'], 'cat': w['cat'], 'sens': w['sens'],
-                      'lowres': w['lowres'], 'size': w['size'], 'med': w['med'], 'year': w['year'], 'sold': w['sold'],
+                      'lowres': w['lowres'], 'size': w['size'], 'med': w['med'], 'year': w['year'], 'sold': w['sold'], 'status': w.get('status') or ('sold' if w['sold'] else ''),
                       'cap_en': w['cap_en'], 'cap_ar': w['cap_ar'], 'voice': voice(w.get('voice'))})
     a = write('clothing.json', clothing)
     b = write('works.json', works)

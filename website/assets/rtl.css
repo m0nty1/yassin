@@ -96,3 +96,9 @@
 @media(max-width:760px){[dir=rtl] .pn .more + .more{margin-right:18px}}
 /* press logo strip: the moving track is measured left to right, as in English */
 [dir=rtl] .lg-row{direction:ltr}
+
+/* new parts: order a painting, press kit, search */
+.cm-h h1.page,.cm-steps h2,.cm-surf h2,.kit h2,.cm-ol b,.cm-qa dt,.cm-tiles b,.cvl b{font-family:var(--arabic);letter-spacing:0}
+.cm-h h1.page{line-height:1.25;max-width:none}
+.cm-ol span{font-style:normal}
+.cm-hr{rotate:-2deg}

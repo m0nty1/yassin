@@ -13,6 +13,7 @@
 "med": "Oil, acrylic and ink on canvas",
 "year": "2025",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -31,6 +32,7 @@
 "med": "",
 "year": "2026",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -49,6 +51,7 @@
 "med": "",
 "year": "2025",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -67,6 +70,7 @@
 "med": "",
 "year": "2021",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -85,6 +89,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -103,6 +108,7 @@
 "med": "",
 "year": "2026",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -121,6 +127,7 @@
 "med": "",
 "year": "2025",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -139,6 +146,7 @@
 "med": "Oil, acrylic and ink on canvas",
 "year": "2024",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -157,6 +165,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -175,6 +184,7 @@
 "med": "Soft pastel on canvas",
 "year": "",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -193,6 +203,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -211,6 +222,7 @@
 "med": "Acrylic, oil, soft pastel and ink on canvas",
 "year": "2025",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -229,6 +241,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -247,6 +260,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -265,6 +279,7 @@
 "med": "",
 "year": "2025",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -283,6 +298,7 @@
 "med": "",
 "year": "2025",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -301,6 +317,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -319,6 +336,7 @@
 "med": "",
 "year": "2026",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -337,6 +355,7 @@
 "med": "",
 "year": "2025",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -355,6 +374,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -373,6 +393,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -391,6 +412,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -409,6 +431,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -427,6 +450,7 @@
 "med": "Oil on linen",
 "year": "",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -445,6 +469,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -463,6 +488,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -481,6 +507,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -499,6 +526,7 @@
 "med": "Oil on canvas",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -517,6 +545,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -535,6 +564,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -553,6 +583,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -571,6 +602,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -589,6 +621,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -607,6 +640,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -625,6 +659,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -643,6 +678,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -661,6 +697,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -679,6 +716,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -697,6 +735,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -715,6 +754,7 @@
 "med": "Oil and ink on canvas",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -733,6 +773,7 @@
 "med": "Oil on canvas",
 "year": "",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -751,6 +792,7 @@
 "med": "Oil and acrylic on canvas",
 "year": "",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -769,6 +811,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -787,6 +830,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -805,6 +849,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -823,6 +868,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -841,6 +887,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -859,6 +906,7 @@
 "med": "Ink and acrylic on kraft paper",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -877,6 +925,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -895,6 +944,7 @@
 "med": "Oil on linen",
 "year": "",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -913,6 +963,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -931,6 +982,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -949,6 +1001,7 @@
 "med": "",
 "year": "2024",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -967,6 +1020,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -985,6 +1039,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1003,6 +1058,7 @@
 "med": "Oil on canvas",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1021,6 +1077,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1039,6 +1096,7 @@
 "med": "",
 "year": "2025",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1057,6 +1115,7 @@
 "med": "Oil on canvas",
 "year": "",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1075,6 +1134,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1093,6 +1153,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1111,6 +1172,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1129,6 +1191,7 @@
 "med": "",
 "year": "2026",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1147,6 +1210,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1165,6 +1229,7 @@
 "med": "Oil, acrylic and ink on canvas",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1183,6 +1248,7 @@
 "med": "Ink on paper",
 "year": "",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1201,6 +1267,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1219,6 +1286,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1237,6 +1305,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1255,6 +1324,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1273,6 +1343,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1291,6 +1362,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1309,6 +1381,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1327,6 +1400,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1345,6 +1419,7 @@
 "med": "Acrylic and ink on canvas",
 "year": "",
 "sold": false,
+"status": "available",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""
@@ -1363,6 +1438,7 @@
 "med": "",
 "year": "",
 "sold": false,
+"status": "",
 "cap_en": "",
 "cap_ar": "",
 "voice": ""

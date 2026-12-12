@@ -107,7 +107,7 @@ def nav(active):
 
 def footer():
     links = ''.join(f'<a href="{f}">{n}</a>' for f, n in PAGES[1:])
-    return f'''<footer><div class="wrap"><nav>{links}<a href="#" data-cookies>Cookies</a></nav><span>© YASSIN · Cairo</span></div></footer>
+    return f'''<footer><div class="wrap"><nav>{links}<a href="commission.html">Order a painting</a><a href="#" data-cookies>Cookies</a></nav><span>© YASSIN · Cairo</span></div></footer>
 '''
 
 
@@ -249,6 +249,15 @@ SCRIPTS = '''<script src="assets/i18n.js"></script>
 <script src="assets/art.js"></script>
 '''
 
+import os, urllib.parse
+WA_NUMBER = ''  # the WhatsApp number people write to, with the country code (201xxxxxxxxx). Empty: no WhatsApp buttons anywhere.
+WA = re.sub(r'\D', '', os.environ.get('YASSIN_WA') or WA_NUMBER)
+WA_ICON = '<svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 8.5c-.6.5-.8 1.3-.4 2.3.7 1.7 2.1 3.1 3.8 3.8 1 .4 1.8.2 2.3-.4l.3-.6-1.6-1-.7.6c-.9-.3-1.9-1.3-2.2-2.200l.6-.7-1-1.6-.6.3Z" fill="currentColor"/></svg>'
+def wa(label, text='', cls='', attrs=''):
+    """A WhatsApp button. The opening words ride in data-label (so the Arabic page gets its own); art.js puts them in the link."""
+    if not WA: return ''
+    return f'<a class="{("btn wa " + cls).strip()}"{attrs} href="https://wa.me/{WA}" data-label="{text}" target="_blank" rel="noopener">{WA_ICON}<span>{label}</span></a>'
+
 def contact_band(key):
     return f'''<section class="contact">
   <div class="wrap">
@@ -256,6 +265,7 @@ def contact_band(key):
     <h2 class="split">Ask about a painting, or <em>a commission.</em></h2>
     <div class="btns rv">
       <a class="btn fill" href="contact.html">Write to me</a>
+      <a class="btn" href="commission.html">Order a painting</a>
       <a class="btn" href="https://instagram.com/yassindraws" target="_blank" rel="noopener">Instagram · @yassindraws</a>
     </div>
   </div>
@@ -293,7 +303,9 @@ BASIC = [field('name', 'Your name'), field('email', 'Email', 'email'), field('ph
 
 def product_view(kind):
     if kind == 'painting':
-        f = form('painting', 'Painting inquiry', BASIC + [field('message', 'Anything you want to ask', 'area', False)], 'I want this painting')
+        f = ('<p class="pv-gone" id="pvGone" hidden>This painting has found its home. <a href="commission.html">Ask me to paint one for you</a></p>'
+             + '<div class="pv-acts">' + wa('Ask on WhatsApp', '', 'pv-wa', ' id="pvWa"') + '<button class="btn pv-share" id="pvLink" type="button" hidden>Share this painting</button></div>'
+             + form('painting', 'Painting inquiry', BASIC + [field('message', 'Anything you want to ask', 'area', False)], 'I want this painting'))
     else:
         sizes = ''.join(f'<button type="button" data-s="{s}"{" class=\"on\"" if s == "M" else ""}>{s}</button>' for s in ['S', 'M', 'L', 'XL'])
         f = f'''<div class="buy" id="buy">
@@ -301,6 +313,13 @@ def product_view(kind):
       <div class="opt"><span>Quantity</span><div class="qty"><button type="button" data-d="-1" aria-label="Less">−</button><b id="qty">1</b><button type="button" data-d="1" aria-label="More">+</button></div></div>
       <button class="btn fill add" id="addCart" type="button">Add to cart</button>
       <p class="msg" id="addMsg" role="status"></p>
+      <form class="inq nt" id="pvNotify" data-kind="notify" data-subject="Tell me when it is back" novalidate hidden>
+        <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off">
+        <p class="nt-l">Sold out. Leave your number, and we tell you if a piece like it is painted again.</p>
+        <div class="nt-row"><label><span>Mobile number</span><input type="tel" name="phone" required></label><button class="btn fill" type="submit">Let me know</button></div>
+        <p class="msg" role="status"></p>
+      </form>
+      {wa('Ask on WhatsApp', '', 'pv-wa', ' id="pvWa"')}
       <button class="btn pv-share" id="pvShare" type="button">Share this piece</button>
       <p class="cod">Cash on delivery across Egypt. We call you to confirm the price and delivery before anything ships.</p>
     </div>'''
@@ -319,16 +338,27 @@ def product_view(kind):
 def slug(t):
     return re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
 
+STATUS = {'available': 'Available', 'sold': 'Sold', 'collection': 'In a collection'}
+def status(w):
+    return w.get('status') if w.get('status') in STATUS else ('sold' if w.get('sold') else '')
+
 def page_works():
     def rows(w):
         r = [['Artist', 'YASSIN']] + ([['Arabic title', w['ar']]] if w['ar'] else []) + [['Medium', w['med'] or 'Original painting']]
         if w['size']: r.append(['Size', w['size']])
         if w['year']: r.append(['Year', w['year']])
         r.append(['Edition', 'One of one'])
-        if w.get('sold'): r.insert(0, ['Status', 'Sold'])
+        if status(w): r.insert(0, ['Status', STATUS[status(w)]])
         return r
-    items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w), 'sold': bool(w.get('sold')), 'cap': w.get('cap_en') or '', 'cap_ar': w.get('cap_ar') or '', 'voice': w.get('voice') or ''} for w in WORKS_DATA]
-    cards = ''.join(f'<figure class="card paint" data-c="{c}" data-i="{i}"><div class="pic">{thumb(s, GRIDW, t)}</div><figcaption><b>{t}</b><span>{WCAT[c]}</span></figcaption></figure>' for i, (s, t, c) in enumerate(WORKS))
+    items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w), 'sold': bool(w.get('sold')), 'st': status(w), 'page': '' if w.get('sens') else slug(w['en']), 'cap': w.get('cap_en') or '', 'cap_ar': w.get('cap_ar') or '', 'voice': w.get('voice') or ''} for w in WORKS_DATA]
+    def card(i, w):
+        st = status(w); tag = f'<i class="stag st-{st}">{STATUS[st]}</i>' if st else ''
+        yr = (re.findall(r'(?:19|20)\d\d', str(w.get('year') or '')) or ['0'])[-1]
+        find = _hh.escape((w['en'] + ' ' + (w.get('ar') or '') + ' ' + i18n_build.TR.get(w['en'], '') + ' ' + WCAT[w['cat']] + ' ' + i18n_build.TR.get(WCAT[w['cat']], '') + ' ' + str(w.get('year') or '') + ' ' + (w.get('med') or '')).lower(), quote=True)
+        return (f'<figure class="card paint" data-c="{w["cat"]}" data-i="{i}" data-y="{yr}" data-st="{st}" data-find="{find}">'
+                f'<div class="pic">{thumb(w["src"], GRIDW, w["en"])}{tag}</div><figcaption><b>{w["en"]}</b><span>{WCAT[w["cat"]]}</span></figcaption></figure>')
+    cards = ''.join(card(i, w) for i, w in enumerate(WORKS_DATA))
+    sorts = ''.join(f'<option value="{k}">{v}</option>' for k, v in (('hung', 'As Yassin hung them'), ('az', 'Name, A to Z'), ('new', 'Newest first'), ('avail', 'Available first')))
     n = len(WORKS_DATA); cnt = {k: sum(w['cat'] == k for w in WORKS_DATA) for k in WCAT}
     tabs = f'<button class="on" data-f="all" data-n="{n}">All<sup>{n}</sup></button>' + ''.join(
         f'<button data-f="{k}" data-n="{cnt[k]}">{v}<sup>{cnt[k]}</sup></button>' for k, v in WCAT.items() if cnt[k])
@@ -344,7 +374,8 @@ def page_works():
       <h1 class="wh-t" id="whT">Works</h1>
       <div class="wh-sub"><p class="wh-l">Original paintings by Yassin, made in Cairo. Open one. If it speaks to you, ask for it.</p>
       <a class="wh-link" href="studio.html">Walk through the museum <span aria-hidden="true">→</span></a>
-      <a class="wh-link" href="#find">Which painting is you? <span aria-hidden="true">→</span></a></div>
+      <a class="wh-link" href="#find">Which painting is you? <span aria-hidden="true">→</span></a>
+      <a class="wh-link" href="commission.html">Order a painting <span aria-hidden="true">→</span></a></div>
     </div>
     <div class="wh-3d" id="wh3d" aria-hidden="true"><div class="s3">{stack}</div></div>
   </div>
@@ -353,7 +384,14 @@ def page_works():
   <div class="wh-tabs" id="filters">{tabs}</div>
   <span class="wh-n" aria-live="polite"><b id="whN">{n}</b> paintings</span>
 </div></div>
-''' + f'''<main class="wrap"><div class="grid g4" id="grid">{cards}</div></main>
+''' + f'''<main class="wrap">
+<div class="wtools" id="wtools">
+  <label class="wsearch"><span class="sr">Search the paintings</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.500 15.500 5 5"/></svg><input type="search" id="wq" placeholder="Search a painting" autocomplete="off" enterkeyhint="search"><button type="button" id="wqx" aria-label="Clear the search" hidden>×</button></label>
+  <label class="wsort"><span>Sort</span><select id="wsort" aria-label="Sort the paintings">{sorts}</select></label>
+</div>
+<div class="grid g4" id="grid">{cards}</div>
+<p class="wnone" id="wnone" hidden>No painting by that name. <button type="button" id="wreset">Show them all</button></p>
+</main>
 <section class="fd" id="find"><div class="wrap">
   <div class="kicker">Three questions</div>
   <h2>Which painting <em>is you?</em></h2>
@@ -610,6 +648,25 @@ def page_story():
 </html>
 '''
 
+CV = json.load(open(HERE / 'cv.json', encoding='utf-8'))  # exhibitions, festivals and live painting: [year, where, what]; only what the press list and his own posts already say
+KIT = HERE / 'kit' / 'yassin-press-kit.zip'
+def press_kit():
+    mb = f'{KIT.stat().st_size / 1e6:.0f} MB' if KIT.exists() else ''
+    rows = ''.join(f'<li><span class="yr">{y}</span><b>{w}</b><em>{t}</em></li>' for y, w, t in CV)
+    return f'''<section class="kit" id="kit"><div class="wrap kit-grid">
+  <div class="kit-l">
+    <div class="kicker rv">For galleries, festivals and press</div>
+    <h2 class="split">The press kit, <em>in one file.</em></h2>
+    <p class="lede rv">A short biography in English and Arabic, portraits of Yassin, his three marks, and eight paintings in large size.</p>
+    <div class="btns rv"><a class="btn fill" href="kit/yassin-press-kit.zip" download data-kit>Download the press kit<small>ZIP · {mb}</small></a>
+    <a class="btn" href="kit/yassin-biography.pdf" target="_blank" rel="noopener" data-kit>Read the biography</a></div>
+  </div>
+  <div class="kit-r rv">
+    <h3 class="pl-h"><span>Exhibitions, festivals and live painting</span><sup>{len(CV)}</sup></h3>
+    <ul class="cvl">{rows}</ul>
+  </div>
+</div></section>'''
+
 def page_press():
     yid = lambda u: u.split('v=')[1] if 'youtube.com/watch' in u else None
     vids = [r for r in PRESS_ALL if yid(r[4]) and (HERE / 'img/press/v' / (yid(r[4]) + '.webp')).exists()]
@@ -652,6 +709,7 @@ def page_press():
     return head('Press · YASSIN', 'Festivals, exhibitions, TV, radio and press about YASSIN, and collaboration requests.') + nav('Press') + phead(
         'Press kit', 'Already <em>on air.</em>', f'Festivals, exhibitions, TV, radio and the papers. {len(PRESS_ALL)} so far.', 'press') + f'''
 {strip}
+{press_kit()}
 <main class="wrap"><section class="wall-h"><div class="kicker rv">On screen and on air</div><h2 class="split">Watch, listen, <em>read.</em></h2></section>
 <div class="wall">{cards}</div>
 <section class="pl-all"><div class="kicker rv">Everything</div><h2 class="split">Every place that <em>told the story.</em></h2>{lists}</section>
@@ -701,6 +759,7 @@ def page_game():
 '''
 
 def page_contact():
+    WAY_LI = f'\n      <li><a class="wa" href="https://wa.me/{WA}" data-label="Hello Yassin" target="_blank" rel="noopener"><small>WhatsApp</small><b>Write on WhatsApp</b><i aria-hidden="true">↗</i></a></li>' if WA else ''
     f = form('contact', 'Message from the website', [field('name', 'Your name'), field('email', 'Email', 'email'), field('phone', 'Phone (optional)', 'tel', False),
                                                      field('about', 'About', 'select', True, ['A painting', 'Clothing', 'A commission', 'Press or collaboration', 'Something else']),
                                                      field('message', 'Your message', 'area')])
@@ -714,13 +773,63 @@ def page_contact():
     </div>
     <p class="lede rv">About a painting, a piece, or a commission.</p>
     <p class="lede ship rv">I paint on order too, and ship to Egypt and the Gulf.</p>
-    <ul class="ct-ways rv">
+    <p class="lede ship rv"><a class="ct-cm" href="commission.html">How ordering a painting works <span aria-hidden="true">→</span></a></p>
+    <ul class="ct-ways rv">{WAY_LI}
       <li><a href="https://instagram.com/yassindraws" target="_blank" rel="noopener"><small>Instagram</small><b>@yassindraws</b><i aria-hidden="true">↗</i></a></li>
       <li><a href="https://www.tiktok.com/@yassindraw" target="_blank" rel="noopener"><small>TikTok</small><b>@yassindraw</b><i aria-hidden="true">↗</i></a></li>
       <li><a href="https://facebook.com/yassin1911" target="_blank" rel="noopener"><small>Facebook</small><b>yassin1911</b><i aria-hidden="true">↗</i></a></li>
     </ul>
   </div>
   <div class="ct-card rv"><div class="ct-h">Send a message</div>{f}</div>
+</div></section>
+''' + footer() + SCRIPTS + '''</body>
+</html>
+'''
+
+def page_commission():
+    steps = [('01', 'Tell me', 'Write what you want painted, where it will hang, and the size you have in mind. A photo of the wall helps.'),
+             ('02', 'We agree', 'We agree on the idea, the size, the price and the time. Nothing starts before that.'),
+             ('03', 'I paint', 'By hand, in my studio in Cairo. One painting, made once.'),
+             ('04', 'It comes to you', 'Packed with care, and delivered in Egypt or the Gulf.')]
+    surf = [(P + 'p0121.jpg', 'On canvas', 'Oil, acrylic, pastel or ink'), ('img/story/fb10.jpg', 'On a wall', 'A carpenter’s wall, Dahab, 2023'),
+            ('img/story/fb46.jpg', 'On a ceiling', 'My first ceiling, painted with a stick, 2026'), (C + '6287.jpg', 'On what you wear', 'The jacket I wear, Night Swirl')]
+    qa = [('How long does it take?', 'It depends on the size and the idea. We agree on the time before I start.'),
+          ('How much is it?', 'Every painting has its own price. You know it before anything begins.'),
+          ('Where do you deliver?', 'All of Egypt and the Gulf: Saudi Arabia, the Emirates, Kuwait, Qatar, Bahrain and Oman. Somewhere else? Ask me.')]
+    f = form('commission', 'Commission request', [field('name', 'Your name'), field('phone', 'Mobile or WhatsApp number', 'tel'), field('email', 'Email (optional)', 'email', False),
+                                                  field('country', 'Country', 'select', True, COUNTRIES),
+                                                  field('surface', 'What should I paint on?', 'select', True, ['Canvas', 'A wall', 'Clothing', 'Not sure yet']),
+                                                  field('size', 'Size you have in mind (optional)', 'text', False),
+                                                  field('message', 'The story, the person or the place', 'area')], 'Send my request')
+    return head('Order a painting · YASSIN', 'Order a painting from YASSIN.') + nav('Contact') + f'''
+<header class="cm-h"><div class="wrap cm-h-in">
+  <div class="cm-hl">
+    <div class="kicker rv">Commissions</div>
+    <h1 class="page split">A painting made <em>for you.</em></h1>
+    <p class="lede rv">Tell me the story, the person or the place. I paint it by hand, one of one, and it comes to you in Egypt or the Gulf.</p>
+    <div class="btns rv"><a class="btn fill" href="#ask">Start here</a>{wa('Ask on WhatsApp', 'Hello Yassin, I want to order a painting.')}</div>
+  </div>
+  <div class="cm-hr rv" aria-hidden="true">{pic(surf[0][0], '(max-width:800px) 80vw, 34vw', lazy=False)}</div>
+</div></header>
+<main>
+<section class="cm-steps"><div class="wrap">
+  <div class="kicker rv">How it goes</div>
+  <h2 class="split">Four steps, <em>no surprises.</em></h2>
+  <ol class="cm-ol">{''.join(f'<li class="rv"><span>{n}</span><b>{t}</b><p>{d}</p></li>' for n, t, d in steps)}</ol>
+</div></section>
+<section class="cm-surf"><div class="wrap">
+  <div class="kicker rv">Anything is a canvas</div>
+  <h2 class="split">Where I can <em>paint it.</em></h2>
+  <div class="cm-tiles">{''.join(f'<figure class="rv">{pic(s, "(max-width:700px) 46vw, 23vw", t)}<figcaption><b>{t}</b><span>{c}</span></figcaption></figure>' for s, t, c in surf)}</div>
+</div></section>
+<section class="cm-qa"><div class="wrap">
+  <div class="kicker rv">Good to know</div>
+  <dl>{''.join(f'<div class="rv"><dt>{q}</dt><dd>{a}</dd></div>' for q, a in qa)}</dl>
+</div></section>
+</main>
+<section class="formband" id="ask"><div class="wrap fb-grid">
+  <div>{pduo('contact')}<div class="kicker rv">Your painting</div><h2 class="split">Tell me <em>about it.</em></h2><p class="lede rv">I read every request. My team or I answer you.</p></div>
+  {f}
 </div></section>
 ''' + footer() + SCRIPTS + '''</body>
 </html>
@@ -756,6 +865,7 @@ def page_checkout():
   <div class="co-form" id="coForm">
     <div class="kicker">Delivery details</div>
     {f}
+    {('<p class="co-wa" id="coWaLine" hidden><span>Easier on WhatsApp?</span> ' + wa('Send this order on WhatsApp', '', 'sm', ' id="coWa"') + '</p>') if WA else ''}
   </div>
   <div class="co-done" id="coDone" hidden>
     {pduo('done')}
@@ -773,6 +883,7 @@ def filters(cats):
     b = '<button class="on" data-f="all">All</button>' + ''.join(f'<button data-f="{k}">{v}</button>' for k, v in cats.items())
     return f'<div class="filters rv" id="filters">{b}</div>'
 
+import html as _hh
 import seo  # titles, share cards and search data live in seo.py
 import i18n_build  # the Arabic pages, in website/ar/
 RING = '<svg class="lang-o" viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M33 6C18 5 7 16 7 31s11 27 26 27 25-12 25-26C58 17 47 7 31 8c-6 0-11 3-14 6"/></svg>'
@@ -785,12 +896,133 @@ def lang_link(name, to):
 KEYS = i18n_build.js_keys()
 (HERE / 'ar').mkdir(exist_ok=True)
 for name, fn in [('index.html', page_index), ('works.html', page_works), ('studio.html', page_studio), ('clothing.html', page_clothing),
-                 ('story.html', page_story), ('press.html', page_press), ('contact.html', page_contact), ('checkout.html', page_checkout), ('game.html', page_game)]:
+                 ('story.html', page_story), ('press.html', page_press), ('contact.html', page_contact), ('commission.html', page_commission), ('checkout.html', page_checkout), ('game.html', page_game)]:
     page = fresh(fn().replace('</body>', '<script defer src="assets/track.js"></script>\n</body>'))  # visitor numbers and the cookie notice, last and after the page
     (HERE / name).write_text(seo.apply(name, page.replace('@@LANG@@', lang_link(name, 'ar'))), encoding='utf-8')
     ar = i18n_build.ar_page(name, page.replace('@@LANG@@', '@@LANGEN@@'), KEYS).replace('@@LANGEN@@', lang_link(name, 'en'))
     (HERE / 'ar' / name).write_text(seo.apply(name, ar, 'ar'), encoding='utf-8')
     print('wrote', name, '+ ar/' + name)
+
+# ---------- every painting has its own light page: its own link, its own picture when the link is sent ----------
+from PIL import ImageFilter as _IF, ImageEnhance as _IE
+def og_card(w, dest):
+    """1200 x 630 picture for the link preview: the whole painting, never cropped, on a soft blur of its own colours."""
+    im = _Im.open(HERE / w['src']).convert('RGB')
+    bg = im.resize((1200, round(1200 * im.height / im.width))) if im.width / im.height < 1200 / 630 else im.resize((round(630 * im.width / im.height), 630))
+    x, y = (bg.width - 1200) // 2, (bg.height - 630) // 2
+    bg = _IE.Brightness(bg.crop((x, y, x + 1200, y + 630)).filter(_IF.GaussianBlur(38))).enhance(.62)
+    k = min(1040 / im.width, 550 / im.height); fg = im.resize((round(im.width * k), round(im.height * k)), _Im.LANCZOS)
+    sh = _Im.new('RGBA', (1200, 630), (0, 0, 0, 0)); px, py = (1200 - fg.width) // 2, (630 - fg.height) // 2
+    sh.paste((0, 0, 0, 150), (px + 6, py + 12, px + fg.width + 6, py + fg.height + 12)); sh = sh.filter(_IF.GaussianBlur(16))
+    bg = _Im.alpha_composite(bg.convert('RGBA'), sh).convert('RGB'); bg.paste(fg, (px, py))
+    bg.save(dest, 'JPEG', quality=84, optimize=True, progressive=True)
+
+PCSS = (':root{--canvas:#FAF7F0;--linen:#F2ECDF;--ink:#1C1C1C;--grey:#6B645A;--rule:#DCD4C4;--sun:#946B00}*{box-sizing:border-box}'
+        'body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.6 Inter,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}'
+        '[dir=rtl] body{font-family:Alexandria,Tahoma,sans-serif}a{color:inherit}'
+        '.top{display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,4vw,48px)}.top img{height:64px;width:auto;display:block}'
+        '.top a.l{font-size:14px;text-decoration:none;border:1px solid var(--rule);border-radius:999px;padding:8px 16px}'
+        'main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;max-width:1280px;margin:0 auto;padding:clamp(8px,2vw,28px) clamp(18px,4vw,48px) 72px}'
+        'figure{margin:0;background:var(--linen);padding:clamp(14px,3vw,40px);display:grid;place-items:center}figure img{display:block;max-width:100%;max-height:78vh;width:auto;height:auto;box-shadow:0 30px 60px -30px rgba(28,28,28,.55)}'
+        'small.k{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--sun)}h1{font:400 clamp(34px,5vw,58px)/1.08 "Playfair Display",Georgia,serif;margin:10px 0 6px}'
+        '[dir=rtl] h1{font-family:Alexandria,Tahoma,sans-serif;font-weight:500;line-height:1.3}.alt{font-size:18px;color:var(--grey);margin:0 0 22px}'
+        'dl{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;font-size:15px;margin:0 0 24px;padding:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}dt{color:var(--grey)}dd{margin:0}'
+        '.cap{font-size:17px;line-height:1.7;margin:0 0 26px;white-space:pre-line}.btns{display:flex;flex-wrap:wrap;gap:10px}'
+        '.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:999px;border:1px solid var(--ink);text-decoration:none;font-size:15px;font-weight:500}.btn.fill{background:var(--ink);color:#FFFDF8}.btn svg{width:19px;height:19px}'
+        'footer{border-top:1px solid var(--rule);padding:22px clamp(18px,4vw,48px);font-size:13px;color:var(--grey);display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}footer a{text-decoration:none}'
+        '@media(max-width:800px){main{grid-template-columns:1fr;gap:22px}figure img{max-height:62vh}.top img{height:52px}.btn{flex:1 1 100%;justify-content:center}}')
+
+def painting_pages():
+    from i18n_ar import AR as _AR
+    tr = lambda t: i18n_build.TR.get(t, t)
+    (HERE / 'p').mkdir(exist_ok=True); (HERE / 'ar' / 'p').mkdir(parents=True, exist_ok=True); (HERE / 'img' / 'og').mkdir(exist_ok=True)
+    keep, made = set(), []
+    for w in WORKS_DATA:
+        if w.get('sens') or not w.get('en'): continue
+        sl = slug(w['en']); keep.add(sl + '.html')
+        og = HERE / 'img' / 'og' / (w['id'] + '.jpg')
+        if not og.exists() or og.stat().st_mtime < (HERE / w['src']).stat().st_mtime: og_card(w, og)
+        v, (W, Hh) = variants(w['src']); mid = next((u for u, x in v if x >= 1080), v[-1][0])
+        for lang in ('en', 'ar'):
+            ar = lang == 'ar'; up = '../../' if ar else '../'
+            name = (w.get('ar') or tr(w['en'])) if ar else w['en']; other = w['en'] if ar else (w.get('ar') or '')
+            facts = [x for x in (w.get('med'), w.get('size'), str(w.get('year') or '')) if x]
+            if ar: facts = [i18n_build.tr(x) for x in facts]
+            cap = ((w.get('cap_ar') or w.get('cap_en')) if ar else (w.get('cap_en') or '')) or ''
+            title = (f'{name} · لوحة لياسين محمد · ياسين' if ar else f'{name} · painting by Yassin Mohamed · YASSIN')
+            desc = cap.strip().replace('\n', ' ')[:170] or ((f'«{name}»، لوحة أصلية للرسام المصري ياسين محمد' + ('، ' + '، '.join(facts) if facts else '') + '. نسخة وحيدة.') if ar else
+                                                            (f'{name}, an original painting by Egyptian painter Yassin Mohamed' + (': ' + ', '.join(facts) if facts else '') + '. One of one.'))
+            url = seo.SITE + ('ar/' if ar else '') + 'p/' + sl + '.html'; alt_url = seo.SITE + ('' if ar else 'ar/') + 'p/' + sl + '.html'
+            e = lambda t: _hh.escape(t, quote=True)
+            rows = [('Artist', 'YASSIN')] + ([('Status', STATUS[status(w)])] if status(w) else []) + [('Medium', w.get('med') or 'Original painting')] + ([('Size', w['size'])] if w.get('size') else []) + ([('Year', str(w['year']))] if w.get('year') else []) + [('Edition', 'One of one')]
+            if ar: rows = [(tr(a), i18n_build.tr(b) if b != 'YASSIN' else 'ياسين') for a, b in rows]
+            ld = {'@context': 'https://schema.org', '@type': 'VisualArtwork', 'name': name, 'artform': 'Painting', 'artEdition': 1, 'url': url, 'image': seo.SITE + w['src'],
+                  'creator': {'@type': 'Person', '@id': seo.SITE + '#yassin', 'name': seo.NAME, 'url': seo.SITE}}
+            if other: ld['alternateName'] = other
+            if w.get('med'): ld['artMedium'] = w['med']
+            if w.get('year'): ld['dateCreated'] = str(w['year'])
+            if w.get('size'): ld['size'] = w['size']
+            L = {'ask': 'اسأل عن اللوحة دي' if ar else 'Ask about this painting', 'all': 'كل اللوحات' if ar else 'See all the paintings', 'wa': 'اسأل على واتساب' if ar else 'Ask on WhatsApp',
+                 'lang': 'English' if ar else 'عربي', 'foot': '© ياسين · القاهرة' if ar else '© YASSIN · Cairo', 'museum': 'اتمشى في المتحف' if ar else 'Walk through the museum',
+                 'hi': f'أهلاً، بسأل عن لوحة «{name}». {url}' if ar else f'Hello, I am asking about the painting “{name}”. {url}'}
+            wab = f'<a class="btn" href="https://wa.me/{WA}?text={urllib.parse.quote(L["hi"])}" target="_blank" rel="noopener">{WA_ICON}{L["wa"]}</a>' if WA else ''
+            page = f'''<!doctype html>
+<html lang="{lang}"{' dir="rtl"' if ar else ''}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<meta name="theme-color" content="#FAF7F0">
+<link rel="icon" href="{up}assets/mark.svg" type="image/svg+xml">
+<link rel="canonical" href="{url}">
+<link rel="alternate" hreflang="{lang}" href="{url}">
+<link rel="alternate" hreflang="{'en' if ar else 'ar'}" href="{alt_url}">
+<meta name="author" content="{seo.NAME}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="YASSIN">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{seo.SITE}img/og/{w['id']}.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(name)}">
+<meta property="og:locale" content="{'ar_AR' if ar else 'en_US'}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@yassindraws">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Inter:wght@400;500&family=Alexandria:wght@400;500&display=swap" rel="stylesheet">
+<style>{PCSS}</style>
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')}</script>
+</head>
+<body>
+<header class="top"><a href="{up}{'ar/' if ar else ''}index.html" aria-label="YASSIN"><img src="{up}assets/mark.svg" alt="YASSIN" width="45" height="64"></a><a class="l" href="{alt_url}" hreflang="{'en' if ar else 'ar'}">{L['lang']}</a></header>
+<main>
+  <figure><img src="{up}{mid}" srcset="{', '.join(f'{up}{u} {x}w' for u, x in v)}" sizes="(max-width:800px) 88vw, 50vw" width="{W}" height="{Hh}" alt="{e(name + (' · ' + other if other else '') + ('، لوحة لياسين محمد' if ar else ', painting by Yassin Mohamed'))}" fetchpriority="high"></figure>
+  <div>
+    <small class="k">{e(tr(WCAT[w['cat']]) if ar else WCAT[w['cat']])}</small>
+    <h1>{e(name)}</h1>
+    {f'<p class="alt" lang="{"en" if ar else "ar"}" dir="{"ltr" if ar else "rtl"}">{e(other)}</p>' if other else ''}
+    <dl>{''.join(f'<dt>{e(a)}</dt><dd>{e(b)}</dd>' for a, b in rows)}</dl>
+    {f'<p class="cap">{e(cap)}</p>' if cap else ''}
+    <div class="btns"><a class="btn fill" href="../works.html#w-{sl}">{L['ask']}</a>{wab}<a class="btn" href="../works.html">{L['all']}</a></div>
+  </div>
+</main>
+<footer><span>{L['foot']}</span><a href="../studio.html">{L['museum']}</a></footer>
+<script defer src="{up}assets/track.js"></script>
+</body>
+</html>
+'''
+            (HERE / ('ar/p' if ar else 'p') / (sl + '.html')).write_text(page, encoding='utf-8')
+        made.append(sl)
+    for d in (HERE / 'p', HERE / 'ar' / 'p'):  # a painting that was hidden or renamed loses its old page
+        for f in d.glob('*.html'):
+            if f.name not in keep: f.unlink()
+    return made
+seo.PAINTINGS = painting_pages()
+print('wrote', len(seo.PAINTINGS), 'painting pages, in English and Arabic')
 seo.write_site_files()
 print('wrote robots.txt, sitemap.xml')
 if i18n_build.MISSING:
