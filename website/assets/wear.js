@@ -229,7 +229,7 @@ export default function wearRoom(C) {
   /* ---------- the mirrors ---------- */
   // one on each end wall and, in a long room, three along the back wall. Only the nearest ones you are looking at really reflect:
   // the others rest as plain silvered glass, so a phone never has to draw the room more than twice.
-  const MW = 3.0, MH = 2.85, MY = .1;
+  const MW = RM.h > 7 ? 3.6 : 3.0, MH = RM.h > 7 ? 3.9 : 2.85, MY = .1;   // taller glass in a high room
   const arch = (sh) => { sh.moveTo(-MW / 2, 0); sh.lineTo(MW / 2, 0); sh.lineTo(MW / 2, MH - MW * .42); sh.bezierCurveTo(MW / 2, MH - MW * .1, MW * .3, MH, 0, MH); sh.bezierCurveTo(-MW * .3, MH, -MW / 2, MH - MW * .1, -MW / 2, MH - MW * .42); sh.closePath(); return sh; };
   const vcam = new THREE.PerspectiveCamera(); vcam.layers.enable(1);
   const POOL = Array.from({ length: C.touch ? 1 : 2 }, () => new THREE.WebGLRenderTarget(C.touch ? 512 : 1024, C.touch ? 512 : 1024, { samples: C.touch ? 0 : 4, type: THREE.HalfFloatType }));

@@ -89,18 +89,19 @@ while queue:
     nxt[s] = z0 - L - ROOM_GAP; k += 1
 # the clothing gallery: a room of its own with no paintings, at the end of the shorter side
 # it is as long as its pieces need: they hang on an oval ring, and each one gets WEAR_GAP metres of it to itself
-WEAR_GAP, WEAR_OFF = 1.35, 2.3               # WEAR_OFF: from the ring to the walls, where people walk and stand at the mirrors
+WEAR_GAP, WEAR_OFF = 1.9, 2.3                # WEAR_OFF: from the ring to the walls, where people walk and stand at the mirrors
+WEAR_D, WEAR_H, WEAR_MAX = 14.0, 9.0, 32.0   # a bigger room than the painting galleries: deeper, and much higher
 def wear_len():
     try: n = len(json.loads((SITE / 'clothing.json').read_text()))
     except Exception: n = 0
-    a, L = ROOM_D / 2 - WEAR_OFF, ROOM_L
-    while L < MAX_L:
+    a, L = WEAR_D / 2 - WEAR_OFF, ROOM_L
+    while L < WEAR_MAX:
         b = L / 2 - WEAR_OFF
         if math.pi * (3 * (a + b) - math.sqrt((3 * a + b) * (a + 3 * b))) >= n * WEAR_GAP: break
         L += .5
     return L
 s = 1 if nxt[1] >= nxt[-1] else -1
-rooms.append(dict(s=s, z0=round(nxt[s], 3), l=wear_len(), kind='wear'))
+rooms.append(dict(s=s, z0=round(nxt[s], 3), l=wear_len(), d=WEAR_D, h=WEAR_H, kind='wear'))
 LEN = max(r['l'] - r['z0'] for r in rooms) + 6.0
 order = rest  # no single work is singled out: the end wall of the hall carries only the name
 
