@@ -434,6 +434,7 @@ def page_studio():
 window.studioPv = products({json.dumps(items)});
 </script>
 <script>window.STUDIO_NOSHARE = {json.dumps(sorted(w['id'] for w in WORKS_DATA if w.get('sens')))};</script>
+<script>window.STUDIO_WEAR = {json.dumps([dict(id=x['id'], en=x['en'], ar=x.get('ar') or '', cat=x['cat'], price=x.get('price') or 0, front=x['front'], back=x.get('back'), sold=bool(x.get('sold_out'))) for x in CLOTHES_DATA], ensure_ascii=False)};</script>
 {NET}<script src="assets/share.js"></script>
 <script type="module" src="assets/studio.js"></script>
 </body>

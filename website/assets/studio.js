@@ -154,7 +154,7 @@ const triTex = canvasTex(1024, 1024, (g, w, h) => {
 // ---------- the building ----------
 const works = [], clickables = [];
 const CATS = { egypt: T('Ancient Egypt'), people: T('People'), places: T('Places'), flowers: T('Flowers'), animals: T('Animals'), dreams: T('Dreams'), stories: T('Stories') };
-let floorMesh, COLL = [], spawn, logoTick = null, juke = null;
+let floorMesh, COLL = [], spawn, logoTick = null, juke = null, wearAt = null, wear = null;
 const PACK = window.STUDIO_PACK || null;
 const WHITE = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9' }), plasterTex, .42);
 const SOFFIT = worldTex(new THREE.MeshLambertMaterial({ color: '#FFFFFF' }), plasterTex, .42);
@@ -300,12 +300,12 @@ async function build() {
   // the great hall: two long walls with leaning doorways into the galleries and tall windows between them, and the end wall
   [-1, 1].forEach(s => {
     const rs = S.rooms.filter(r => r.s === s).sort((p, q) => q.z0 - p.z0);
-    const ops = rs.map(r => ({ c: r.z0 - RM.l / 2, w: 6 }));
+    const ops = rs.map(r => ({ c: r.z0 - (r.l || RM.l) / 2, w: 6 }));
     let z = -.5;                                                           // windows wherever the wall has the garden behind it
     rs.concat([{ z0: -L - T + .4 }]).forEach(r => {
       const a = z, b = r.z0 + T, len = a - b - 1.2, n = len > 7 ? 2 : 1, ww = Math.min(3.2, len / n - (n - 1) * .5);
       if (ww > .9) for (let i = 0; i < n; i++) ops.push({ c: a - .6 - len * (i + .5) / n, w: ww, win: [.45, 5.4] });
-      z = r.z0 - RM.l - T;
+      z = r.z0 - (r.l || RM.l) - T;
     });
     curvedWall(s * W, s * (W + T), N.lobby, -L, N.h, ops, 5.35);
     foot(s * W, N.lobby, s * W, -L, -s, 0);
@@ -344,13 +344,13 @@ async function build() {
 
   // the galleries: closed rooms, lit from a ceiling panel and by a lamp on every painting
   S.rooms.forEach(r => {
-    const s = r.s, xa = s * (W + T), xb = s * X1, za = r.z0, zb = r.z0 - RM.l, xm = (xa + xb) / 2, zm = (za + zb) / 2;
+    const s = r.s, rl = r.l || RM.l, xa = s * (W + T), xb = s * X1, za = r.z0, zb = r.z0 - rl, xm = (xa + xb) / 2, zm = (za + zb) / 2;
     box(xb, xb + s * T, 0, RM.h, za + T, zb - T);                         // back wall
     box(xa, xb, 0, RM.h, za, za + T); box(xa, xb, 0, RM.h, zb - T, zb);   // side walls
     foot(xb, za, xb, zb, -s, 0); foot(xa, za, xb, za, 0, -1); foot(xa, zb, xb, zb, 0, 1); foot(xa, za, xa, zb, s, 0, .8);
     // the roof, with an oval skylight cut in it
     const rs = new THREE.Shape(); rs.moveTo(xa, zb - T); rs.lineTo(xb + s * T, zb - T); rs.lineTo(xb + s * T, za + T); rs.lineTo(xa, za + T); rs.closePath();
-    const ov = new THREE.Path(); ov.absellipse(xm, zm, 1.75, 3.7, 0, Math.PI * 2, true); rs.holes.push(ov);
+    const ov = new THREE.Path(); ov.absellipse(xm, zm, 1.75, 3.7 * rl / RM.l, 0, Math.PI * 2, true); rs.holes.push(ov);
     place(new THREE.ExtrudeGeometry(rs, { depth: .3, bevelEnabled: false, curveSegments: 40 }), (u, v, w) => [u, RM.h + w, v], WALL2);
     // the two far corners are rounded off
     const fr = .62, q = Math.PI / 2;
@@ -364,6 +364,7 @@ async function build() {
     // a bench like a river pebble
     const pb = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), PEBBLE); pb.scale.set(.46, .27, 1.5); pb.position.set(xm, .22, zm); pb.castShadow = pb.receiveShadow = true; scene.add(pb);
     solidRect(xm - .36, zm - 1.4, xm + .36, zm + 1.4); blob(xm, zm, 1.5, 3.6);
+    if (r.kind === 'wear') wearAt = { s, xa, xb, za, zb, xm, zm, h: RM.h };   // the clothing gallery: assets/wear.js fills it
   });
 
   // every gallery says what it holds, on a linen board beside its door, inside and out
@@ -1276,7 +1277,7 @@ function endPtr(e) {
 }
 cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
 cv.addEventListener('contextmenu', e => e.preventDefault());
-cv.addEventListener('click', () => { if (locked) { const h = pick(innerWidth / 2, innerHeight / 2); if (h && h.work) { document.exitPointerLock(); open(h.work); } else if (h && h.music) { document.exitPointerLock(); music.show(); } } });
+cv.addEventListener('click', () => { if (locked) { const h = pick(innerWidth / 2, innerHeight / 2); if (h && h.work) { document.exitPointerLock(); open(h.work); } else if (h && h.music) { document.exitPointerLock(); music.show(); } else if (h && h.wear && wear) { document.exitPointerLock(); wear.open(h.wear); } } });
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pick(x, y) {
@@ -1284,17 +1285,18 @@ function pick(x, y) {
   ray.setFromCamera(ndc, camera); ray.far = 30;
   const h = ray.intersectObjects(clickables, false)[0];
   if (!h) return null;
-  return { work: h.object.userData.work, music: h.object.userData.music, point: h.point, floor: h.object === floorMesh };
+  return { work: h.object.userData.work, music: h.object.userData.music, wear: h.object.userData.wear, point: h.point, floor: h.object === floorMesh };
 }
 function hover(e) {
   const h = pick(e.clientX, e.clientY);
-  root.classList.toggle('over', !!(h && (h.work || h.music)));
+  root.classList.toggle('over', !!(h && (h.work || h.music || h.wear)));
 }
 function tap(x, y) {
   if (locked) return;
   const h = pick(x, y); if (!h) return;
   if (h.work) return open(h.work);
   if (h.music) return music.show();
+  if (h.wear && wear) { if (focus) unfocus(); return wear.open(h.wear); }
   if (h.floor) {
     if (focus) unfocus();
     const t = new THREE.Vector3(h.point.x, EYE, h.point.z);
@@ -1316,7 +1318,7 @@ function viewFor(w) {
 }
 const tween = (to, ms) => { anim = { from: { p: pos.clone(), yaw, pitch }, to, t0: performance.now(), ms: reduceMotion ? 1 : ms }; };
 function open(w) {
-  music.hide(); focus = w; walkTo = null;
+  music.hide(); wear && wear.close(); focus = w; walkTo = null;
   if (locked) document.exitPointerLock();
   ui.title.textContent = w.name || T('Untitled'); ui.title.dir = 'auto'; ui.cat.textContent = CATS[w.cat] || T('Gallery') + ' ' + (w.room + 1); ui.facts.textContent = w.facts || T('Original painting'); ui.card.hidden = false;
   const sb = document.getElementById('stSnap'); if (sb) sb.hidden = !window.YShare || (window.STUDIO_NOSHARE || []).includes(w.id);
@@ -1595,6 +1597,7 @@ function frame(t) {
   if (logoTick) logoTick(t);
   peopleTick(dt, t);
   netTick(dt, t);
+  if (wear) wear.tick(dt, t, pos, yaw, Math.hypot(vel.x, vel.y), !!focus);
   frameNo++;
   if (frameNo < 4 || frameNo === 90 || (shadowEvery && frameNo % shadowEvery === 0)) renderer.shadowMap.needsUpdate = true;
   if (frameNo % 20 === 0) sharpen();
@@ -1614,13 +1617,21 @@ function frame(t) {
   camera.rotation.set(pitch, yaw, 0, 'YXZ');
   if (locked) {
     const h = pick(innerWidth / 2, innerHeight / 2);
-    root.classList.toggle('aiming', !!(h && h.work));
+    root.classList.toggle('aiming', !!(h && (h.work || h.wear)));
   }
   renderer.render(scene, camera);
 }
 
 build().then(() => {
   requestAnimationFrame(frame); netStart();
+  // the clothing gallery: the pieces on the turning ring, the mirror, and trying a piece on
+  if (wearAt && !PACK && (window.STUDIO_WEAR || []).length) import('./wear.js').then(m => {
+    wear = m.default({
+      THREE, scene, camera, renderer, room: wearAt, items: window.STUDIO_WEAR, clickables, blob, canvasTex, visitor, look: me.c, touch, reduceMotion, root, T,
+      go: (p, y, pt) => { walkTo = null; if (focus) unfocus(); let d = y - yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); tween({ p: new THREE.Vector3(p.x, EYE, p.z), yaw: yaw + d, pitch: pt }, 1200); },
+      unlock: () => { if (locked) document.exitPointerLock(); }
+    });
+  }).catch(e => console.warn(e));
   // a painting link (studio.html?w=the-whale) takes you straight to it
   const q = new URLSearchParams(location.search).get('w'), k = works.findIndex(w => w.id === q || w.id === 'w-' + q);
   if (k >= 0) { start(); open(works[k]); }

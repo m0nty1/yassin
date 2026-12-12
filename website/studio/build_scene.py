@@ -13,7 +13,7 @@ OUT = SITE / 'img' / 'museum'; OUT.mkdir(parents=True, exist_ok=True)
 
 # ---------- the building, in metres ----------
 NAVE_W = 5.0        # half width of the great hall
-NAVE_H = 9.0
+NAVE_H = 14.0
 WALL_T = .6
 ROOM_D = 9.0        # gallery depth, away from the hall
 ROOM_L = 12.0       # gallery length, along the hall
@@ -53,20 +53,20 @@ def fill(queue, length):
     while queue and used + GAP + queue[0]['w'] <= length:
         used += GAP + queue[0]['w']; row.append(queue.pop(0))
     return row
-rooms, queue, k = [], list(rest), 0
-while queue:
-    s = -1 if k % 2 == 0 else 1
-    z0 = -(FIRST + (k // 2) * (ROOM_L + ROOM_GAP))
+MIN_ROOM = 5        # fewer works than this never get a gallery of their own: the gallery before them grows to take them
+MAX_L = 26.0
+def hang(k, s, z0, L, queue):
+    """Hangs works from the front of the queue on the three walls of gallery k, and takes them off the queue."""
     x0 = s * (NAVE_W + WALL_T)
     walls = [  # (length, start point, direction along the wall, facing)
         (ROOM_D, (x0, z0), (s, 0), math.pi),
-        (ROOM_L, (x0 + s * ROOM_D, z0), (0, -1), -s * math.pi / 2),
-        (ROOM_D, (x0 + s * ROOM_D, z0 - ROOM_L), (-s, 0), 0.0),
+        (L, (x0 + s * ROOM_D, z0), (0, -1), -s * math.pi / 2),
+        (ROOM_D, (x0 + s * ROOM_D, z0 - L), (-s, 0), 0.0),
     ]
     n0 = len(queue)
     for length, (px, pz), (dx, dz), rot in walls:
         row = fill(queue, length)
-        if not row and queue and length == ROOM_L: row = [queue.pop(0)]  # a work wider than the rule still gets the long wall
+        if not row and queue and length == L: row = [queue.pop(0)]  # a work wider than the rule still gets the long wall
         if not row: continue
         gap = (length - sum(i['w'] for i in row)) / (len(row) + 1)
         t = gap
@@ -75,11 +75,22 @@ while queue:
             nx, nz = math.sin(rot), math.cos(rot)
             y = 1.55 if i['h'] <= 2.1 else .45 + i['h'] / 2
             i.update(x=round(px + dx * c + nx * .04, 3), z=round(pz + dz * c + nz * .04, 3), y=round(y, 3), rot=round(rot, 4), room=k)
-    if len(queue) == n0: raise SystemExit('a work fits no wall: ' + queue[0]['id'])
-    rooms.append(dict(s=s, z0=round(z0, 3)))
-    k += 1
-n_side = (len(rooms) + 1) // 2
-LEN = FIRST + n_side * ROOM_L + (n_side - 1) * ROOM_GAP + 6.0
+    return n0 - len(queue)
+
+rooms, queue, k = [], list(rest), 0
+nxt = {-1: -FIRST, 1: -FIRST}                 # where the next gallery starts, on each side of the hall
+while queue:
+    s = -1 if k % 2 == 0 else 1
+    z0, L, before = nxt[s], ROOM_L, list(queue)
+    if not hang(k, s, z0, L, queue): raise SystemExit('a work fits no wall: ' + queue[0]['id'])
+    while 0 < len(queue) < MIN_ROOM and L < MAX_L:   # a few works left over: stretch this gallery along the hall until they fit
+        L += .5; queue[:] = before; hang(k, s, z0, L, queue)
+    rooms.append(dict(s=s, z0=round(z0, 3), l=L))
+    nxt[s] = z0 - L - ROOM_GAP; k += 1
+# the clothing gallery: a room of its own with no paintings, at the end of the shorter side
+s = 1 if nxt[1] >= nxt[-1] else -1
+rooms.append(dict(s=s, z0=round(nxt[s], 3), l=ROOM_L, kind='wear'))
+LEN = max(r['l'] - r['z0'] for r in rooms) + 6.0
 order = rest  # no single work is singled out: the end wall of the hall carries only the name
 
 # ---------- textures ----------
