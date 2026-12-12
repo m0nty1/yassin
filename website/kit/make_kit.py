@@ -34,8 +34,8 @@ WORDS = {
     about_p=['Yassin Mohamed is an Egyptian painter. He lives and works in Cairo, and signs his paintings YASSIN.',
              'He paints what he has lived: his father’s field, the streets and faces around him, flowers, and the faces of ancient Egypt.',
              'He works in oil, acrylic, pastel and ink. He paints on canvas, on walls and on clothes, and often paints live, in front of people.'],
-    facts=[('Name', 'Yassin Mohamed'), ('Signs as', 'YASSIN'), ('Based in', 'Cairo, Egypt'), ('Paints with', 'Oil, acrylic, pastel, ink'), ('Paints on', 'Canvas, walls, clothes'), ('Takes orders', 'Yes, in Egypt and the Gulf')],
-    know='Good to know', know_l=['Shown in New York in 2019, at The Drawing Center and at apexart.', 'A museum bought one of his paintings in 2023.', 'One painting was seen three million times in a single day.', '«141», a film about him by Saif Eldouh, travelled to festivals in Spain, France and Lebanon.', 'Close to a million people follow him on TikTok.'],
+    facts=[('Name', 'Yassin Mohamed'), ('Signs as', 'YASSIN'), ('Based in', 'Cairo, Egypt')],
+    know='Good to know', know_l=['Shown in New York in 2019, at The Drawing Center and at apexart.', 'A museum bought one of his paintings in 2023.', 'One painting was seen three million times in a single day.', '«141», a film about him by Saif Eldouh, travelled to festivals in Spain, France and Lebanon.', 'Over a million people follow him, with more than 900 million views in 2026.'],
     works='Paintings', works_h='A few <em>paintings</em>', works_n='All the paintings: yassindraw.com/website/works.html',
     cv='Exhibitions, festivals, live painting', cv_h='Where his work <em>has been</em>',
     press='Press', press_h='On screen <em>and in print</em>', tv='As seen in', pr='Also on',
@@ -48,8 +48,8 @@ WORDS = {
     about_p=['ياسين محمد رسام مصري. عايش وبيشتغل في القاهرة، وبيوقّع لوحاته باسم YASSIN.',
              'بيرسم اللي عاشه: غيط والده، والشوارع والوشوش اللي حواليه، والورد، ووشوش مصر القديمة.',
              'بيرسم بالزيت والأكريليك والباستيل والحبر. على كانفاس وعلى حيطان وعلى هدوم، وكتير بيرسم لايف قدام الناس.'],
-    facts=[('الاسم', 'ياسين محمد'), ('التوقيع', 'YASSIN'), ('المكان', 'القاهرة، مصر'), ('بيرسم بـ', 'زيت، أكريليك، باستيل، حبر'), ('بيرسم على', 'كانفاس، حيطان، هدوم'), ('لوحات بالطلب', 'أيوه، في مصر والخليج')],
-    know='معلومات سريعة', know_l=['رسوماته اتعرضت في نيويورك سنة 2019، في The Drawing Center وفي apexart.', 'متحف اقتنى لوحة من لوحاته سنة 2023.', 'لوحة من لوحاته اتشافت 3 مليون مرة في يوم واحد.', 'فيلم «141» عنه، لسيف الضوح، اتعرض في مهرجانات في إسبانيا وفرنسا ولبنان.', 'قريب من مليون متابع على تيك توك.'],
+    facts=[('الاسم', 'ياسين محمد'), ('التوقيع', 'YASSIN'), ('المكان', 'القاهرة، مصر')],
+    know='معلومات سريعة', know_l=['رسوماته اتعرضت في نيويورك سنة 2019، في The Drawing Center وفي apexart.', 'متحف اقتنى لوحة من لوحاته سنة 2023.', 'لوحة من لوحاته اتشافت 3 مليون مرة في يوم واحد.', 'فيلم «141» عنه، لسيف الضوح، اتعرض في مهرجانات في إسبانيا وفرنسا ولبنان.', 'أكتر من مليون متابع، وأكتر من 900 مليون مشاهدة في 2026.'],
     works='اللوحات', works_h='شوية من اللوحات', works_n='كل اللوحات: yassindraw.com/website/ar/works.html',
     cv='معارض ومهرجانات ورسم لايف', cv_h='شغله اتعرض فين',
     press='الصحافة', press_h='على الشاشة وفي الصحافة', tv='اتكلموا عنه', pr='وكمان في',
@@ -70,13 +70,12 @@ body{margin:0;color:#1C1C1C;font:12pt/1.6 Inter,Helvetica,Arial,sans-serif;-webk
 h1{font:400 34pt/1.08 'Playfair Display',Georgia,serif;margin:2.5mm 0 7mm;letter-spacing:-.01em}h1 em{font-style:italic}
 h3{font:600 8pt/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#946B00;margin:0 0 3mm;padding-bottom:2.5mm;border-bottom:.3mm solid #1C1C1C}
 p{margin:0 0 3.4mm}
-.cover{padding:0;background:#F2ECDF}
-.cover .ph{position:absolute;inset:0 0 96mm 0;background-size:cover;background-position:center 30%}
-.cover .card{position:absolute;left:0;right:0;bottom:0;height:96mm;padding:12mm 18mm;display:flex;align-items:flex-end;justify-content:space-between;gap:10mm;background:#FAF7F0}
-.cover .card img{height:58mm}
-.cover b{display:block;font:400 54pt/1 'Playfair Display',Georgia,serif;letter-spacing:.04em;margin:3mm 0 4mm}
+.cover{align-items:center;justify-content:center;text-align:center;background:#F2ECDF}
+.cover .mk{height:30mm;margin-bottom:9mm}
+.cover .shot{width:96mm;rotate:-1.5deg;margin-bottom:13mm}
+.cover b{display:block;font:400 50pt/1 'Playfair Display',Georgia,serif;letter-spacing:.06em;margin:4mm 0 4mm}
 .cover i{display:block;font:italic 400 14pt/1.4 'Playfair Display',Georgia,serif;color:#3B3731}
-.cover .r{font-size:10pt;color:#6B645A;margin-top:5mm}
+.cover .r{font-size:10pt;color:#6B645A;margin-top:4mm}
 .two{display:grid;grid-template-columns:1fr 60mm;gap:11mm;align-items:start}.end{display:grid;grid-template-columns:1fr 62mm;gap:12mm;align-items:start}
 .big p{font-size:14.5pt;line-height:1.6}
 .shot{background:#fff;padding:2.4mm;box-shadow:0 10mm 16mm -10mm rgba(28,28,28,.5);rotate:1.5deg}.shot img{display:block;width:100%}
@@ -89,9 +88,9 @@ ul{list-style:none;margin:0;padding:0}
 .grid figcaption{font:400 12pt/1.3 'Playfair Display',Georgia,serif;margin-top:2mm}.grid small{display:block;font:400 8.6pt/1.4 Inter,sans-serif;color:#6B645A}
 .cv li{display:grid;grid-template-columns:18mm 1fr;padding:4.2mm 0;border-bottom:.2mm solid #DCD4C4}.cv span{color:#6B645A;font-size:10.5pt;padding-top:1.2mm}
 .cv b{font:400 16pt/1.3 'Playfair Display',Georgia,serif;display:block}.cv em{font-style:normal;color:#6B645A;font-size:11pt}
-.lgs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:.2mm solid #DCD4C4;margin-top:-3mm}.lgs div{height:23mm;display:flex;align-items:center;justify-content:center;border-bottom:.2mm solid #DCD4C4;padding:4mm 5mm}.lgs img{max-width:100%;max-height:100%;filter:grayscale(1) contrast(1.1);opacity:.85;mix-blend-mode:multiply}
+.lgs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:.2mm solid #DCD4C4;margin-top:-3mm}.lgs div{height:20mm;display:flex;align-items:center;justify-content:center;border-bottom:.2mm solid #DCD4C4;padding:4mm 5mm}.lgs img{max-width:100%;max-height:100%;filter:grayscale(1) contrast(1.1);opacity:.85;mix-blend-mode:multiply}
 .names{font:400 11.5pt/1.8 'Playfair Display',Georgia,serif}.names s{text-decoration:none;color:#F2B705;padding:0 1.6mm}
-.band{background:#F2ECDF;padding:5mm 7mm;font-size:11pt;display:grid;grid-template-columns:34mm 1fr;gap:8mm;align-items:center;margin-top:7mm}.band img{width:34mm;display:block}.band+.band{margin-top:5mm;grid-template-columns:1fr}
+.band{background:#F2ECDF;padding:5mm 7mm;font-size:11pt;display:grid;grid-template-columns:34mm 1fr;gap:8mm;align-items:center;margin-top:5mm}.band img{width:26mm;display:block}.band+.band{margin-top:5mm;grid-template-columns:1fr}
 .note{font-size:10pt;color:#6B645A;margin-top:5mm}
 [dir=rtl]{font-family:Alexandria,Tahoma,sans-serif;font-weight:300;line-height:1.8}
 [dir=rtl] h1{font:500 28pt/1.35 Alexandria,sans-serif;letter-spacing:0}
@@ -113,7 +112,7 @@ def pages(lang, im):
     def pg(body, cls=''):
         n[0] += 1
         return f'<section class="pg {cls}" dir="{"rtl" if ar else "ltr"}" lang="{lang}"><div class="top"><img src="{im["mark"]}" alt="YASSIN"><span>{T["kit"]}</span></div>{body}<div class="no"><span class="ltr">yassindraw.com</span><span>{n[0] + 1}</span></div></section>'
-    cover = f'<section class="pg cover" dir="{"rtl" if ar else "ltr"}" lang="{lang}"><div class="ph" style="background-image:url({im["cover"]})"></div><div class="card"><div><span class="k">{T["kit"]}</span><b class="ltr">YASSIN</b><i>{T["line"]}</i><div class="r">{T["role"]}</div></div><img src="{im["mark"]}" alt=""></div></section>'
+    cover = f'<section class="pg cover" dir="{"rtl" if ar else "ltr"}" lang="{lang}"><img class="mk" src="{im["mark"]}" alt=""><div class="shot"><img src="{im["cover"]}" alt=""></div><span class="k">{T["kit"]}</span><b class="ltr">YASSIN</b><i>{T["line"]}</i><div class="r">{T["role"]}</div></section>'
     about = pg(f'<span class="k">{T["about"]}</span><h1>{T["about_h"]}</h1><div class="two"><div class="big">{"".join(f"<p>{x}</p>" for x in T["about_p"])}</div><div class="shot"><img src="{im["portrait"]}" alt=""></div></div>'
                f'<div class="cols"><div><h3>{T["about"]}</h3><dl>{"".join(f"<dt>{a}</dt><dd>{b}</dd>" for a, b in T["facts"])}</dl></div><div><h3>{T["know"]}</h3><ul class="know">{"".join(f"<li>{x}</li>" for x in T["know_l"])}</ul></div></div>')
     def fig(k):
@@ -135,7 +134,7 @@ def pages(lang, im):
 def biography():
     """The press kit as a PDF, one file in English and one in Arabic."""
     works = {w['id']: w for w in json.load(open(SITE / 'works.json', encoding='utf-8'))}
-    im = {'mark': data(SITE / 'assets' / 'mark.svg', 'image/svg+xml'), 'cover': pic(PHOTOS / 'st1.jpg', 1500, 86), 'portrait': pic(PHOTOS / 'st4.jpg', 700), 'wear': pic(SITE / 'img/clothes/6287.jpg', 420), 'end': pic(PHOTOS / 'st6.jpg', 700)}
+    im = {'mark': data(SITE / 'assets' / 'mark.svg', 'image/svg+xml'), 'cover': pic(PHOTOS / 'st3.jpg', 1000, 86), 'portrait': pic(PHOTOS / 'st4.jpg', 700), 'wear': pic(SITE / 'img/clothes/6287.jpg', 420), 'end': pic(PHOTOS / 'st6.jpg', 700)}
     for k in PAINTINGS: im[k] = pic(SITE / works[k]['src'], 520)
     for k, _ in OUTLETS: im['l' + k] = data(SITE / 'img' / 'press' / (k + '.png'), 'image/png')
     for lang, out in PDFS.items():
