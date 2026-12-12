@@ -795,7 +795,7 @@ def page_contact():
       <h1 class="page split">Write <em>to me.</em></h1></div>
     </div>
     <p class="lede rv">About a painting, a piece, or a commission.</p>
-    <p class="lede ship rv">I paint on order too, and ship to Egypt and the Gulf.</p>
+    <p class="lede ship rv">I paint on order too, and ship worldwide from Egypt.</p>
     <p class="lede ship rv"><a class="ct-cm" href="commission.html">How ordering a painting works <span aria-hidden="true">→</span></a></p>
     <ul class="ct-ways rv">{WAY_LI}
       <li><a href="https://instagram.com/yassindraws" target="_blank" rel="noopener"><small>Instagram</small><b>@yassindraws</b><i aria-hidden="true">↗</i></a></li>
@@ -813,12 +813,12 @@ def page_commission():
     steps = [('01', 'Tell me', 'Write what you want painted, where it will hang, and the size you have in mind. A photo of the wall helps.'),
              ('02', 'We agree', 'We agree on the idea, the size, the price and the time. Nothing starts before that.'),
              ('03', 'I paint', 'By hand, in my studio in Cairo. One painting, made once.'),
-             ('04', 'It comes to you', 'Packed with care, and delivered in Egypt or the Gulf.')]
+             ('04', 'It comes to you', 'Packed with care, and shipped from Egypt to anywhere in the world.')]
     surf = [(P + 'p0121.jpg', 'On canvas', 'Oil, acrylic, pastel or ink'), ('img/story/fb10.jpg', 'On a wall', 'A carpenter’s wall, Dahab, 2023'),
             ('img/story/fb46.jpg', 'On a ceiling', 'My first ceiling, painted with a stick, 2026'), (C + '6287.jpg', 'On what you wear', 'The jacket I wear, Night Swirl')]
     qa = [('How long does it take?', 'It depends on the size and the idea. We agree on the time before I start.'),
           ('How much is it?', 'Every painting has its own price. You know it before anything begins.'),
-          ('Where do you deliver?', 'All of Egypt and the Gulf: Saudi Arabia, the Emirates, Kuwait, Qatar, Bahrain and Oman. Somewhere else? Ask me.')]
+          ('Where do you deliver?', 'Anywhere in the world. Every painting ships from Egypt.')]
     f = form('commission', 'Commission request', [field('name', 'Your name'), field('phone', 'Mobile or WhatsApp number', 'tel'), field('email', 'Email (optional)', 'email', False),
                                                   field('country', 'Country', 'select', True, COUNTRIES),
                                                   field('surface', 'What should I paint on?', 'select', True, ['Canvas', 'A wall', 'Clothing', 'Not sure yet']),
@@ -829,7 +829,7 @@ def page_commission():
   <div class="cm-hl">
     <div class="kicker rv">Commissions</div>
     <h1 class="page split">A painting made <em>for you.</em></h1>
-    <p class="lede rv">Tell me the story, the person or the place. I paint it by hand, one of one, and it comes to you in Egypt or the Gulf.</p>
+    <p class="lede rv">Tell me the story, the person or the place. I paint it by hand, one of one, and it ships to you from Egypt, anywhere in the world.</p>
     <div class="btns rv"><a class="btn fill" href="#ask">Start here</a>{wa('Ask on WhatsApp', 'Hello Yassin, I want to order a painting.')}</div>
   </div>
   <div class="cm-hr rv" aria-hidden="true">{pic(surf[0][0], '(max-width:800px) 80vw, 34vw', lazy=False)}</div>

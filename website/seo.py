@@ -26,8 +26,8 @@ META = {
                   'Bring the colour back: a small painting game made from Yassin Mohamed’s paintings.'),
     'contact.html': ('Contact YASSIN · Paintings, clothing and commissions',
                      'Ask Yassin Mohamed about a painting, a piece of clothing or a commission.'),
-    'commission.html': ('Order a painting from Yassin Mohamed · Commissions in Egypt and the Gulf · YASSIN',
-                        'Order a painting made for you by Egyptian painter Yassin Mohamed: on canvas, on a wall or on clothing. Painted by hand, delivered in Egypt and the Gulf.'),
+    'commission.html': ('Order a painting from Yassin Mohamed · Commissions, shipped worldwide · YASSIN',
+                        'Order a painting made for you by Egyptian painter Yassin Mohamed: on canvas, on a wall or on clothing. Painted by hand, shipped worldwide from Egypt.'),
     'checkout.html': ('Cart · YASSIN', 'Your YASSIN clothing order.'),
 }
 SITEMAP = ['index.html', 'works.html', 'studio.html', 'clothing.html', 'story.html', 'press.html', 'game.html', 'contact.html', 'commission.html']

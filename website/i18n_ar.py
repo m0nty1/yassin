@@ -55,20 +55,20 @@ AR = {
     # ---------- order a painting ----------
     'Order a painting': 'اطلب لوحة', 'Order a painting · YASSIN': 'اطلب لوحة · ياسين', 'How ordering a painting works': 'إزاي تطلب لوحة',
     'Commissions': 'لوحات بالطلب', 'A painting made': 'لوحة مرسومة', 'for you.': 'ليك إنت.',
-    'Tell me the story, the person or the place. I paint it by hand, one of one, and it comes to you in Egypt or the Gulf.': 'احكيلي الحكاية، أو الشخص، أو المكان. برسمها بإيدي، نسخة وحيدة، وبتوصلك في مصر أو الخليج.',
+    'Tell me the story, the person or the place. I paint it by hand, one of one, and it ships to you from Egypt, anywhere in the world.': 'احكيلي الحكاية، أو الشخص، أو المكان. برسمها بإيدي، نسخة وحيدة، وبتتشحنلك من مصر لأي مكان في العالم.',
     'Start here': 'ابدأ من هنا', 'How it goes': 'ماشية إزاي', 'Four steps,': 'أربع خطوات،', 'no surprises.': 'من غير مفاجآت.',
     'We agree': 'نتفق', 'I paint': 'أرسم', 'It comes to you': 'توصلك',
     'Write what you want painted, where it will hang, and the size you have in mind. A photo of the wall helps.': 'اكتبلي عايز أرسم إيه، وهتتعلق فين، والمقاس اللي في بالك. وصورة للحيطة بتفرق.',
     'We agree on the idea, the size, the price and the time. Nothing starts before that.': 'نتفق على الفكرة والمقاس والسعر والمدة. مفيش حاجة بتبدأ قبل كده.',
     'By hand, in my studio in Cairo. One painting, made once.': 'بإيدي، في مرسمي في القاهرة. لوحة واحدة، بتترسم مرة واحدة.',
-    'Packed with care, and delivered in Egypt or the Gulf.': 'بتتغلف كويس، وبتوصلك في مصر أو الخليج.',
+    'Packed with care, and shipped from Egypt to anywhere in the world.': 'بتتغلف كويس، وبتتشحن من مصر لأي مكان في العالم.',
     'Where I can': 'أرسمها', 'paint it.': 'على إيه.',
     'On canvas': 'على كانفاس', 'On a wall': 'على حيطة', 'On a ceiling': 'على سقف', 'On what you wear': 'على اللي بتلبسه',
     'Oil, acrylic, pastel or ink': 'زيت أو أكريليك أو باستيل أو حبر',
     'Good to know': 'حاجات تعرفها', 'How long does it take?': 'بتاخد وقت قد إيه؟', 'How much is it?': 'بكام؟', 'Where do you deliver?': 'بتوصّل فين؟',
     'It depends on the size and the idea. We agree on the time before I start.': 'على حسب المقاس والفكرة. بنتفق على المدة قبل ما أبدأ.',
     'Every painting has its own price. You know it before anything begins.': 'كل لوحة ليها سعرها. بتعرفه قبل ما أي حاجة تبدأ.',
-    'All of Egypt and the Gulf: Saudi Arabia, the Emirates, Kuwait, Qatar, Bahrain and Oman. Somewhere else? Ask me.': 'مصر كلها والخليج: السعودية والإمارات والكويت وقطر والبحرين وعُمان. مكان تاني؟ اسألني.',
+    'Anywhere in the world. Every painting ships from Egypt.': 'لأي مكان في العالم. كل اللوحات بتتشحن من مصر.',
     'Your painting': 'لوحتك', 'about it.': 'عنها.', 'I read every request. My team or I answer you.': 'بقرا كل طلب. وبرد عليك أنا أو الفريق.',
     'Mobile or WhatsApp number': 'رقم الموبايل أو الواتساب', 'What should I paint on?': 'أرسم على إيه؟', 'Canvas': 'كانفاس', 'A wall': 'حيطة',
     'Not sure yet': 'لسه مش عارف', 'Size you have in mind (optional)': 'المقاس اللي في بالك (اختياري)',
@@ -231,7 +231,7 @@ AR = {
     'Your name': 'اسمك', 'Email': 'الإيميل', 'Phone (optional)': 'التليفون (مش لازم)', 'Phone': 'التليفون', 'About': 'بخصوص',
     'A painting': 'لوحة', 'A commission': 'لوحة مخصوص', 'Press or collaboration': 'صحافة أو تعاون', 'Something else': 'حاجة تانية',
     'Your message': 'رسالتك', 'Send': 'ابعت', 'Instagram': 'إنستجرام', 'TikTok': 'تيك توك', 'Facebook': 'فيسبوك', 'YouTube': 'يوتيوب', 'X': 'إكس', 'Follow me': 'تابعني', 'Loading': 'بيحمّل',
-    'I paint on order too, and ship to Egypt and the Gulf.': 'برسم لوحات مخصوص كمان، وبشحن لمصر والخليج.',
+    'I paint on order too, and ship worldwide from Egypt.': 'برسم لوحات مخصوص كمان، وبشحن من مصر لكل العالم.',
 
     # ---------- play ----------
     'Bring the colour': 'رجّع', 'back': 'الألوان', 'back.': 'رجعت.', '40s': '40ث', 'The grey took': 'الرمادي خد',
@@ -374,7 +374,7 @@ AR = {
 # Page titles and descriptions for search (Arabic pages)
 META_AR = {
     'index.html': ('ياسين محمد | رسام وفنان تشكيلي مصري من القاهرة',
-                   'لوحات أصلية للفنان التشكيلي المصري ياسين محمد (ياسين الرسام). كل لوحة وراها حكاية حقيقية. برسم لوحات مخصوص وبشحن لمصر والخليج.'),
+                   'لوحات أصلية للفنان التشكيلي المصري ياسين محمد (ياسين الرسام). كل لوحة وراها حكاية حقيقية. برسم لوحات مخصوص وبشحن من مصر لكل العالم.'),
     'works.html': ('لوحات ياسين محمد | لوحات زيتية أصلية للبيع',
                    '{n} لوحة أصلية للرسام المصري ياسين محمد، اترسمت في القاهرة. كل لوحة نسخة وحيدة. افتح اللوحة واطلبها.'),
     'story.html': ('قصة ياسين الرسام | ياسين محمد بكلامه',
@@ -384,8 +384,8 @@ META_AR = {
     'clothing.html': ('هدوم مرسومة بالإيد | ياسين', 'جواكت وهوديز وتيشيرتات وجينز رسمها ياسين محمد بإيده. لوحات تتلبس.'),
     'studio.html': ('المتحف | اتمشى وسط لوحات ياسين', 'اتمشى في متحف أبيض على النيل، معمول مخصوص للوحات ياسين محمد.'),
     'game.html': ('العب · رجّع الألوان | ياسين', 'رجّع الألوان: لعبة رسم صغيرة معمولة من لوحات ياسين محمد.'),
-    'contact.html': ('كلم ياسين | لوحات مخصوص وهدوم وشحن للخليج', 'اسأل ياسين محمد عن لوحة، أو قطعة هدوم، أو لوحة مخصوص. بيشحن لمصر والخليج.'),
-    'commission.html': ('اطلب لوحة من الرسام ياسين محمد | لوحات بالطلب في مصر والخليج',
-                        'اطلب لوحة مرسومة مخصوص ليك من الرسام المصري ياسين محمد: على كانفاس أو حيطة أو هدوم. مرسومة بالإيد، وبتوصلك في مصر والسعودية والإمارات والكويت وقطر: الرياض، جدة، دبي، أبوظبي، الكويت، الدوحة.'),
+    'contact.html': ('كلم ياسين | لوحات مخصوص وهدوم وشحن لكل العالم', 'اسأل ياسين محمد عن لوحة، أو قطعة هدوم، أو لوحة مخصوص. بيشحن من مصر لكل العالم.'),
+    'commission.html': ('اطلب لوحة من الرسام ياسين محمد | لوحات بالطلب وشحن لكل العالم',
+                        'اطلب لوحة مرسومة مخصوص ليك من الرسام المصري ياسين محمد: على كانفاس أو حيطة أو هدوم. مرسومة بالإيد، وبتتشحن من مصر لكل العالم: الرياض، جدة، دبي، أبوظبي، الكويت، الدوحة وأي مكان تاني.'),
     'checkout.html': ('السلة | ياسين', 'طلب هدوم ياسين بتاعك.'),
 }

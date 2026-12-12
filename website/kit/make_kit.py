@@ -40,7 +40,7 @@ WORDS = {
     cv='Exhibitions, festivals, live painting', cv_h='Where his work <em>has been</em>',
     press='Press', press_h='On screen <em>and in print</em>', tv='As seen in', pr='Also on',
     wear='YASSIN clothing', wear_p='Jackets, denim and tees painted by hand, one by one. No two are the same.',
-    order='Order a painting', order_p='Yassin paints on order: a canvas, a wall, a ceiling or a piece of clothing. Delivered in Egypt and the Gulf.',
+    order='Order a painting', order_p='Yassin paints on order: a canvas, a wall, a ceiling or a piece of clothing. Shipped worldwide, from Egypt.',
     contact='Contact', contact_h='Write <em>to us</em>', site='Website', wa='WhatsApp', credit='Please credit', credit_v='YASSIN (Yassin Mohamed), yassindraw.com',
     use='The photos and paintings in this kit are free to use in press about Yassin, with the credit above.'),
  'ar': dict(kit='الملف الصحفي', role='رسام مصري · القاهرة', line='كل لوحة وراها حكاية حقيقية.',
@@ -54,7 +54,7 @@ WORDS = {
     cv='معارض ومهرجانات ورسم لايف', cv_h='شغله اتعرض فين',
     press='الصحافة', press_h='على الشاشة وفي الصحافة', tv='اتكلموا عنه', pr='وكمان في',
     wear='هدوم ياسين', wear_p='جواكت وجينز وتيشيرتات مرسومة بالإيد، قطعة قطعة. مفيش قطعتين زي بعض.',
-    order='اطلب لوحة', order_p='ياسين بيرسم بالطلب: كانفاس أو حيطة أو سقف أو قطعة هدوم. والتوصيل في مصر والخليج.',
+    order='اطلب لوحة', order_p='ياسين بيرسم بالطلب: كانفاس أو حيطة أو سقف أو قطعة هدوم. والشحن من مصر لكل العالم.',
     contact='تواصل', contact_h='اكتبلنا', site='الموقع', wa='واتساب', credit='الكريدت', credit_v='YASSIN (Yassin Mohamed), yassindraw.com',
     use='الصور واللوحات اللي في الملف متاحة للنشر في أي مادة صحفية عن ياسين، مع الكريدت اللي فوق.'),
 }
