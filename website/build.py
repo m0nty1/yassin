@@ -494,6 +494,7 @@ def page_studio():
 window.studioPv = products({json.dumps(items)});
 </script>
 <script>window.STUDIO_NOSHARE = {json.dumps(sorted(w['id'] for w in WORKS_DATA if w.get('sens')))};</script>
+<script>window.STUDIO_WEAR = {json.dumps([dict(id=x['id'], en=x['en'], ar=x.get('ar') or '', cat=x['cat'], price=x.get('price') or 0, front=x['front'], back=x.get('back'), sold=bool(x.get('sold_out'))) for x in CLOTHES_DATA], ensure_ascii=False)};</script>
 {NET}<script src="assets/share.js"></script>
 <script type="module" src="assets/studio.js"></script>
 </body>
@@ -953,7 +954,15 @@ PCSS = (':root{--canvas:#FAF7F0;--linen:#F2ECDF;--ink:#1C1C1C;--grey:#6B645A;--r
         '.cap{font-size:17px;line-height:1.7;margin:0 0 26px;white-space:pre-line}.btns{display:flex;flex-wrap:wrap;gap:10px}'
         '.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:999px;border:1px solid var(--ink);text-decoration:none;font-size:15px;font-weight:500}.btn.fill{background:var(--ink);color:#FFFDF8}.btn svg{width:19px;height:19px}'
         'footer{border-top:1px solid var(--rule);padding:22px clamp(18px,4vw,48px);font-size:13px;color:var(--grey);display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}footer a{text-decoration:none}'
+        '.vid{margin:0 0 26px}.vid button{display:inline-flex;align-items:center;gap:12px;padding:12px 20px 12px 12px;border-radius:999px;border:1px solid var(--rule);background:#FFFDF8;font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}'
+        '[dir=rtl] .vid button{padding:12px 12px 12px 20px}.vid button i{width:36px;height:36px;border-radius:50%;background:var(--ink);display:grid;place-items:center}.vid button i:after{content:"";border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent #FFFDF8;margin-left:3px}'
+        '.vid button small{display:block;color:var(--grey);font-size:12px}.vid .fr{width:min(100%,340px);aspect-ratio:9/16;max-height:78vh;border:0;border-radius:14px;background:#000;display:block}.vid .tl{display:inline-block;margin-top:8px;font-size:13px;color:var(--grey)}'
+        '.voice{margin:0 0 26px}.voice b{display:block;font-weight:500;font-size:15px;margin-bottom:6px}.voice audio{width:min(100%,360px)}'
         '@media(max-width:800px){main{grid-template-columns:1fr;gap:22px}figure img{max-height:62vh}.top img{height:52px}.btn{flex:1 1 100%;justify-content:center}}')
+
+VID_JS = ('<script>document.querySelectorAll(".vid button").forEach(function(b){b.onclick=function(){var d=b.parentNode,f=document.createElement("iframe");'
+          'f.className="fr";f.src="https://www.tiktok.com/player/v1/"+d.dataset.id+"?music_info=0&description=0&rel=0&autoplay=1";f.allow="autoplay; fullscreen; encrypted-media; picture-in-picture";'
+          'f.allowFullscreen=true;f.title="TikTok";d.replaceChild(f,b);if(window.YTrack)YTrack.ev("video_play",{item_id:d.dataset.id});};});</script>')
 
 def painting_pages():
     from i18n_ar import AR as _AR
@@ -987,6 +996,8 @@ def painting_pages():
             if w.get('size'): ld['size'] = w['size']
             L = {'ask': 'اسأل عن اللوحة دي' if ar else 'Ask about this painting', 'all': 'كل اللوحات' if ar else 'See all the paintings', 'wa': 'اسأل على واتساب' if ar else 'Ask on WhatsApp',
                  'lang': 'English' if ar else 'عربي', 'foot': '© ياسين · القاهرة' if ar else '© YASSIN · Cairo', 'museum': 'اتمشى في المتحف' if ar else 'Walk through the museum',
+                 'voice': 'اسمع ياسين' if ar else 'Listen to Yassin', 'watch': 'شوف ياسين مع اللوحة دي' if ar else 'Watch Yassin with this painting',
+                 'tt': 'الفيديو بتاعه من تيك توك' if ar else 'His video from TikTok', 'open': 'افتحه على تيك توك' if ar else 'Open on TikTok',
                  'hi': f'أهلاً، بسأل عن لوحة «{name}». {url}' if ar else f'Hello, I am asking about the painting “{name}”. {url}'}
             wab = f'<a class="btn" href="https://wa.me/{WA}?text={urllib.parse.quote(L["hi"])}" target="_blank" rel="noopener">{WA_ICON}{L["wa"]}</a>' if WA else ''
             page = f'''<!doctype html>
@@ -1030,11 +1041,14 @@ def painting_pages():
     {f'<p class="alt" lang="{"en" if ar else "ar"}" dir="{"ltr" if ar else "rtl"}">{e(other)}</p>' if other else ''}
     <dl>{''.join(f'<dt>{e(a)}</dt><dd>{e(b)}</dd>' for a, b in rows)}</dl>
     {f'<p class="cap">{e(cap)}</p>' if cap else ''}
+    {f'<div class="voice"><b>{L["voice"]}</b><audio controls preload="none" src="{up}{e(w["voice"])}"></audio></div>' if w.get('voice') else ''}
+    {f'<div class="vid" data-id="{e(w["video"])}"><button type="button"><i aria-hidden="true"></i><span>{L["watch"]}<small>{L["tt"]}</small></span></button><br><a class="tl" href="https://www.tiktok.com/@yassindraw/video/{e(w["video"])}" target="_blank" rel="noopener">{L["open"]}</a></div>' if w.get('video') else ''}
     <div class="btns"><a class="btn fill" href="../works.html#w-{sl}">{L['ask']}</a>{wab}<a class="btn" href="../works.html">{L['all']}</a></div>
   </div>
 </main>
 <footer><span>{L['foot']}</span><a href="../studio.html">{L['museum']}</a></footer>
 <script defer src="{up}assets/track.js"></script>
+{VID_JS if w.get('video') else ''}
 </body>
 </html>
 '''
