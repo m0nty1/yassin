@@ -234,6 +234,24 @@ function products(items) {
       if (it.voice) { const u = it.voice; if (au.dataset.src !== u) { au.dataset.src = u; au.src = u; vb.querySelector('.pv-vbar i').style.width = '0'; vb.querySelector('.pv-vtime').textContent = ''; au.load(); } vb.dataset.id = it.id; }
       vb.hidden = !it.voice;
     }
+    let tv = document.getElementById('pvVideo');
+    if (!tv && it.video) {
+      tv = document.createElement('div'); tv.id = 'pvVideo'; tv.className = 'pv-video';
+      tv.innerHTML = `<button type="button" class="pv-tbtn"><span class="pv-ticon" aria-hidden="true"></span><span class="pv-vtxt"><b>${T('Watch Yassin with this painting')}</b><small>${T('His video from TikTok')}</small></span></button><div class="pv-tframe" hidden></div><a class="pv-tlink" target="_blank" rel="noopener">${T('Open on TikTok')}</a>`;
+      (document.getElementById('pvVoice') || document.getElementById('pvCap') || document.getElementById('pvRows')).after(tv);
+      tv.querySelector('button').onclick = () => {
+        const f = tv.querySelector('.pv-tframe'), id = tv.dataset.v;
+        f.innerHTML = `<iframe src="https://www.tiktok.com/player/v1/${id}?music_info=0&description=0&rel=0&autoplay=1" allow="autoplay; fullscreen; encrypted-media" allowfullscreen title="TikTok"></iframe>`;
+        f.hidden = false; tv.classList.add('on');
+        if (window.YTrack) YTrack.ev('video_play', { item_id: tv.dataset.id });
+      };
+    }
+    if (tv) {
+      const v = /^\d+$/.test(it.video || '') ? it.video : '';
+      if (tv.dataset.v !== v) { const f = tv.querySelector('.pv-tframe'); f.innerHTML = ''; f.hidden = true; tv.classList.remove('on'); }
+      tv.dataset.v = v; tv.dataset.id = it.id; tv.hidden = !v;
+      tv.querySelector('.pv-tlink').href = 'https://www.tiktok.com/@yassindraw/video/' + v;
+    }
     thumbs.innerHTML = it.back ? [it.src, it.back].map((s, k) => `<button aria-label="${k ? T('Back') : T('Front')}"><img src="${s}" alt=""></button>`).join('') : '';
     thumbs.querySelectorAll('button').forEach((b, k) => b.onclick = () => { img.src = k ? it.back : it.src; });
     if (form) { form.dataset.item = it.title; form.classList.remove('sent', 'tried'); form.querySelector('.msg').textContent = ''; }
@@ -253,7 +271,7 @@ function products(items) {
   function hide(back) {
     if (open < 0) return; open = -1;
     pv.classList.remove('open'); document.documentElement.classList.remove('pv-open'); lenis && lenis.start();
-    const vau = document.querySelector('#pvVoice audio'); if (vau) vau.pause();
+    const vau = document.querySelector('#pvVoice audio'); if (vau) vau.pause(); const tvf = document.querySelector('#pvVideo .pv-tframe'); if (tvf) { tvf.innerHTML = ''; tvf.hidden = true; document.getElementById('pvVideo').classList.remove('on'); }
     if (back) try { history.pushState({}, '', location.pathname); } catch (e) {}
   }
   if (grid) grid.addEventListener('click', e => { const c = e.target.closest('.card'); if (c) show(+c.dataset.i, true); });
