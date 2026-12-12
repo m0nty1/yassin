@@ -372,7 +372,7 @@ def page_works():
         r.append(['Edition', 'One of one'])
         if status(w): r.insert(0, ['Status', STATUS[status(w)]])
         return r
-    items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w), 'sold': bool(w.get('sold')), 'st': status(w), 'page': slug(w['en']), 'cap': w.get('cap_en') or '', 'cap_ar': w.get('cap_ar') or '', 'voice': w.get('voice') or ''} for w in WORKS_DATA]
+    items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w), 'sold': bool(w.get('sold')), 'st': status(w), 'page': slug(w['en']), 'cap': w.get('cap_en') or '', 'cap_ar': w.get('cap_ar') or '', 'voice': w.get('voice') or '', 'video': w.get('video') or ''} for w in WORKS_DATA]
     def card(i, w):
         st = status(w); tag = f'<i class="stag st-{st}">{STATUS[st]}</i>' if st else ''
         yr = (re.findall(r'(?:19|20)\d\d', str(w.get('year') or '')) or ['0'])[-1]
