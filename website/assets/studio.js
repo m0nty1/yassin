@@ -1205,9 +1205,10 @@ function catInit(S) {
   for (let z = spawn.z - 1; z > N.lobby + 1; z -= 3.5) add(0, z);                        // the walk from the gate
   for (let z = N.lobby; z > -L + 2; z -= 3) add(0, z), add(-2.6, z), add(2.6, z);          // the hall
   S.rooms.forEach(r => {
-    const s = r.s, zc = r.z0 - RM.l / 2, xm = s * (W + TW + RM.d / 2);
+    const s = r.s, rl = r.l || RM.l, rd = r.d || RM.d, zc = r.z0 - rl / 2, xm = s * (W + TW + rd / 2);
     add(s * (W - 1.3), zc); add(s * (W + TW + 1.3), zc); add(s * (W + TW + 1.3), zc + 2.4); add(s * (W + TW + 1.3), zc - 2.4);  // either side of the doorway
     add(xm, zc + 2.7); add(xm, zc - 2.7); add(xm + s * 2.4, zc); add(xm + s * 2.4, zc + 3.6); add(xm + s * 2.4, zc - 3.6);  // round the bench
+    if (rl > 14) for (let dz = -rl / 2 + 2.5; dz < rl / 2 - 2; dz += 3.5) add(xm - s * (rd / 2 - 2), zc + dz), add(xm + s * (rd / 2 - 2), zc + dz);   // and down the long galleries
   });
   for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
     const a = nodes[i], b = nodes[j], d = Math.hypot(a.x - b.x, a.z - b.z);
@@ -1234,12 +1235,14 @@ function catInit(S) {
   // the tour: gallery by gallery from the door, and round each gallery from its doorway
   cat.stops = [];
   S.rooms.forEach((r, k) => {
-    const s = r.s, zm = r.z0 - RM.l / 2, xm = s * (W + TW + RM.d / 2);
+    const s = r.s, zm = r.z0 - (r.l || RM.l) / 2, xm = s * (W + TW + (r.d || RM.d) / 2);
     works.filter(w => w.room === k).map(w => ({ w, a: (Math.atan2(w.z - zm, (w.x - xm) * -s) * s + Math.PI * 2) % (Math.PI * 2) })).sort((p, q) => p.a - q.a).forEach(({ w }) => {
       const nx = Math.sin(w.rot), nz = Math.cos(w.rot);
       cat.stops.push({ w, x: w.x + nx * 1.45 - nz * .7, z: w.z + nz * 1.45 + nx * .7, seen: 0 });   // she sits a little to one side, so she is not in your way
     });
   });
+  // and last, the clothing gallery: she sits a few steps in front of the turning ring
+  S.rooms.forEach(r => { if (r.kind !== 'wear') return; const s = r.s, rd = r.d || RM.d, zm = r.z0 - (r.l || RM.l) / 2, xm = s * (W + TW + rd / 2); cat.stops.push({ w: { x: xm, z: zm }, x: xm - s * 4, z: zm + 1.2, seen: 0 }); });
   works.filter(w => w.room == null).forEach(w => { const nx = Math.sin(w.rot), nz = Math.cos(w.rot); cat.stops.push({ w, x: w.x + nx * 1.45 - nz * .7, z: w.z + nz * 1.45 + nx * .7, seen: 0 }); });
 
   // she is made of a few soft shapes: long body, small round head, tall ears, thin legs, a tail in a question mark
