@@ -18,7 +18,7 @@ PDFS = {'en': HERE / 'yassin-press-kit-en.pdf', 'ar': HERE / 'yassin-press-kit-a
 OUTLETS = [('reuters', 'Reuters'), ('ap', 'Associated Press'), ('ft', 'Financial Times'), ('euronews', 'Euronews'), ('voa', 'Voice of America'), ('africanews', 'Africanews'), ('mcd', 'Monte Carlo Doualiya'), ('youm7', 'Youm7'),
            ('merip', 'MERIP'), ('inkstick', 'Inkstick'), ('raseef22', 'Raseef22'), ('qantara', 'Qantara.de'), ('manassa', 'Al Manassa'), ('dailysabah', 'Daily Sabah'), ('arabnews', 'Arab News'), ('drawingcenter', 'The Drawing Center')]
 WHATSAPP = '+20 103 073 3181'
-SOCIAL = [('Instagram', '@yassindraws'), ('TikTok', '@yassindraw'), ('YouTube', '@yassindraws'), ('Facebook', 'yassin1911'), ('X', '@yassindraws')]
+SOCIAL = [('Instagram', '@yassindraws'), ('TikTok', '@yassindraw'), ('YouTube', '@yassindraws'), ('Facebook', 'yassindraws'), ('X', '@yassindraws')]
 SHOTS = [('img/clothes/6287.jpg', 'Night Swirl Jacket')]
 
 def pic(path, w, q=82):
