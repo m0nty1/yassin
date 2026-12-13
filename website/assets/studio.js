@@ -19,7 +19,7 @@ root.classList.add(touch ? 'touch' : 'mouse');
 const SKINS = {
   1: { name: 'Limestone morning', exp: 1.0, bg: '#CFDCE6', fog: [40, 420],
     sky: ['#7FA6CC', '#B9D0E2', '#EFE6D6'], cloud: ['255,255,255', '255,250,240', .5, 160],
-    hemi: ['#F8F7F4', '#E8DCC6', 3.25], sun: ['#FFEBD0', 2.0, .42, .34, 46], real: { hemi: 1.55, sky: '#FFF4E6', ground: '#7F766C', sun: 2.9, sunC: '#FFEBD3', env: .42, ao: 1, exp: 1.08 },
+    hemi: ['#F8F7F4', '#E8DCC6', 3.25], sun: ['#FFEBD0', 2.0, .42, .34, 46], real: { hemi: .85, sky: '#FFFFFF', ground: '#7F766C', sun: 7, sunC: '#FFFFFF', sunEl: 62, sunAz: 180, env: .42, ao: 1, exp: 1.07 },
     wall: ['#FFFBF3', 'ashlar'], floor: { kind: 'limestone', tile: [2.4, 2.4], rough: .62 },
     gravel: ['#E4D9C4', .35], obelisk: 'limestone', pool: .85, glow: .3 },
   2: { name: 'White marble', exp: 1, bg: '#DDE3E8', fog: [40, 420],
@@ -443,9 +443,10 @@ async function build() {
   floorMesh.rotation.x = -Math.PI / 2; floorMesh.position.set(0, 0, zc); floorMesh.receiveShadow = true; scene.add(floorMesh);
 
   // daylight comes down through the hall roof at a slant; one shadow map covers the whole building
-  if (LOOK) sun.position.set(LOOK.sun[2] * 34, LOOK.sun[4], zc + LOOK.sun[3] * 34); else sun.position.set(.52 * 34, 34, zc + .5 * 34); sun.target.position.set(0, 0, zc);
+  if (REAL) { const R = LOOK.real, d = Math.hypot(LOOK.sun[2] * 34, LOOK.sun[4], LOOK.sun[3] * 34), el = R.sunEl * Math.PI / 180, az = R.sunAz * Math.PI / 180; sun.position.set(d * Math.cos(el) * Math.sin(az), d * Math.sin(el), zc + d * Math.cos(el) * Math.cos(az)); }   // Ayman set the sun in the design editor (13 Dec)
+  else if (LOOK) sun.position.set(LOOK.sun[2] * 34, LOOK.sun[4], zc + LOOK.sun[3] * 34); else sun.position.set(.52 * 34, 34, zc + .5 * 34); sun.target.position.set(0, 0, zc);
   const sc = sun.shadow.camera; sc.up.set(0, 0, -1);
-  sc.left = -(XM + 10); sc.right = XM + 10; sc.top = fl / 2 + 6; sc.bottom = -(fl / 2 + 40); sc.near = 4; sc.far = 70; sc.updateProjectionMatrix();
+  sc.left = -(XM + 10); sc.right = XM + 10; sc.top = fl / 2 + 6; sc.bottom = -(fl / 2 + 40); sc.near = 4; sc.far = 70; if (REAL) { sc.far = 200; sc.left *= 1.3; sc.right *= 1.3; sc.top *= 1.15; sc.bottom *= 1.15; } sc.updateProjectionMatrix();
   sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 2048 : 4096); sun.shadow.bias = -.0006; sun.shadow.normalBias = REAL ? .06 : .035;
 
   garden(S, XM, zc);
