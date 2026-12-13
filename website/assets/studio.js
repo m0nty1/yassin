@@ -506,7 +506,7 @@ async function build() {
     const stone = OB ? worldTex(new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: polished ? .3 : .85, metalness: 0, emissive: '#000000', emissiveIntensity: 0 }), obTex, OB === 'marble' ? .22 : .5) : worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', emissive: '#FFF3DC', emissiveIntensity: .2 }), plasterTex, .42), gold = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .38, metalness: .35 });
     const q = Math.PI / 4, r2 = Math.SQRT2 / 2, OH = 15, y0 = 1.3, HB = .8, HT = .5, hwAt = y => HB - (HB - HT) * (y - y0) / OH, lean = Math.atan((HB - HT) / OH);
     [-1, 1].forEach(sd => {
-      const x = sd * (W + T / 2), z = ez + T + 1.1, G = new THREE.Group(); G.position.set(x, 0, z);
+      const x = sd * (W - 1.7), z = ez + T + 2.4, G = new THREE.Group(); G.position.set(x, 0, z);   // just inside the hall line, clear of the white arms
       const part = (g, m, y) => { const o = new THREE.Mesh(g, m); o.rotation.y = q; o.position.y = y; o.castShadow = o.receiveShadow = true; G.add(o); };
       part(new THREE.CylinderGeometry(2.4 * r2, 2.5 * r2, .8, 4), stone, .4);                  // plinth
       part(new THREE.CylinderGeometry(1.8 * r2, 1.9 * r2, .5, 4), stone, 1.05);                // foot
@@ -845,7 +845,7 @@ async function build() {
   // is painted in ink over gold, runs off like wet paint, and the next follows
   {
     const mk = MK.map(markTex), CZ = -18.5, R = 1.9, GX = 24, DEP = 17.6, FR = 4.6, FP = .96, FX = 24.3 - 4.6 * Math.cos(.96), FZ0 = -18.5 + 7.2 - 4.6 * Math.sin(.96), ZE = N.lobby + T;
-    const M = (x, z) => [z - CZ, ZE + DEP - (x - (X1 + T))];                          // the court is drawn lying along x, then turned to stand in front of the door
+    const XG = 15.2, M = (x, z) => [z - CZ, ZE + DEP - (x - XG)];   // XG: the garden is drawn in its own fixed frame, so it no longer moves when the galleries get deeper                          // the court is drawn lying along x, then turned to stand in front of the door
     const put = (g, m, x, y, z, par = scene) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); par.add(o); return o; };
     const GW = REAL ? stoneMat(LOOK.real.garden, .42, { side: THREE.DoubleSide }) : worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', side: THREE.DoubleSide, emissive: '#FFF3DC', emissiveIntensity: .06 }), limeTex, .3); TUNE_M.garden = GW;
     const CLAY = GW;                                                                   // everything in the garden is white lime plaster, like the building
@@ -872,7 +872,7 @@ async function build() {
     // the wall round the court: one closed sweep, open only where the walk comes in
     const arc = (a0, a1) => { const o = []; for (let i = 0; i <= 22; i++) { const a = a0 + (a1 - a0) * i / 22; o.push([GX - (8.8 + 1.2 * Math.sin(a * 3)) * Math.cos(a), CZ + (13.8 + 1.8 * Math.sin(a * 2 + 1)) * Math.sin(a)]); } return o; };
     const ringL = arc(.36, Math.PI - .5), ringR = arc(Math.PI + .5, Math.PI * 2 - .36);                 // two arms: from the gate round to the glass front
-    ringL[0] = [X1 + T, CZ + 4.3]; ringL[22] = [X1 + T + DEP, CZ + W + T / 2]; ringR[0] = [X1 + T + DEP, CZ - W - T / 2];          // the arms grow out of the hall walls themselves ringR[22] = [X1 + T, CZ - 4.3];
+    ringL[0] = [XG, CZ + 4.3]; ringL[22] = [XG + DEP, CZ + W + T / 2]; ringR[0] = [XG + DEP, CZ - W - T / 2];          // the arms grow out of the hall walls themselves ringR[22] = [X1 + T, CZ - 4.3];
     const ring = ringL.concat(ringR), wallH = k => t => 2.5 + .55 * Math.sin(t * 15 + k) + .3 * Math.sin(t * 6.5 + 2 + k);
     const armH = t => { const u = Math.max(0, (t - .74) / .26), e = u * u * (3 - 2 * u); return 2.4 + .6 * Math.sin(t * 13) * (1 - e) + (N.h - 2.4) * Math.pow(e, 1.7) + 1.6 * Math.sin(u * Math.PI * 2.5) * e * (1 - e) * 4; };     // the hall walls run on as two great white curves that hold the start of the garden, falling to a planted wall by the gate     // the two arms are white, like the building: calm near the gate, sweeping up as they reach the obelisks
     const ribs = [ribbon(ringL, armH, T, true, false, GW)], ribR = ribbon(ringR, t => armH(1 - t), T, true, false, GW);
