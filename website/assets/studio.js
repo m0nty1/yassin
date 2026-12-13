@@ -17,10 +17,10 @@ root.classList.add(touch ? 'touch' : 'mouse');
 // ---------- looks ----------
 // the same building can be dressed five ways: its floor, its walls, its obelisks and its light. Ayman chose look 1, Limestone morning (Dec 2026); ?look=0 shows the old white-and-oak museum, ?look=2..5 the other options
 const SKINS = {
-  1: { name: 'Limestone morning', exp: 1.0, bg: '#CFDCE6', fog: [40, 420],
+  1: { name: 'Limestone morning', exp: 1.0, bg: '#CFDCE6', fog: [40, 600],
     sky: ['#7FA6CC', '#B9D0E2', '#EFE6D6'], cloud: ['255,255,255', '255,250,240', .5, 160],
-    hemi: ['#F8F7F4', '#E8DCC6', 3.25], sun: ['#FFEBD0', 2.0, .42, .34, 46], real: { hemi: .85, sky: '#FFFFFF', ground: '#7F766C', sun: 7, sunC: '#FFFFFF', sunEl: 62, sunAz: 180, env: .42, ao: 1, exp: 1.07 },
-    wall: ['#FFFBF3', 'ashlar'], floor: { kind: 'limestone', tile: [2.4, 2.4], rough: .62 },
+    hemi: ['#F8F7F4', '#E8DCC6', 3.25], sun: ['#FFEBD0', 2.0, .42, .34, 46], real: { hemi: .35, sky: '#FFFFFF', ground: '#B8B8B8', sun: 7, sunC: '#FFFFFF', sunEl: 70, sunAz: 180, env: .73, ao: 0, exp: 1.21, pool: 1.35, floorRough: 2.45, floorN: 0, rib: '#C4C4C4', garden: '#C4C4C4' },   // Ayman's numbers from the design editor (13 Dec, 7:15)
+    wall: ['#C4C4C4', 'ashlar'], floor: { kind: 'limestone', tile: [8, 8], rough: .62 },
     gravel: ['#E4D9C4', .35], obelisk: 'limestone', pool: .85, glow: .3 },
   2: { name: 'White marble', exp: 1, bg: '#DDE3E8', fog: [40, 420],
     sky: ['#AEBCC9', '#D3DAE0', '#F1F2F2'], cloud: ['255,255,255', '236,240,244', .45, 300],
@@ -381,7 +381,7 @@ function garden(S, X1, zc) {
   grassTex.repeat.set(160, 160); gravelTex.repeat.set(2, 24); waterTex.repeat.set(10, 60);
   flat(1100, 1100, 0, -.06, zc, new THREE.MeshLambertMaterial({ map: grassTex }));                 // lawn
   flat(190, 1100, 62 + 95, -.04, zc, new THREE.MeshStandardMaterial({ map: waterTex, roughness: .22, metalness: .15 }));  // the river
-  const gv = REAL ? stoneMat('#FFFFFF', 1 / 2.4, { map: pbrTex('floor-c.webp', true), bump: .3, roughness: .7 }) : new THREE.MeshLambertMaterial({ map: gravelTex }), gv2 = new THREE.MeshLambertMaterial({ map: gravelTex.clone() }); gv2.map.repeat.set(1.2, 360); gv2.map.needsUpdate = true;   // outside, the same stone as inside TUNE_M.path = gv;
+  const gv = REAL ? stoneMat('#FFFFFF', 1 / 2.4, { map: pbrTex('floor-c.webp', true), bump: .3, roughness: 1 }) : new THREE.MeshLambertMaterial({ map: gravelTex }), gv2 = new THREE.MeshLambertMaterial({ map: gravelTex.clone() }); gv2.map.repeat.set(1.2, 360); gv2.map.needsUpdate = true;   // outside, the same stone as inside TUNE_M.path = gv;
   flat(6, 70, 0, -.03, N.lobby + 36, gv);           // the path to the door
   flat(3.5, 1100, 58, -.03, zc, gv2);               // the walk along the water
   cityTex.repeat.set(3, 1);
@@ -424,10 +424,11 @@ async function build() {
   const S = await (await fetch('studio/scene.json')).json();
   if (TU.naveH) S.nave.h = TU.naveH;
   if (TU.roomH) { S.room.h = TU.roomH; S.rooms.forEach(r => { if (r.kind !== 'wear' && r.h) r.h = TU.roomH; }); }
-  if (TU.roomD && TU.roomD !== S.room.d) {                               // deeper or shallower galleries: works on the side walls spread out, works on the back wall move with it
+  const RDP = TU.roomD || 14;                                            // Ayman (13 Dec): 14 m deep galleries, the works keep their order and spread out
+  if (RDP !== S.room.d) {                               // deeper or shallower galleries: works on the side walls spread out, works on the back wall move with it
     const d0 = S.room.d, W0 = S.nave.w + S.nave.t;
-    S.works.forEach(w => { const rr = S.rooms[w.room]; if (!rr || rr.d) return; const o = Math.abs(w.x) - W0; w.x = Math.sign(w.x) * (W0 + (o < d0 - .3 ? o * TU.roomD / d0 : o + TU.roomD - d0)); });
-    S.room.d = TU.roomD;
+    S.works.forEach(w => { const rr = S.rooms[w.room]; if (!rr || rr.d) return; const o = Math.abs(w.x) - W0; w.x = Math.sign(w.x) * (W0 + (o < d0 - .3 ? o * RDP / d0 : o + RDP - d0)); });
+    S.room.d = RDP;
   }
   try { await Promise.all([document.fonts.load('500 46px "Playfair Display"'), document.fonts.load('500 26px Inter'), document.fonts.load('500 40px Alexandria')]); } catch (e) {}
   const N = S.nave, RM = S.room, W = N.w, T = N.t, L = N.len, X1 = W + T + RM.d, XM = W + T + Math.max(RM.d, ...S.rooms.map(r => r.d || 0));   // XM: as far out as the deepest gallery goes
@@ -437,7 +438,7 @@ async function build() {
   const fw = (XM + 2) * 2, fl = L + N.lobby + 4, zc = (N.lobby - L) / 2;
   const fg = new THREE.PlaneGeometry(fw, fl), FT = LOOK ? LOOK.floor.tile : [2.2, 5.2]; wood.repeat.set(fw / FT[0], fl / FT[1]);
   floorMesh = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: wood, roughness: LOOK ? LOOK.floor.rough : .5, metalness: 0 }));
-  if (REAL) { const fm = floorMesh.material, rp = [fw / FT[0], fl / FT[1]]; fm.map = pbrTex('floor-c.webp', true); fm.normalMap = pbrTex('floor-n.webp'); fm.roughnessMap = pbrTex('floor-r.webp'); fm.roughness = 1; fm.normalScale.set(.7, .7); [fm.map, fm.normalMap, fm.roughnessMap].forEach(t => t.repeat.set(...rp)); }   // honed limestone with real joints and a soft sheen
+  if (REAL) { const fm = floorMesh.material, rp = [fw / FT[0], fl / FT[1]]; fm.map = pbrTex('floor-c.webp', true); fm.normalMap = pbrTex('floor-n.webp'); fm.roughnessMap = pbrTex('floor-r.webp'); fm.roughness = LOOK.real.floorRough; fm.normalScale.set(LOOK.real.floorN, LOOK.real.floorN); [fm.map, fm.normalMap, fm.roughnessMap].forEach(t => t.repeat.set(...rp)); }   // honed limestone with real joints and a soft sheen
   if (LOOK && LOOK.floor.env) { skyTex.mapping = THREE.EquirectangularReflectionMapping; floorMesh.material.envMap = skyTex; floorMesh.material.envMapIntensity = LOOK.floor.env; }   // a polished floor carries a faint sheen of the sky
   TUNE_M.floor = floorMesh.material; TUNE_M.wall = WHITE; TUNE_M.wall2 = WALL2;
   floorMesh.rotation.x = -Math.PI / 2; floorMesh.position.set(0, 0, zc); floorMesh.receiveShadow = true; scene.add(floorMesh);
@@ -454,16 +455,16 @@ async function build() {
   // the great hall: two long walls with leaning doorways into the galleries and tall windows between them, and the end wall
   [-1, 1].forEach(s => {
     const rs = S.rooms.filter(r => r.s === s).sort((p, q) => q.z0 - p.z0);
-    const ops = rs.map(r => r.kind === 'wear' ? { c: r.z0 - (r.l || RM.l) / 2, w: TU.wearW || 10, h: TU.wearH || 7.8 } : { c: r.z0 - (r.l || RM.l) / 2, w: TU.doorW || 6, h: TU.doorH });   // the clothing gallery has a bigger door
+    const ops = rs.map(r => r.kind === 'wear' ? { c: r.z0 - (r.l || RM.l) / 2, w: TU.wearW || 8, h: TU.wearH || 7, wear: true } : { c: r.z0 - (r.l || RM.l) / 2, w: TU.doorW || 8, h: TU.doorH || 7 });   // the clothing gallery has a bigger door
     let z = -.5;                                                           // windows wherever the wall has the garden behind it
     rs.concat([{ z0: -L - T + .4 }]).forEach(r => {
       const a = z, b = r.z0 + T, len = a - b - 1.2, n = len > 7 ? 2 : 1, ww = Math.min(3.2, len / n - (n - 1) * .5);
-      if (ww > .9) for (let i = 0; i < n; i++) ops.push({ c: a - .6 - len * (i + .5) / n, w: ww, win: [.45, TU.winTop || 5.4] });
+      if (ww > .9) for (let i = 0; i < n; i++) ops.push({ c: a - .6 - len * (i + .5) / n, w: ww, win: [.45, TU.winTop || 8] });
       z = r.z0 - (r.l || RM.l) - T;
     });
     curvedWall(s * W, s * (W + T), N.lobby, -L, N.h, ops, 5.35);
     // over the clothing door, in big letters on the hall wall: CLOTHING SHOPPING
-    ops.filter(o => o.h).forEach(o => {
+    ops.filter(o => o.wear).forEach(o => {
       const tx = window.T('Clothing shopping').toUpperCase(), sign = canvasTex(2048, 256, (g, w, h) => {
         g.clearRect(0, 0, w, h); g.fillStyle = '#1C1C1C'; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.font = /[\u0600-\u06FF]/.test(tx) ? '600 150px Alexandria, Arial, sans-serif' : '500 132px Inter, Arial, sans-serif';
@@ -499,14 +500,14 @@ async function build() {
     });
   }
   // hall roof: open to the sky between deep white ribs; each rib is an arch, and the arches rise and fall in a slow wave down the hall
-  const ribM = REAL ? stoneMat('#F4F1EA', .42) : worldTex(new THREE.MeshLambertMaterial({ color: '#F4F1EA' }), plasterTex, .42);
-  const RG = TU.ribGap || 1.6, RD = TU.ribDrop ?? 1, RWV = TU.ribWave ?? .6;
+  const ribM = REAL ? stoneMat(LOOK.real.rib, .42) : worldTex(new THREE.MeshLambertMaterial({ color: '#F4F1EA' }), plasterTex, .42);
+  const RG = TU.ribGap || 2.5, RD = TU.ribDrop ?? .8, RWV = TU.ribWave ?? .95;
   for (let i = 0, n = Math.floor(L / RG); i < n; i++) {
     const z = -.8 - i * RG, sh = new THREE.Shape(), top = N.h + .25, K = 36;
     sh.moveTo(-W, top);
     for (let k = 0; k <= K; k++) { const x = -W + 2 * W * k / K, u = x / W; sh.lineTo(x, N.h - RD * (.95 + 1.75 * Math.pow(Math.abs(u), 2.2) + RWV * Math.sin(z * .19 + u * 1.7))); }
     sh.lineTo(W, top); sh.closePath();
-    const g = new THREE.ExtrudeGeometry(sh, { depth: TU.ribDepth || .14, bevelEnabled: false }); g.translate(0, 0, z - (TU.ribDepth || .14) / 2);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: TU.ribDepth || .3, bevelEnabled: false }); g.translate(0, 0, z - (TU.ribDepth || .3) / 2);
     const m = new THREE.Mesh(g, ribM); m.castShadow = m.receiveShadow = true; scene.add(m);
   }
   TUNE_M.rib = ribM;
@@ -516,7 +517,7 @@ async function build() {
     const s = r.s, rl = r.l || RM.l, rd = r.d || RM.d, rh = r.h || RM.h, xa = s * (W + T), xb = s * (W + T + rd), za = r.z0, zb = r.z0 - rl, xm = (xa + xb) / 2, zm = (za + zb) / 2;
     box(xb, xb + s * T, 0, rh, za + T, zb - T);                         // back wall
     box(xa, xb, 0, rh, za, za + T); box(xa, xb, 0, rh, zb - T, zb);   // side walls
-    foot(xb, za, xb, zb, -s, 0); foot(xa, za, xb, za, 0, -1); foot(xa, zb, xb, zb, 0, 1); { const c = za - rl / 2, hw = r.kind === 'wear' ? (TU.wearW || 10) / 2 + .1 : (TU.doorW || 6) / 2 + .1; foot(xa, za, xa, c + hw, s, 0, .8); foot(xa, c - hw, xa, zb, s, 0, .8); }
+    foot(xb, za, xb, zb, -s, 0); foot(xa, za, xb, za, 0, -1); foot(xa, zb, xb, zb, 0, 1); { const c = za - rl / 2, hw = r.kind === 'wear' ? (TU.wearW || 8) / 2 + .1 : (TU.doorW || 8) / 2 + .1; foot(xa, za, xa, c + hw, s, 0, .8); foot(xa, c - hw, xa, zb, s, 0, .8); }
     // the roof, with an oval skylight cut in it
     const rs = new THREE.Shape(); rs.moveTo(xa, zb - T); rs.lineTo(xb + s * T, zb - T); rs.lineTo(xb + s * T, za + T); rs.lineTo(xa, za + T); rs.closePath();
     const ov = new THREE.Path(); ov.absellipse(xm, zm, 1.75 * rd / RM.d, 3.7 * rl / RM.l, 0, Math.PI * 2, true); rs.holes.push(ov);
@@ -806,7 +807,7 @@ async function build() {
     const mk = MK.map(markTex), CZ = -18.5, R = 1.9, GX = 24, DEP = 17.6, FR = 4.6, FP = .96, FX = 24.3 - 4.6 * Math.cos(.96), FZ0 = -18.5 + 7.2 - 4.6 * Math.sin(.96), ZE = N.lobby + T;
     const M = (x, z) => [z - CZ, ZE + DEP - (x - (X1 + T))];                          // the court is drawn lying along x, then turned to stand in front of the door
     const put = (g, m, x, y, z, par = scene) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); par.add(o); return o; };
-    const GW = REAL ? stoneMat('#FFFBF3', .42, { side: THREE.DoubleSide }) : worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', side: THREE.DoubleSide, emissive: '#FFF3DC', emissiveIntensity: .06 }), limeTex, .3); TUNE_M.garden = GW;
+    const GW = REAL ? stoneMat(LOOK.real.garden, .42, { side: THREE.DoubleSide }) : worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', side: THREE.DoubleSide, emissive: '#FFF3DC', emissiveIntensity: .06 }), limeTex, .3); TUNE_M.garden = GW;
     const CLAY = GW;                                                                   // everything in the garden is white lime plaster, like the building
     const CAP = new THREE.MeshLambertMaterial({ color: '#F4ECDD', side: THREE.DoubleSide, emissive: '#FBF4E6', emissiveIntensity: .05 });
     let q = 11; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
@@ -858,7 +859,7 @@ async function build() {
     // pale gravel underfoot, and islands of grass
     const gv = gravelTex.clone(); gv.repeat.set(.35, .35); gv.needsUpdate = true;
     const fs = new THREE.Shape(); ring.map(([x, z]) => M(x, z)).forEach(([x, z], i) => i ? fs.lineTo(x, -z) : fs.moveTo(x, -z)); fs.closePath();
-    const paved = new THREE.Mesh(new THREE.ShapeGeometry(fs), (REAL ? stoneMat('#FFFFFF', 1 / 2.4, { map: pbrTex('floor-c.webp', true), bump: .3, roughness: .7 }) : new THREE.MeshLambertMaterial({ map: gv, emissive: '#CBC4B6', emissiveIntensity: .18 }))); paved.rotation.x = -Math.PI / 2; paved.position.y = .016; paved.receiveShadow = true; scene.add(paved); TUNE_M.paved = paved.material;
+    const paved = new THREE.Mesh(new THREE.ShapeGeometry(fs), (REAL ? stoneMat('#FFFFFF', 1 / 2.4, { map: pbrTex('floor-c.webp', true), bump: .3, roughness: 1 }) : new THREE.MeshLambertMaterial({ map: gv, emissive: '#CBC4B6', emissiveIntensity: .18 }))); paved.rotation.x = -Math.PI / 2; paved.position.y = .016; paved.receiveShadow = true; scene.add(paved); TUNE_M.paved = paved.material;
     const gt = grassTex.clone(); gt.repeat.set(.6, .6); gt.needsUpdate = true; const LAWN = new THREE.MeshLambertMaterial({ map: gt, emissive: '#5E7A3A', emissiveIntensity: .4 });
     const isles = [[20.2, -7.6, 2.2, 1.3], [27.6, -6.8, 2.4, 1.5], [22, -29.2, 2.6, 1.2], [29.6, -10.2, 1.5, 1.1]];
     isles.forEach(v => { [v[0], v[1]] = M(v[0], v[1]); [v[2], v[3]] = [v[3], v[2]]; });
@@ -1015,7 +1016,7 @@ async function build() {
   const frameMat = new THREE.MeshLambertMaterial({ color: '#FFFFFF' });
   const dropMat = new THREE.MeshBasicMaterial({ map: dropTex, transparent: true, depthWrite: false, opacity: .9 });
   const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, toneMapped: false, opacity: 1 });
-  TUNE_M.pool = poolMat;
+  TUNE_M.pool = poolMat; if (REAL) poolMat.color.setScalar(LOOK.real.pool);
   // the wash and the drop sit a few millimetres off the wall: pull them forward in depth so the wall never shows through them in specks (Safari)
   [dropMat, poolMat].forEach(m => { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; });
   if (LOOK) { poolMat.opacity = Math.min(1, LOOK.pool); if (LOOK.pool > 1) { poolMat.blending = THREE.AdditiveBlending; poolMat.opacity = LOOK.pool - 1; } }
@@ -1863,7 +1864,7 @@ ui.enter.addEventListener('click', start);
 let fx = null;
 if (REAL) import('./three/fx.module.min.js').then(X => {
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new X.RoomEnvironment(), .04).texture; scene.environmentIntensity = LOOK.real.env; pm.dispose();
-  if (touch || reduceMotion && false) return;
+  if (touch || (LOOK.real.ao <= 0 && !window.STUDIO_TUNER)) return;   // Ayman turned the corner shade off (13 Dec); the editor keeps it so he can bring it back
   const composer = new X.EffectComposer(renderer), ao = new X.GTAOPass(scene, camera, root.clientWidth, root.clientHeight);
   ao.updateGtaoMaterial({ radius: .9, distanceExponent: 1.6, thickness: 1.4, scale: 1, distanceFallOff: 1 }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 }); ao.blendIntensity = LOOK.real.ao;
   composer.addPass(new X.RenderPass(scene, camera)); composer.addPass(ao); composer.addPass(new X.OutputPass());
