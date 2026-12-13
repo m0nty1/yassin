@@ -142,7 +142,7 @@ function cartBadge() {
   document.querySelectorAll('form.inq').forEach(f => f.addEventListener('submit', async e => {
     e.preventDefault();
     const msg = f.querySelector('.msg'), btn = f.querySelector('button[type=submit]');
-    if (!f.checkValidity()) { f.classList.add('tried'); msg.textContent = 'Please fill in the fields marked in red.'; return; }
+    if (!f.checkValidity()) { f.classList.add('tried'); msg.textContent = T('Please fill in the fields marked in red.'); return; }
     if (f._honey && f._honey.value) return;
     const data = Object.fromEntries(new FormData(f));
     delete data._honey;
@@ -165,7 +165,7 @@ function cartBadge() {
       const r = await fetch(INBOX + '/rest/v1/rpc/submit_form', { method: 'POST', headers: { apikey: INBOX_KEY, Authorization: 'Bearer ' + INBOX_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_kind: f.dataset.kind, p_data: keep }) });
       if (!r.ok || (await r.json()) !== true) throw 0;
       if (FORM_TO) fetch('https://formsubmit.co/ajax/' + FORM_TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) }).catch(() => {});
-      f.reset(); f.classList.add('sent'); msg.textContent = 'Thank you. We will get back to you soon.';
+      f.reset(); f.classList.add('sent'); msg.textContent = T('Thank you. We will get back to you soon.');
       f.dispatchEvent(new CustomEvent('sent', { detail: data }));
     } catch (err) { msg.textContent = T('That did not go through. Please try again, or message me on Instagram @yassindraws.'); }
     btn.disabled = false;
