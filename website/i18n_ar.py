@@ -148,7 +148,7 @@ AR = {
     'John Harrison, violin · CC BY-SA 4.0': 'كمان: John Harrison · CC BY-SA 4.0', 'Public domain recording': 'تسجيل ملكية عامة',
     'Bernd Krueger, piano · CC BY-SA 2.0 DE': 'بيانو: Bernd Krueger · CC BY-SA 2.0 DE',
     'See the works as a list': 'شوف اللوحات في لستة', 'Next painting': 'اللوحة اللي بعدها', 'Previous painting': 'اللوحة اللي قبلها',
-    'Mouse look': 'بص بالماوس', 'W A S D to walk · mouse to look · click a painting': 'W A S D تمشي · الماوس تبص · دوس على لوحة',
+    'This way': 'من هنا', 'Mouse look': 'بص بالماوس', 'W A S D to walk · mouse to look · click a painting': 'W A S D تمشي · الماوس تبص · دوس على لوحة',
     'Left thumb to walk · right thumb to look · tap a painting': 'الصباع الشمال تمشي · اليمين تبص · المس لوحة',
     'Ask about this painting': 'اسأل عن اللوحة دي', 'Souvenir photo': 'صورة للذكرى', 'Keep walking': 'كمّل مشي',
     'Your browser could not open the 3D museum.': 'المتصفح بتاعك مقدرش يفتح المتحف.', 'See the works': 'شوف اللوحات',
