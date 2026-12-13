@@ -19,7 +19,7 @@ root.classList.add(touch ? 'touch' : 'mouse');
 const SKINS = {
   1: { name: 'Limestone morning', exp: 1.0, bg: '#CFDCE6', fog: [40, 420],
     sky: ['#7FA6CC', '#B9D0E2', '#EFE6D6'], cloud: ['255,255,255', '255,250,240', .5, 160],
-    hemi: ['#F8F7F4', '#E8DCC6', 3.25], sun: ['#FFEBD0', 2.0, .42, .34, 46], real: { hemi: 1.55, sky: '#FFF4E6', ground: '#D3C2A6', sun: 2.9, sunC: '#FFEBD3', env: .42, ao: 1, exp: 1.08 },
+    hemi: ['#F8F7F4', '#E8DCC6', 3.25], sun: ['#FFEBD0', 2.0, .42, .34, 46], real: { hemi: 1.55, sky: '#FFF4E6', ground: '#7F766C', sun: 2.9, sunC: '#FFEBD3', env: .42, ao: 1, exp: 1.08 },
     wall: ['#FFFBF3', 'ashlar'], floor: { kind: 'limestone', tile: [2.4, 2.4], rough: .62 },
     gravel: ['#E4D9C4', .35], obelisk: 'limestone', pool: .85, glow: .3 },
   2: { name: 'White marble', exp: 1, bg: '#DDE3E8', fog: [40, 420],
@@ -217,9 +217,9 @@ if (REAL) { const R = LOOK.real; hemi.intensity = R.hemi; hemi.color.set(R.sky);
 const pbrTex = (f, srgb) => { const t = new THREE.TextureLoader().load('img/museum/pbr/' + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
 const wallC = REAL ? pbrTex('wall-c.webp', true) : null, wallHR = REAL ? pbrTex('wall-hr.webp') : null;
 function stoneMat(color, scale, opts = {}) {
-  const o2 = Object.assign({}, opts); delete o2.bump;
+  const o2 = Object.assign({}, opts); delete o2.bump; if (!opts.bump) o2.bumpMap = null;   // smooth plaster: no bump (an 8-bit height map shows as stripes)
   const mat = new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 1, metalness: 0, map: wallC, bumpMap: wallHR, bumpScale: 1, roughnessMap: wallHR }, o2));
-  const k = scale.toFixed(3), b = (opts.bump || .9).toFixed(3);
+  const k = scale.toFixed(3), b = (opts.bump || 0).toFixed(3);
   mat.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = mat3(modelMatrix) * normal;');
@@ -227,7 +227,9 @@ function stoneMat(color, scale, opts = {}) {
       .replace('#include <map_fragment>', `vec3 wn = abs(normalize(vWN)); gWUV = (wn.y > .6 ? vWP.xz : (wn.x > .6 ? vWP.zy : vWP.xy)) * ${k}; diffuseColor *= texture2D(map, gWUV);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * texture2D(roughnessMap, gWUV).g;')
       .replace('#include <bumpmap_pars_fragment>', `#include <bumpmap_pars_fragment>
-        vec2 dHdxyW() { vec2 dx = dFdx(gWUV), dy = dFdy(gWUV); float H = texture2D(bumpMap, gWUV).r; return ${b} * vec2(texture2D(bumpMap, gWUV + dx).r - H, texture2D(bumpMap, gWUV + dy).r - H); }`)
+        #ifdef USE_BUMPMAP
+        vec2 dHdxyW() { vec2 dx = dFdx(gWUV), dy = dFdy(gWUV); float H = texture2D(bumpMap, gWUV).r; return ${b} * vec2(texture2D(bumpMap, gWUV + dx).r - H, texture2D(bumpMap, gWUV + dy).r - H); }
+        #endif`)
       .replace('perturbNormalArb( - vViewPosition, normal, dHdxy_fwd(), faceDirection )', 'perturbNormalArb( - vViewPosition, normal, dHdxyW(), faceDirection )');
   };
   return mat;
@@ -378,7 +380,7 @@ function garden(S, X1, zc) {
   grassTex.repeat.set(160, 160); gravelTex.repeat.set(2, 24); waterTex.repeat.set(10, 60);
   flat(1100, 1100, 0, -.06, zc, new THREE.MeshLambertMaterial({ map: grassTex }));                 // lawn
   flat(190, 1100, 62 + 95, -.04, zc, new THREE.MeshStandardMaterial({ map: waterTex, roughness: .22, metalness: .15 }));  // the river
-  const gv = REAL ? stoneMat('#FFFFFF', 1 / 2.4, { map: pbrTex('floor-c.webp', true), bump: .5, roughness: .9 }) : new THREE.MeshLambertMaterial({ map: gravelTex }), gv2 = new THREE.MeshLambertMaterial({ map: gravelTex.clone() });   // outside, the same limestone as inside gv2.map.repeat.set(1.2, 360); gv2.map.needsUpdate = true;
+  const gv = REAL ? stoneMat('#FFFFFF', 1 / 2.4, { map: pbrTex('floor-c.webp', true), bump: .3, roughness: .7 }) : new THREE.MeshLambertMaterial({ map: gravelTex }), gv2 = new THREE.MeshLambertMaterial({ map: gravelTex.clone() });   // outside, the same limestone as inside gv2.map.repeat.set(1.2, 360); gv2.map.needsUpdate = true;
   flat(6, 70, 0, -.03, N.lobby + 36, gv);           // the path to the door
   flat(3.5, 1100, 58, -.03, zc, gv2);               // the walk along the water
   cityTex.repeat.set(3, 1);
@@ -435,7 +437,7 @@ async function build() {
   if (LOOK) sun.position.set(LOOK.sun[2] * 34, LOOK.sun[4], zc + LOOK.sun[3] * 34); else sun.position.set(.52 * 34, 34, zc + .5 * 34); sun.target.position.set(0, 0, zc);
   const sc = sun.shadow.camera; sc.up.set(0, 0, -1);
   sc.left = -(XM + 10); sc.right = XM + 10; sc.top = fl / 2 + 6; sc.bottom = -(fl / 2 + 40); sc.near = 4; sc.far = 70; sc.updateProjectionMatrix();
-  sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 2048 : 4096); sun.shadow.bias = -.0006; sun.shadow.normalBias = .035;
+  sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 2048 : 4096); sun.shadow.bias = -.0006; sun.shadow.normalBias = REAL ? .06 : .035;
 
   garden(S, XM, zc);
 
@@ -844,7 +846,7 @@ async function build() {
     // pale gravel underfoot, and islands of grass
     const gv = gravelTex.clone(); gv.repeat.set(.35, .35); gv.needsUpdate = true;
     const fs = new THREE.Shape(); ring.map(([x, z]) => M(x, z)).forEach(([x, z], i) => i ? fs.lineTo(x, -z) : fs.moveTo(x, -z)); fs.closePath();
-    const paved = new THREE.Mesh(new THREE.ShapeGeometry(fs), (REAL ? stoneMat('#FFFFFF', 1 / 2.4, { map: pbrTex('floor-c.webp', true), bump: .5, roughness: .9 }) : new THREE.MeshLambertMaterial({ map: gv, emissive: '#CBC4B6', emissiveIntensity: .18 }))); paved.rotation.x = -Math.PI / 2; paved.position.y = .016; paved.receiveShadow = true; scene.add(paved);
+    const paved = new THREE.Mesh(new THREE.ShapeGeometry(fs), (REAL ? stoneMat('#FFFFFF', 1 / 2.4, { map: pbrTex('floor-c.webp', true), bump: .3, roughness: .7 }) : new THREE.MeshLambertMaterial({ map: gv, emissive: '#CBC4B6', emissiveIntensity: .18 }))); paved.rotation.x = -Math.PI / 2; paved.position.y = .016; paved.receiveShadow = true; scene.add(paved);
     const gt = grassTex.clone(); gt.repeat.set(.6, .6); gt.needsUpdate = true; const LAWN = new THREE.MeshLambertMaterial({ map: gt, emissive: '#5E7A3A', emissiveIntensity: .4 });
     const isles = [[20.2, -7.6, 2.2, 1.3], [27.6, -6.8, 2.4, 1.5], [22, -29.2, 2.6, 1.2], [29.6, -10.2, 1.5, 1.1]];
     isles.forEach(v => { [v[0], v[1]] = M(v[0], v[1]); [v[2], v[3]] = [v[3], v[2]]; });

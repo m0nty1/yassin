@@ -53,13 +53,21 @@ def stone(n, rows, cols, stagger, base, seed, jw, pores):
     return col, (h - h.min()) / (h.max() - h.min()), J, pit, fine
 
 n = 1024
-# the floor: honed cream limestone, 2.4 m square = 4 long slabs across, staggered, as before
-col, h, J, pit, fine = stone(n, 2, 4, .125, (233, 223, 203), 11, 2.2, 2.9)
-save(col, 'floor-c.webp'); save(normal_map(h, 7), 'floor-n.webp', 90)
-rough = .5 + .08 * fine + .25 * (1 - J) + .2 * pit
+# the floor (Ayman, 13 Dec: dark): honed charcoal stone, 2.4 m square = 4 long slabs across, staggered; hairline joints, no veins
+J, ids = joints(n, 2, 4, .125, 1.2)
+tone = np.vectorize(lambda i: np.random.default_rng(int(i) + 11).normal())(ids)
+big, mid, fine = noise(n, 3.2, 11), noise(n, 2.2, 12), noise(n, 1.1, 13)
+shade = 1 + .02 * tone + .012 * big + .008 * mid + .012 * fine
+col = np.array((62, 58, 54))[None, None, :] / 255 * shade[..., None] * (.7 + .3 * J[..., None])
+save(col, 'floor-c.webp')
+h = .5 * J + .5 + .03 * big + .01 * fine
+save(normal_map((h - h.min()) / (h.max() - h.min()), 4), 'floor-n.webp', 90)
+rough = .38 + .02 * fine + .3 * (1 - J)
 save(np.stack([rough] * 3, -1), 'floor-r.webp', 80)
-# the walls: big dressed stone blocks, 2 courses per tile, hairline joints; height in red, roughness in green
-col, h, J, pit, fine = stone(n, 2, 1, .5, (247, 242, 233), 23, 1.6, 3.0)
+# the walls (Ayman, 13 Dec: no joints or veins): smooth warm plaster, only the faintest trowel cloud; height in red, roughness in green
+big, mid, fine = noise(n, 3.4, 23), noise(n, 2.4, 24), noise(n, 1.0, 25)
+col = np.array((247, 242, 233))[None, None, :] / 255 * (1 + .008 * big + .005 * mid)[..., None]
 save(col, 'wall-c.webp')
-save(np.stack([h, .82 + .08 * fine + .1 * pit, np.zeros_like(h)], -1), 'wall-hr.webp', 90)
+h = .5 + .12 * big + .06 * mid + .02 * fine
+save(np.stack([(h - h.min()) / (h.max() - h.min()), .86 + .04 * fine, np.zeros_like(h)], -1), 'wall-hr.webp', 90)
 print('ok')
