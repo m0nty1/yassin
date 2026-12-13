@@ -88,6 +88,41 @@
         headers: { apikey: DB_KEY, Authorization: 'Bearer ' + DB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' } }).catch(() => {});
     } catch (e) {}
   }
+  /* Once per visit: which country and city, phone or computer, and where the visitor came from.
+     The city comes from a free lookup (geojs.io) that answers with the place only; no address is kept, and it is skipped after a "No thanks". */
+  const FROM = [[/instagram/, 'instagram'], [/tiktok/, 'tiktok'], [/facebook|fb\.|messenger/, 'facebook'], [/youtube|youtu\.be/, 'youtube'], [/(^|\.)t\.co$|twitter|(^|\.)x\.com$/, 'x'],
+    [/whatsapp|wa\.me/, 'whatsapp'], [/google/, 'google'], [/bing/, 'bing'], [/duckduckgo/, 'duckduckgo'], [/linktr\.ee/, 'linktree'], [/t\.me|telegram/, 'telegram'], [/linkedin|lnkd/, 'linkedin'], [/pinterest/, 'pinterest'], [/snapchat/, 'snapchat']];
+  function source() {
+    try {
+      const tag = (new URLSearchParams(location.search).get('utm_source') || '').toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 40);
+      if (tag) return tag;
+      if (!document.referrer) return 'direct';
+      const h = new URL(document.referrer).hostname.toLowerCase().replace(/^www\./, '');
+      if (h === location.hostname.replace(/^www\./, '')) return 'direct';
+      const m = FROM.find(f => f[0].test(h));
+      return m ? m[1] : (h.replace(/[^a-z0-9._-]/g, '').slice(0, 40) || 'direct');
+    } catch (e) { return 'direct'; }
+  }
+  function device() {
+    const u = navigator.userAgent || '', touch = navigator.maxTouchPoints > 1;
+    if (/iPad|Tablet/i.test(u) || (/Android/i.test(u) && !/Mobile/i.test(u)) || (/Macintosh/i.test(u) && touch)) return 'tablet';
+    return /Mobi|iPhone|iPod|Android/i.test(u) ? 'phone' : 'computer';
+  }
+  async function arrive() {
+    try { if (sessionStorage.getItem('yassin-arrived')) return; sessionStorage.setItem('yassin-arrived', '1'); } catch (e) { return; }
+    const row = { name: 'arrive', page: here, lang, detail: null, visit: visit(), device: device(), src: source() };
+    if (consent !== 'no') try {
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 2500);
+      const g = await (await fetch('https://get.geojs.io/v1/ip/geo.json', { signal: c.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })).json();
+      clearTimeout(t);
+      const city = String(g.city || g.region || '').trim().slice(0, 60);
+      if (city) row.city = city;
+    } catch (e) {}
+    try {
+      fetch(DB + '/rest/v1/site_events', { method: 'POST', keepalive: true, body: JSON.stringify(row),
+        headers: { apikey: DB_KEY, Authorization: 'Bearer ' + DB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' } }).catch(() => {});
+    } catch (e) {}
+  }
   window.YTrack = { ev, consent: () => consent, ask: () => banner(true) };
 
   /* ---------- the cookie notice ---------- */
@@ -136,6 +171,7 @@
 
   function wire() {
     count('page_view');
+    if (DB) arrive();
     banner();
     document.querySelectorAll('[data-cookies]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); banner(true); }));
 
