@@ -434,6 +434,8 @@ window.worksPv = products({json.dumps(items)});
 '''
 
 def page_studio():
+    import subprocess, sys
+    subprocess.run([sys.executable, str(HERE / 'studio' / 'build_scene.py')], check=True, stdout=subprocess.DEVNULL)   # hang the works afresh, so a size or a painting saved in the dashboard reaches the museum too
     S = json.load(open(HERE / 'studio' / 'scene.json'))
     def rows(w):
         r = [['Artist', 'YASSIN'], ['Medium', w.get('med') or 'Original painting']]
