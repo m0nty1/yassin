@@ -682,8 +682,7 @@ def press_kit():
     <div class="kicker rv">For galleries, festivals and press</div>
     <h2 class="split">The press kit, <em>in one file.</em></h2>
     <p class="lede rv">Who Yassin is, his paintings, where his work has been shown and how to reach us.</p>
-    <div class="btns rv"><a class="btn fill" href="kit/yassin-press-kit-en.pdf" target="_blank" rel="noopener" data-kit>Download the press kit<small>PDF · {pmb}</small></a>
-    <a class="btn" href="kit/yassin-press-kit.zip" download data-kit>Photos and logos<small>ZIP · {mb}</small></a></div>
+    <div class="btns rv"><a class="btn fill" href="kit/yassin-press-kit-en.pdf" target="_blank" rel="noopener" data-kit>Download the press kit<small>PDF · {pmb}</small></a></div>
   </div>
   <div class="kit-r rv">
     <h3 class="pl-h"><span>Exhibitions, festivals and live painting</span><sup>{len(CV)}</sup></h3>

@@ -78,13 +78,13 @@ p{margin:0 0 3.4mm}
 .cover .r{font-size:10pt;color:#6B645A;margin-top:4mm}
 .two{display:grid;grid-template-columns:1fr 60mm;gap:11mm;align-items:start}.end{display:grid;grid-template-columns:1fr 62mm;gap:12mm;align-items:start}
 .big p{font-size:14.5pt;line-height:1.6}
-.shot{background:#fff;padding:2.4mm;box-shadow:0 10mm 16mm -10mm rgba(28,28,28,.5);rotate:1.5deg}.shot img{display:block;width:100%}
+.shot{background:#fff;padding:2.4mm;border:.25mm solid #DCD4C4;rotate:1.5deg}.shot img{display:block;width:100%}
 dl{margin:0;display:grid;grid-template-columns:36mm 1fr}dl.wide{grid-template-columns:44mm 1fr;font-size:14pt}dl.wide dt,dl.wide dd{padding:3.6mm 0}dl.wide dt{font-size:11pt;padding-top:4.6mm}dt,dd{margin:0;padding:2.1mm 0;border-bottom:.2mm solid #DCD4C4}dt{color:#6B645A;font-size:10pt;padding-top:2.8mm}
 ul{list-style:none;margin:0;padding:0}
 .know li{padding:2.1mm 0 2.1mm 6mm;border-bottom:.2mm solid #DCD4C4;position:relative}.know li:before{content:'';position:absolute;left:0;top:4.4mm;width:2.2mm;height:2.2mm;border-radius:50%;background:#F2B705}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:10mm;margin-top:8mm}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm 6mm}
-.grid figure{margin:0}.grid .im{height:50mm;background:#F2ECDF;display:flex;align-items:center;justify-content:center;padding:2mm}.grid img{max-width:100%;max-height:100%;display:block;box-shadow:0 3mm 5mm -3mm rgba(28,28,28,.45)}
+.grid figure{margin:0}.grid .im{height:50mm;background:#F2ECDF;display:flex;align-items:center;justify-content:center;padding:2mm}.grid img{max-width:100%;max-height:100%;display:block}
 .grid figcaption{font:400 12pt/1.3 'Playfair Display',Georgia,serif;margin-top:2mm}.grid small{display:block;font:400 8.6pt/1.4 Inter,sans-serif;color:#6B645A}
 .cv li{display:grid;grid-template-columns:18mm 1fr;padding:4.2mm 0;border-bottom:.2mm solid #DCD4C4}.cv span{color:#6B645A;font-size:10.5pt;padding-top:1.2mm}
 .cv b{font:400 16pt/1.3 'Playfair Display',Georgia,serif;display:block}.cv em{font-style:normal;color:#6B645A;font-size:11pt}
@@ -171,4 +171,4 @@ def kit():
     print('wrote', out.name, round(out.stat().st_size / 1e6, 1), 'MB')
 
 if __name__ == '__main__':
-    biography(); kit()
+    biography()   # kit() also packs the photos, marks and paintings into a ZIP; the site no longer offers it
