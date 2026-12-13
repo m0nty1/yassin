@@ -30,7 +30,7 @@ AR = {
     'Walk through the museum': 'اتمشى في المتحف',
     '04 · Press': '04 · الصحافة', 'Already': 'اتكلموا', 'on air.': 'عننا.',
     'Festivals, TV, radio and the papers.': 'مهرجانات وتلفزيون وراديو وجرايد.',
-    'Send a message': 'ابعت رسالة', 'yassin1911': 'yassin1911',
+    'Send a message': 'ابعت رسالة', 'yassindraws': 'yassindraws',
     'All the ways to reach me': 'كل طرق التواصل معايا', 'Start': 'ابدأ', 'YASSIN': 'ياسين',
 
     # ---------- WhatsApp, painting status, search and sort ----------

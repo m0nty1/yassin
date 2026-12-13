@@ -103,7 +103,7 @@ MENU = {'works.html': ('works', 'All the paintings'), 'studio.html': ('museum', 
         'contact.html': ('contact', 'Come to the studio')}
 SOCIAL = ''.join(f'<a href="{u}" target="_blank" rel="noopener">{n}</a>' for n, u in (
     ('Instagram', 'https://instagram.com/yassindraws'), ('TikTok', 'https://www.tiktok.com/@yassindraw'),
-    ('YouTube', 'https://www.youtube.com/@yassindraws'), ('Facebook', 'https://facebook.com/yassin1911'),
+    ('YouTube', 'https://www.youtube.com/@yassindraws'), ('Facebook', 'https://www.facebook.com/yassindraws/'),
     ('X', 'https://x.com/yassindraws')))
 _MAR = {}
 def menu_ar(key):
@@ -800,7 +800,7 @@ def page_contact():
     <ul class="ct-ways rv">{WAY_LI}
       <li><a href="https://instagram.com/yassindraws" target="_blank" rel="noopener"><small>Instagram</small><b>@yassindraws</b><i aria-hidden="true">↗</i></a></li>
       <li><a href="https://www.tiktok.com/@yassindraw" target="_blank" rel="noopener"><small>TikTok</small><b>@yassindraw</b><i aria-hidden="true">↗</i></a></li>
-      <li><a href="https://facebook.com/yassin1911" target="_blank" rel="noopener"><small>Facebook</small><b>yassin1911</b><i aria-hidden="true">↗</i></a></li>
+      <li><a href="https://www.facebook.com/yassindraws/" target="_blank" rel="noopener"><small>Facebook</small><b>yassindraws</b><i aria-hidden="true">↗</i></a></li>
     </ul>
   </div>
   <div class="ct-card rv"><div class="ct-h">Send a message</div>{f}</div>

@@ -36,7 +36,7 @@ PAINTINGS = []  # slugs of the paintings that have their own page (build.py fill
 # The names people type when they look for him, in English and Arabic.
 ALSO = ['YASSIN', 'Yassin', 'yassindraw', 'yassindraws', 'Yassin Draws',
         'ياسين محمد', 'ياسين الرسام', 'الرسام ياسين محمد', 'الفنان ياسين محمد', 'ياسين']
-SAME = ['https://www.instagram.com/yassindraws/', 'https://www.tiktok.com/@yassindraw', 'https://www.facebook.com/yassin1911',
+SAME = ['https://www.instagram.com/yassindraws/', 'https://www.tiktok.com/@yassindraw', 'https://www.facebook.com/yassindraws/',
         'https://www.youtube.com/@yassindraws', 'https://x.com/yassindraws']
 PERSON = {
     '@type': 'Person', '@id': SITE + '#yassin', 'name': NAME, 'alternateName': ALSO,
