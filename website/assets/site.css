@@ -639,7 +639,9 @@ html.menu-open,html.menu-open body{overflow:hidden}
 .wh-t{font-family:var(--display);font-weight:400;font-size:clamp(76px,15vw,224px);line-height:.82;letter-spacing:-.045em;margin:0}
 .wh-side{padding-bottom:.6em}
 .wh-l{font-size:17px;line-height:1.55;color:var(--ink-soft);margin:0 0 22px;max-width:32ch}
-.wh-link{font-size:15px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:3px}
+/* text links always sit one under the other, never side by side */
+.wh-link{display:block;width:fit-content;margin-top:14px;font-size:15px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:3px}
+.wh-l + .wh-link{margin-top:0}
 .wh-link span{display:inline-block;transition:transform .3s}
 .wh-link:hover span{transform:translateX(5px)}
 .wh-bar{position:sticky;top:112px;z-index:40;background:rgba(250,247,240,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
@@ -1014,8 +1016,9 @@ footer .wrap{border-top:0;padding-top:34px}
 /* home: bigger pictures in the film panels, and room between the two links */
 .pn .th{gap:12px}
 .pn .th img{width:104px;height:136px}
-.pn .more + .more{margin-left:26px}
-@media(max-width:760px){.pn .th img{width:72px;height:94px}.pn .more + .more{margin-left:18px}}
+.pn .more{display:flex;width:fit-content}
+.pn .more + .more{margin-top:16px}
+@media(max-width:760px){.pn .th img{width:72px;height:94px}.pn .more + .more{margin-top:12px}}
 /* game: score, brushes left, one board */
 .g-score{display:flex;align-items:baseline;gap:6px}
 .g-score b{font-family:var(--display);font-size:22px;color:var(--ink);font-weight:500;min-width:2.4em;text-align:right;font-variant-numeric:tabular-nums}
