@@ -347,13 +347,24 @@ function curvedWall(xin, xout, zA, zB, H, ops, dh) {
   ops.filter(o => !o.win).sort((p, q) => q.c - p.c).forEach(o => {
     const c = o.c, hw = o.w / 2, a = c + hw, b = c - hw, oh = o.h || dh;
     solidRect(xin, z, xout, a);
-    sh.lineTo(a, 0); sh.bezierCurveTo(a + .6, oh * .6, c + hw * .66, oh, c, oh); sh.bezierCurveTo(c - hw * .66, oh, b - .6, oh * .6, b, 0);
+    const DS = TU.doorShape || 'pod', sp = Math.max(0, oh - hw);
+    sh.lineTo(a, 0);
+    if (DS === 'arch') { sh.lineTo(a, sp); sh.absarc(c, sp, hw, 0, Math.PI, false); sh.lineTo(b, 0); }                     // round arch on straight sides
+    else if (DS === 'rect') { sh.lineTo(a, oh); sh.lineTo(b, oh); sh.lineTo(b, 0); }                                          // plain tall opening
+    else if (DS === 'pointed') { const sp2 = Math.max(0, oh - hw * 1.25); sh.lineTo(a, sp2); sh.quadraticCurveTo(a, sp2 + (oh - sp2) * .62, c, oh); sh.quadraticCurveTo(b, sp2 + (oh - sp2) * .62, b, sp2); sh.lineTo(b, 0); }   // pointed arch
+    else { sh.bezierCurveTo(a + .6, oh * .6, c + hw * .66, oh, c, oh); sh.bezierCurveTo(c - hw * .66, oh, b - .6, oh * .6, b, 0); }   // the pod (as built)
     z = b;
   });
   solidRect(xin, z, xout, zB);
   sh.lineTo(zB, 0); sh.lineTo(zB, H); sh.lineTo(zA, H); sh.closePath();
   ops.filter(o => o.win).forEach(o => {
-    const c = o.c, r = o.w / 2, [y0, y1] = o.win, path = () => { const q = new THREE.Path(); q.moveTo(c - r, y0 + r); q.lineTo(c - r, y1 - r); q.absarc(c, y1 - r, r, Math.PI, 0, true); q.lineTo(c + r, y0 + r); q.absarc(c, y0 + r, r, 0, Math.PI, true); return q; };
+    const c = o.c, r = o.w / 2, [y0, y1] = o.win, WS = TU.winShape || 'capsule', path = () => { const q = new THREE.Path();
+      if (WS === 'rect') { q.moveTo(c - r, y0); q.lineTo(c - r, y1); q.lineTo(c + r, y1); q.lineTo(c + r, y0); q.lineTo(c - r, y0); }
+      else if (WS === 'arch') { q.moveTo(c - r, y0); q.lineTo(c - r, y1 - r); q.absarc(c, y1 - r, r, Math.PI, 0, true); q.lineTo(c + r, y0); q.lineTo(c - r, y0); }
+      else if (WS === 'circle') { const R2 = Math.min(r * 1.25, (y1 - y0) / 2), yc = y1 - R2; q.absarc(c, yc, R2, 0, Math.PI * 2, false); }
+      else if (WS === 'pointed') { const s2 = y1 - r * 1.3; q.moveTo(c - r, y0); q.lineTo(c - r, s2); q.quadraticCurveTo(c - r, s2 + r * .8, c, y1); q.quadraticCurveTo(c + r, s2 + r * .8, c + r, s2); q.lineTo(c + r, y0); q.lineTo(c - r, y0); }
+      else { q.moveTo(c - r, y0 + r); q.lineTo(c - r, y1 - r); q.absarc(c, y1 - r, r, Math.PI, 0, true); q.lineTo(c + r, y0 + r); q.absarc(c, y0 + r, r, 0, Math.PI, true); }
+      return q; };
     sh.holes.push(path());
     const gs = new THREE.Shape(path().getPoints(20));
     place(new THREE.ShapeGeometry(gs, 20), (u, v) => [xm, v, u], GLASS, false);
@@ -456,6 +467,7 @@ async function build() {
   [-1, 1].forEach(s => {
     const rs = S.rooms.filter(r => r.s === s).sort((p, q) => q.z0 - p.z0);
     const ops = rs.map(r => r.kind === 'wear' ? { c: r.z0 - (r.l || RM.l) / 2, w: TU.wearW || 8, h: TU.wearH || 7, wear: true } : { c: r.z0 - (r.l || RM.l) / 2, w: TU.doorW || 8, h: TU.doorH || 7 });   // the clothing gallery has a bigger door
+    (window.STUDIO_DOORS = window.STUDIO_DOORS || []).push(...ops.map(o => ({ s, c: o.c, w: o.w })));
     let z = -.5;                                                           // windows wherever the wall has the garden behind it
     rs.concat([{ z0: -L - T + .4 }]).forEach(r => {
       const a = z, b = r.z0 + T, len = a - b - 1.2, n = len > 7 ? 2 : 1, ww = Math.min(3.2, len / n - (n - 1) * .5);
@@ -502,7 +514,8 @@ async function build() {
   // hall roof: open to the sky between deep white ribs; each rib is an arch, and the arches rise and fall in a slow wave down the hall
   const ribM = REAL ? stoneMat(LOOK.real.rib, .42) : worldTex(new THREE.MeshLambertMaterial({ color: '#F4F1EA' }), plasterTex, .42);
   const RG = TU.ribGap || 2.5, RD = TU.ribDrop ?? .8, RWV = TU.ribWave ?? .95;
-  for (let i = 0, n = Math.floor(L / RG); i < n; i++) {
+  const ROOF = TU.roof || 'ribs';
+  if (ROOF === 'ribs' || ROOF === 'glass') for (let i = 0, n = Math.floor(L / RG); i < n; i++) {
     const z = -.8 - i * RG, sh = new THREE.Shape(), top = N.h + .25, K = 36;
     sh.moveTo(-W, top);
     for (let k = 0; k <= K; k++) { const x = -W + 2 * W * k / K, u = x / W; sh.lineTo(x, N.h - RD * (.95 + 1.75 * Math.pow(Math.abs(u), 2.2) + RWV * Math.sin(z * .19 + u * 1.7))); }
@@ -511,6 +524,24 @@ async function build() {
     const m = new THREE.Mesh(g, ribM); m.castShadow = m.receiveShadow = true; scene.add(m);
   }
   TUNE_M.rib = ribM;
+  if (ROOF === 'vault') {                                                  // one closed barrel vault, the ribs' curve run the whole length
+    const sh = new THREE.Shape(), top = N.h + .5, K = 40; sh.moveTo(-W - T, top);
+    for (let k = 0; k <= K; k++) { const x = -W + 2 * W * k / K, u = x / W; sh.lineTo(x, N.h - RD * (.95 + 1.75 * Math.pow(Math.abs(u), 2.2))); }
+    sh.lineTo(W + T, top); sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: L + T, bevelEnabled: false }); g.translate(0, 0, -L - T);
+    const m = new THREE.Mesh(g, ribM); m.castShadow = m.receiveShadow = true; scene.add(m);
+  }
+  if (ROOF === 'glass') { const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * W + 2 * T, L), GLASS); m.rotation.x = -Math.PI / 2; m.position.set(0, N.h + .27, -L / 2); scene.add(m); }   // glass laid over the ribs
+  if (ROOF === 'flat') { const sw = Math.min(1.6, W * .35); [-1, 1].forEach(s => box(s * sw, s * (W + T), N.h, N.h + .45, -.3, -L, ribM, false)); }   // a flat roof with one long slot of sky down the middle
+  if (TU.columns && TU.columns !== 'none') {                               // a row of columns along each hall wall, between the openings
+    const gap = TU.colGap || 5, cr = .32, ch = N.h - (ROOF === 'ribs' || ROOF === 'glass' || ROOF === 'vault' ? RD * 2.6 : 0);
+    const cg = TU.columns === 'square' ? new THREE.BoxGeometry(cr * 2, ch, cr * 2) : new THREE.CylinderGeometry(cr, cr * 1.08, ch, 28);
+    [-1, 1].forEach(s => { for (let z = -2; z > -L + 1; z -= gap) {
+      if (window.STUDIO_DOORS && window.STUDIO_DOORS.some(o => o.s === s && Math.abs(z - o.c) < o.w / 2 + .6)) continue;
+      const m = new THREE.Mesh(cg, ribM); m.position.set(s * (W - cr - .25), ch / 2, z); m.castShadow = m.receiveShadow = true; scene.add(m);
+      solidRect(s * (W - .25 - 2 * cr), z - cr, s * (W - .25), z + cr);
+    } });
+  }
 
   // the galleries: closed rooms, lit from a ceiling panel and by a lamp on every painting
   S.rooms.forEach(r => {
