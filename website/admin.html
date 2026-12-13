@@ -71,6 +71,15 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 .order .acts textarea{min-height:44px;height:44px;flex:1 1 240px}
 .status{min-height:38px;padding:6px 10px;width:auto;font-size:14px;font-weight:500}
 .status[data-v=new]{background:#FFF6D6}.status[data-v=confirmed]{background:#EAF1FB}.status[data-v=shipped]{background:#EEF6EC}.status[data-v=done]{background:#F1EFEA}.status[data-v=cancelled]{background:#FBECEA}
+.order .acts .gap{flex:0 0 100%;height:0}
+.order .acts .right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn.danger{border-color:#C9584B;color:#A33A2E}.btn.danger.sure{background:#A33A2E;border-color:#A33A2E;color:#fff}
+.order.gone{opacity:.92;background:var(--canvas)}
+.order .edit{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 14px}
+.order .edit label{display:grid;gap:4px;font-size:13px;color:var(--grey)}
+.order .edit label.full{grid-column:1/-1}
+.order .edit textarea{min-height:84px}
+.chip .n{font-size:11px;opacity:.7;margin-left:5px}
 .empty{color:var(--grey);padding:40px 0;text-align:center}
 @media (max-width:560px){.order{grid-template-columns:1fr}.order .side{justify-items:start;grid-auto-flow:column;justify-content:start}}
 /* numbers */
@@ -213,6 +222,7 @@ section.blk{margin-top:42px}
         <button class="chip" data-k="collab" aria-pressed="false">Collaborations</button>
         <button class="chip" data-k="commission" aria-pressed="false">Commissions</button>
         <button class="chip" data-k="notify" aria-pressed="false">Tell me when it is back</button>
+        <button class="chip" data-k="trash" aria-pressed="false">Trash<span class="n" id="trashCount"></span></button>
         <select id="statusFilter" aria-label="Status"><option value="">Any status</option><option value="new">New</option><option value="confirmed">Confirmed by phone</option><option value="shipped">Shipped</option><option value="done">Done</option><option value="cancelled">Cancelled</option></select>
       </div>
       <div class="orders" id="orders" style="margin-top:18px"></div>
@@ -409,7 +419,10 @@ section.blk{margin-top:42px}
   const FIELDS = [['phone', 'Phone'], ['phone2', 'Other phone'], ['email', 'Email'], ['country', 'Country'], ['governorate', 'Governorate'], ['region', 'Region'], ['city', 'City or area'],
     ['address', 'Street and building'], ['apartment', 'Floor and apartment'], ['landmark', 'Landmark'], ['about', 'Asking about'], ['item', 'About'], ['items', 'Pieces'], ['total', 'Total'], ['payment', 'Payment'],
     ['org', 'Organisation'], ['type', 'Type'], ['when', 'When'], ['budget', 'Budget'], ['subject', 'Subject'], ['notes', 'Delivery notes'], ['message', 'Message'], ['link', 'Page']];
-  let inbox = [], kindF = 'all';
+  const LONG = ['message', 'notes', 'items', 'address'], FIXED = ['link'];   // long boxes; the page link is never edited
+  let inbox = [], kindF = 'all', editing = 0;
+  const live = () => inbox.filter(o => !o.deleted_at), bin = () => inbox.filter(o => o.deleted_at);
+  function counts() { const fresh = live().filter(o => o.status === 'new').length, t = bin().length; $('newCount').hidden = !fresh; $('newCount').textContent = fresh; $('trashCount').textContent = t || ''; }
   async function loadOrders() {
     $('orders').innerHTML = '<p class="empty">Loading…</p>';
     const { data, error } = await sb.from('inbox').select('*').order('at', { ascending: false }).limit(500);
@@ -420,10 +433,10 @@ section.blk{margin-top:42px}
   function wa(p) { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); else if (d.startsWith('01') && d.length === 11) d = '2' + d; return d.length >= 8 ? 'https://wa.me/' + d : ''; }
   function drawOrders() {
     const st = $('statusFilter').value;
-    const list = inbox.filter(o => (kindF === 'all' || o.kind === kindF) && (!st || o.status === st));
-    const fresh = inbox.filter(o => o.status === 'new').length;
-    $('newCount').hidden = !fresh; $('newCount').textContent = fresh;
-    if (!list.length) { $('orders').innerHTML = `<p class="empty">${inbox.length ? 'Nothing here with these filters.' : 'Nothing yet. Orders and messages from the site will appear here.'}</p>`; return; }
+    const trash = kindF === 'trash';
+    const list = trash ? bin().sort((a, b) => (b.deleted_at > a.deleted_at ? 1 : -1)) : live().filter(o => (kindF === 'all' || o.kind === kindF) && (!st || o.status === st));
+    counts(); $('statusFilter').hidden = trash;
+    if (!list.length) { $('orders').innerHTML = `<p class="empty">${trash ? 'The Trash is empty.' : live().length ? 'Nothing here with these filters.' : 'Nothing yet. Orders and messages from the site will appear here.'}</p>`; return; }
     $('orders').innerHTML = list.map(o => {
       const d = o.data || {}, t = tel(d.phone), w = wa(d.phone);
       const rows = FIELDS.filter(([k]) => d[k]).map(([k, l]) => {
@@ -433,6 +446,21 @@ section.blk{margin-top:42px}
         if (k === 'link' && /^https:\/\/(www\.)?yassindraw\.com\//.test(d[k])) v = `<a href="${esc(d[k])}" target="_blank" rel="noopener">Open the page</a>`;
         return `<dt>${l}</dt><dd>${v}</dd>`;
       }).join('');
+      const head = `<div><h3><span class="kind">${KIND[o.kind] || o.kind}</span>${esc(d.name || o.name || 'No name')}</h3>
+          <p class="meta">${cairo(o.at, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}${o.ref ? ' · Order ' + esc(o.ref) : ''}</p></div>`;
+      if (o.deleted_at) return `<article class="order gone" data-id="${o.id}">${head}<div class="side"></div>
+        <dl>${rows}${o.note ? `<dt>Note</dt><dd>${esc(o.note)}</dd>` : ''}</dl>
+        <div class="acts"><p class="meta">Moved to the Trash on ${cairo(o.deleted_at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${o.deleted_by ? ' by ' + esc(o.deleted_by) : ''}</p>
+          <span class="right"><button class="btn small" type="button" data-back>Put it back</button><button class="btn small danger" type="button" data-purge>Delete forever</button></span></div></article>`;
+      if (o.id === editing) {
+        const keys = ['name', ...FIELDS.map(f => f[0]).filter(k => !FIXED.includes(k) && (d[k] || ['phone', 'email'].includes(k)))];
+        const lab = k => k === 'name' ? 'Name' : FIELDS.find(f => f[0] === k)[1];
+        return `<article class="order" data-id="${o.id}">${head}<div class="side"></div>
+          <form class="edit" novalidate>${keys.map(k => LONG.includes(k)
+            ? `<label class="full">${lab(k)}<textarea name="${k}" maxlength="1500">${esc(k === 'items' ? String(d[k] || '').split(' | ').join('\n') : d[k])}</textarea></label>`
+            : `<label>${lab(k)}<input type="text" name="${k}" maxlength="300" value="${esc(d[k])}"></label>`).join('')}</form>
+          <div class="acts"><button class="btn small fill" type="button" data-keep>Save changes</button><button class="btn small quiet" type="button" data-drop>Cancel</button></div></article>`;
+      }
       return `<article class="order${o.status === 'new' ? ' new' : ''}" data-id="${o.id}">
         <div><h3><span class="kind">${KIND[o.kind] || o.kind}</span>${esc(d.name || o.name || 'No name')}</h3>
           <p class="meta">${cairo(o.at, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}${o.ref ? ' · Order ' + esc(o.ref) : ''}</p></div>
@@ -442,6 +470,7 @@ section.blk{margin-top:42px}
           <select class="status" data-v="${o.status}" aria-label="Status">${[['new', 'New'], ['confirmed', 'Confirmed by phone'], ['shipped', 'Shipped'], ['done', 'Done'], ['cancelled', 'Cancelled']].map(([v, l]) => `<option value="${v}"${v === o.status ? ' selected' : ''}>${l}</option>`).join('')}</select>
           <textarea placeholder="A note for the team (only here)" aria-label="Note" maxlength="2000">${esc(o.note)}</textarea>
           <button class="btn small" type="button" data-save>Save note</button>
+          <span class="right"><button class="btn small quiet" type="button" data-edit>Edit</button><button class="btn small danger" type="button" data-bin>Delete</button></span>
         </div></article>`;
     }).join('');
   }
@@ -451,17 +480,37 @@ section.blk{margin-top:42px}
     const { error } = await sb.from('inbox').update({ status: v }).eq('id', id);
     if (error) { toast('That did not save. Try again.'); return; }
     inbox.find(o => o.id === id).status = v; s.dataset.v = v; s.closest('.order').classList.toggle('new', v === 'new');
-    const fresh = inbox.filter(o => o.status === 'new').length; $('newCount').hidden = !fresh; $('newCount').textContent = fresh;
-    toast('Status saved.');
+    counts(); toast('Status saved.');
   });
   $('orders').addEventListener('click', async e => {
+    const x = e.target.closest('[data-edit],[data-drop],[data-keep],[data-bin],[data-back],[data-purge]');
+    if (x) {
+      const card = x.closest('.order'), id = +card.dataset.id, o = inbox.find(r => r.id === id);
+      if ('edit' in x.dataset) { editing = id; drawOrders(); const f = document.querySelector(`.order[data-id="${id}"] .edit input`); if (f) f.focus(); return; }
+      if ('drop' in x.dataset) { editing = 0; drawOrders(); return; }
+      x.disabled = true;
+      if ('keep' in x.dataset) {
+        const data = {}; for (const [k, v] of new FormData(card.querySelector('.edit'))) data[k] = k === 'items' ? String(v).split(/\n+/).map(t => t.trim()).filter(Boolean).join(' | ') : String(v).trim();
+        const { data: saved, error } = await sb.rpc('inbox_edit', { p_id: id, p_data: data });
+        if (error || !saved) { x.disabled = false; toast('That did not save. Try again.'); return; }
+        o.data = saved; o.name = saved.name || null; editing = 0; drawOrders(); toast('Changes saved.'); return;
+      }
+      if ('purge' in x.dataset && !x.classList.contains('sure')) { x.disabled = false; x.classList.add('sure'); x.textContent = 'Sure? It cannot come back'; setTimeout(() => { if (x.isConnected) { x.classList.remove('sure'); x.textContent = 'Delete forever'; } }, 5000); return; }
+      const on = 'bin' in x.dataset;
+      const { data: ok, error } = 'purge' in x.dataset ? await sb.rpc('inbox_purge', { p_id: id }) : await sb.rpc('inbox_trash', { p_id: id, p_on: on });
+      if (error || !ok) { x.disabled = false; toast('That did not go through. Try again.'); return; }
+      if ('purge' in x.dataset) { inbox = inbox.filter(r => r.id !== id); toast('Deleted for good.'); }
+      else if (on) { o.deleted_at = new Date().toISOString(); o.deleted_by = (me && me.email) || ''; toast('Moved to the Trash. You can put it back from there.'); }
+      else { o.deleted_at = null; o.deleted_by = null; toast('Back in the inbox.'); }
+      drawOrders(); return;
+    }
     const b = e.target.closest('[data-save]'); if (!b) return;
     const card = b.closest('.order'), id = +card.dataset.id, note = card.querySelector('textarea').value.slice(0, 2000);
     const { error } = await sb.from('inbox').update({ note }).eq('id', id);
     if (error) { toast('That did not save. Try again.'); return; }
     inbox.find(o => o.id === id).note = note; toast('Note saved.');
   });
-  $('kindBar').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; kindF = c.dataset.k; document.querySelectorAll('#kindBar .chip').forEach(x => x.setAttribute('aria-pressed', x === c)); drawOrders(); });
+  $('kindBar').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; kindF = c.dataset.k; editing = 0; document.querySelectorAll('#kindBar .chip').forEach(x => x.setAttribute('aria-pressed', x === c)); drawOrders(); });
   $('statusFilter').addEventListener('change', drawOrders);
   $('ordersAgain').addEventListener('click', loadOrders);
 
