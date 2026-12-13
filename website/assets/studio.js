@@ -435,12 +435,15 @@ async function build() {
   const S = await (await fetch('studio/scene.json')).json();
   if (TU.naveH) S.nave.h = TU.naveH;
   if (TU.roomH) { S.room.h = TU.roomH; S.rooms.forEach(r => { if (r.kind !== 'wear' && r.h) r.h = TU.roomH; }); }
-  const RDP = TU.roomD || 14;                                            // Ayman (13 Dec): 14 m deep galleries, the works keep their order and spread out
-  if (RDP !== S.room.d) {                               // deeper or shallower galleries: works on the side walls spread out, works on the back wall move with it
-    const d0 = S.room.d, W0 = S.nave.w + S.nave.t;
-    S.works.forEach(w => { const rr = S.rooms[w.room]; if (!rr || rr.d) return; const o = Math.abs(w.x) - W0; w.x = Math.sign(w.x) * (W0 + (o < d0 - .3 ? o * RDP / d0 : o + RDP - d0)); });
+  { // Ayman (13 Dec): 14 m deep galleries, the works keep their order and spread out; the design editor can also set each gallery's own depth and height, and the hall's width
+    const RDP = TU.roomD || 14, d0 = S.room.d, W0 = S.nave.w + S.nave.t, RO = TU.rooms || {};
+    const base = S.rooms.map(r => r.d || d0), tgt = S.rooms.map((r, i) => (RO[i] && RO[i].d) || r.d || RDP);
+    S.works.forEach(w => { const i = w.room, b = base[i], t = tgt[i]; if (b == null || b === t) return; const o = Math.abs(w.x) - W0; w.x = Math.sign(w.x) * (W0 + (o < b - .3 ? o * t / b : o + t - b)); });
+    S.rooms.forEach((r, i) => { r.d = tgt[i]; if (RO[i] && RO[i].h) r.h = RO[i].h; });
     S.room.d = RDP;
+    if (TU.naveW && TU.naveW !== S.nave.w) { const dW = TU.naveW - S.nave.w; S.works.forEach(w => { w.x += Math.sign(w.x) * dW; }); S.nave.w = TU.naveW; }
   }
+  TUNE_M.S = S;
   try { await Promise.all([document.fonts.load('500 46px "Playfair Display"'), document.fonts.load('500 26px Inter'), document.fonts.load('500 40px Alexandria')]); } catch (e) {}
   const N = S.nave, RM = S.room, W = N.w, T = N.t, L = N.len, X1 = W + T + RM.d, XM = W + T + Math.max(RM.d, ...S.rooms.map(r => r.d || 0));   // XM: as far out as the deepest gallery goes
   WHITE.side = THREE.FrontSide;
@@ -514,7 +517,7 @@ async function build() {
   // hall roof: open to the sky between deep white ribs; each rib is an arch, and the arches rise and fall in a slow wave down the hall
   const ribM = REAL ? stoneMat(LOOK.real.rib, .42) : worldTex(new THREE.MeshLambertMaterial({ color: '#F4F1EA' }), plasterTex, .42);
   const RG = TU.ribGap || 2.5, RD = TU.ribDrop ?? .8, RWV = TU.ribWave ?? .95;
-  const ROOF = TU.roof || 'ribs';
+  const ROOF = TU.roof || 'glass';   // Ayman (13 Dec): glass laid over the ribs
   if (ROOF === 'ribs' || ROOF === 'glass') for (let i = 0, n = Math.floor(L / RG); i < n; i++) {
     const z = -.8 - i * RG, sh = new THREE.Shape(), top = N.h + .25, K = 36;
     sh.moveTo(-W, top);
@@ -531,6 +534,11 @@ async function build() {
     const g = new THREE.ExtrudeGeometry(sh, { depth: L + T, bevelEnabled: false }); g.translate(0, 0, -L - T);
     const m = new THREE.Mesh(g, ribM); m.castShadow = m.receiveShadow = true; scene.add(m);
   }
+  (TU.walls || []).forEach(q => {                                          // walls Ayman draws on the plan in the design editor
+    const [x1, z1] = q.a, [x2, z2] = q.b, len = Math.hypot(x2 - x1, z2 - z1), h = q.h || 6, t = q.t || .4; if (len < .2) return;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(len, h, t), WHITE); m.position.set((x1 + x2) / 2, h / 2, (z1 + z2) / 2); m.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
+    m.castShadow = m.receiveShadow = true; scene.add(m); COLL.push([x1, z1, x2, z2]);
+  });
   if (ROOF === 'glass') { const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * W + 2 * T, L), GLASS); m.rotation.x = -Math.PI / 2; m.position.set(0, N.h + .27, -L / 2); scene.add(m); }   // glass laid over the ribs
   if (ROOF === 'flat') { const sw = Math.min(1.6, W * .35); [-1, 1].forEach(s => box(s * sw, s * (W + T), N.h, N.h + .45, -.3, -L, ribM, false)); }   // a flat roof with one long slot of sky down the middle
   if (TU.columns && TU.columns !== 'none') {                               // a row of columns along each hall wall, between the openings
@@ -2008,7 +2016,7 @@ build().then(() => {
       unlock: () => { if (locked) document.exitPointerLock(); }
     });
   }).catch(e => console.warn(e));
-  if (window.STUDIO_TUNER) window.studioTune = { THREE, scene, renderer, sun, hemi, mats: TUNE_M, get fx() { return fx; },
+  if (window.STUDIO_TUNER) window.studioTune = { THREE, scene, renderer, sun, hemi, mats: TUNE_M, S: TUNE_M.S, get fx() { return fx; },
     view: () => ({ x: +pos.x.toFixed(2), z: +pos.z.toFixed(2), deg: Math.round(yaw * 180 / Math.PI), pitch: Math.round(pitch * 180 / Math.PI) }),
     go: (x, z, deg, p) => { pos.set(x, EYE, z); yaw = deg * Math.PI / 180; pitch = (p || 0) * Math.PI / 180; vel.set(0, 0); } };
   // a painting link (studio.html?w=the-whale) takes you straight to it
