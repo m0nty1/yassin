@@ -345,7 +345,7 @@ def product_view(kind):
       <button class="btn pv-share" id="pvShare" type="button">Share this piece</button>
       <p class="cod">Cash on delivery across Egypt. We call you to confirm the price and delivery before anything ships.</p>
     </div>'''
-    return f'''<div class="pv" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
+    return f'''<div class="pv" id="pv" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="pvTitle">
   <button class="close" aria-label="Close">Close</button>
   <div class="pv-img"><div class="tilt" id="pvTilt"><img id="pvImg" alt=""></div><div class="thumbs" id="pvThumbs"></div></div>
   <div class="pv-info">
