@@ -927,19 +927,49 @@ async function build() {
         const p = rb.pts[i], h = rb.hs[i];
         if (i % 2 === 0) bushes.push([p.x + (rn() - .5) * .12, h + .08, p.z + (rn() - .5) * .12, .16 + rn() * .16]);
         if (rn() < .5) hang.push([p.x, h + .02, p.z, rn() * 6.3, .7 + rn() * .9]);
-        if ((nf += .22) > fl * stepF * (.7 + rn() * .6)) { nf = 0; flower(p.x, h + .05, p.z, .45 + rn() * .6, Math.atan2(GCX - p.x, GCZ - p.z)); }
+        if ((nf += .22) > fl * .75 * stepF * (.7 + rn() * .6)) { nf = 0; flower(p.x, h + .05, p.z, .45 + rn() * .6, Math.atan2(GCX - p.x, GCZ - p.z)); }
       }
     };
     walkIn.forEach(w => plantTop(w, .08, .8, .6)); plantTop(ribs[0], .04, .44, .7); plantTop(ribR, .56, .96, .7);
     plantTop(ribs[1], .0, .24); plantTop(ribs[1], .76, 1);
     plantTop(ribs[2], 0, 1, 2); plantTop(ribs[3], .08, .4); plantTop(ribs[3], .58, .95); plantTop(ribs[4], .05, .95, .6); plantTop(ribs[5], .05, .95, .6);
-    isles.forEach(([x, z, a, b], k) => { for (let i = 0; i < (touch ? 6 : 13); i++) { const an = rn() * 6.3, r = Math.sqrt(rn()) * .85; flower(x + Math.cos(an) * a * r, .03, z + Math.sin(an) * b * r, .8 + rn() * 1.1, Math.atan2(GCX - x, GCZ - z)); } for (let i = 0; i < 5; i++) { const an = rn() * 6.3; bushes.push([x + Math.cos(an) * a * .7, .1, z + Math.sin(an) * b * .7, .2 + rn() * .2]); } });
-    const D0 = new THREE.Object3D(), bm = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leafM, bushes.length); bm.castShadow = true; bm.frustumCulled = false;
-    bushes.forEach(([x, y, z, s], i) => { D0.position.set(x, y, z); D0.rotation.set(0, i, 0); D0.scale.set(s, s * .8, s); D0.updateMatrix(); bm.setMatrixAt(i, D0.matrix); }); scene.add(bm);
+    isles.forEach(([x, z, a, b], k) => { for (let i = 0; i < (touch ? 8 : 18); i++) { const an = rn() * 6.3, r = Math.sqrt(rn()) * .85; flower(x + Math.cos(an) * a * r, .03, z + Math.sin(an) * b * r, .8 + rn() * 1.1, Math.atan2(GCX - x, GCZ - z)); } for (let i = 0; i < 9; i++) { const an = i / 9 * 6.28 + rn() * .3; bushes.push([x + Math.cos(an) * a * .78, .12, z + Math.sin(an) * b * .78, .2 + rn() * .16]); } });
+    const D0 = new THREE.Object3D(), BOX = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: .92, metalness: 0 }), bm = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 3), BOX, bushes.length), bc = new THREE.Color();   // clipped boxwood: smooth, deep green, each ball a shade apart bm.castShadow = true; bm.frustumCulled = false;
+    bushes.forEach(([x, y, z, s], i) => { D0.position.set(x, y, z); D0.rotation.set(0, i, 0); D0.scale.set(s, s * .8, s); D0.updateMatrix(); bm.setMatrixAt(i, D0.matrix); bm.setColorAt(i, bc.set('#2E4728').offsetHSL((rn() - .5) * .03, (rn() - .5) * .08, (rn() - .5) * .06)); }); scene.add(bm);
     const hm = new THREE.InstancedMesh(leafG, GRN, hang.length * 3); hm.frustumCulled = false;
     hang.forEach(([x, y, z, a, s], i) => { for (let k = 0; k < 3; k++) { D0.position.set(x + Math.sin(a + k * 2.1) * .14, y - k * .12 * s, z + Math.cos(a + k * 2.1) * .14); D0.rotation.set(Math.PI + (rn() - .5) * .8, a + k * 2.1, (rn() - .5) * .6); D0.scale.setScalar(s); D0.updateMatrix(); hm.setMatrixAt(i * 3 + k, D0.matrix); } }); scene.add(hm);
-    // two young trees
-    [[27.9, -6.6, 3.4], [22.4, -29.3, 2.9]].forEach(([x0, z0, h]) => { const [x, z] = M(x0, z0); const tk = put(new THREE.CylinderGeometry(.06, .1, h, 8), trunkM, x, h / 2, z); tk.castShadow = true; for (let i = 0; i < 6; i++) { const c = put(new THREE.IcosahedronGeometry(.7 + rn() * .5, 1), leafM, x + (rn() - .5) * 1.3, h + (rn() - .3) * 1.1, z + (rn() - .5) * 1.3); c.castShadow = true; } COLL.push([x - .15, z, x + .15, z], [x, z - .15, x, z + .15]); });
+    // four olive trees in low white planters: a few leaning stems, a soft silver crown (Ayman: more planting, chic and artistic)
+    const OLV = new THREE.MeshStandardMaterial({ color: '#5F6E50', roughness: .95, metalness: 0 }), BARK = new THREE.MeshStandardMaterial({ color: '#6E6358', roughness: 1 }), crownG = new THREE.IcosahedronGeometry(1, 3);
+    const olives = [[11.6, ZE + 8.2], [-10.8, ZE + 10.4], [-10.4, ZE + 6], [9.6, ZE + 3.2]];
+    olives.forEach(([x, z], k) => {
+      const pot = put(new THREE.CylinderGeometry(1.05, .9, .62, 40), GW, x, .31, z); pot.castShadow = pot.receiveShadow = true;
+      put(new THREE.CylinderGeometry(.96, .96, .04, 40), new THREE.MeshLambertMaterial({ color: '#5B4A3A' }), x, .625, z);
+      const h = 3 + rn() * .8;
+      for (let j = 0; j < 3; j++) {
+        const a = j * 2.1 + k, lx = Math.cos(a) * .55, lz = Math.sin(a) * .55, st = new THREE.Mesh(new THREE.CylinderGeometry(.05, .1, h, 7), BARK);
+        st.position.set(x + lx / 2, .6 + h / 2, z + lz / 2); st.rotation.set(lz * .35, 0, -lx * .35); st.castShadow = true; scene.add(st);
+      }
+      for (let j = 0; j < 16; j++) {
+        const a = rn() * 6.3, r = .2 + rn() * 1.25, c = put(crownG, OLV, x + Math.cos(a) * r, .6 + h + (rn() - .2) * .9, z + Math.sin(a) * r);
+        c.scale.set(.42 + rn() * .4, .3 + rn() * .2, .42 + rn() * .4); c.castShadow = true;
+      }
+      solidRect(x - 1.05, z - 1.05, x + 1.05, z + 1.05);
+    });
+    // ornamental grasses: soft clumps that sway, wheat tips over green, at the foot of the walls, in the grass islands and round the planters
+    const clumps = [];
+    const grassAt = (rb, t0, t1, side, every = 5) => { for (let i = Math.round(t0 * rb.n); i <= Math.round(t1 * rb.n); i += every) { const p = rb.pts[i], q = rb.pts[Math.min(rb.n, i + 1)], dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz) || 1; clumps.push([p.x - dz / l * side * .42, p.z + dx / l * side * .42, .7 + rn() * .5]); } };
+    [2, 3, 4, 5].forEach(k => { grassAt(ribs[k], .05, .95, 1); grassAt(ribs[k], .05, .95, -1); });
+    grassAt(ribs[0], .05, .7, 1, 6); grassAt(ribs[0], .05, .7, -1, 6); grassAt(ribR, .3, .95, 1, 6); grassAt(ribR, .3, .95, -1, 6);
+    isles.forEach(([x, z, a, b]) => { for (let i = 0; i < 6; i++) { const an = rn() * 6.3, r = .3 + rn() * .5; clumps.push([x + Math.cos(an) * a * r, z + Math.sin(an) * b * r, .9 + rn() * .5]); } });
+    olives.forEach(([x, z]) => { for (let i = 0; i < 7; i++) { const an = i / 7 * 6.28; clumps.push([x + Math.cos(an) * 1.35, z + Math.sin(an) * 1.35, .6 + rn() * .35]); } });
+    const inGarden = ([x, z]) => Math.abs(x) > 1.9 || z < ZE + .5;   // keep the walk to the door clear
+    const CL = clumps.filter(inGarden).filter((c, i) => !touch || i % 2 === 0), NB = touch ? 9 : 14;
+    const bladeG = new THREE.PlaneGeometry(.045, 1, 1, 5).translate(0, .5, 0); { const P = bladeG.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i); P.setX(i, P.getX(i) * (1 - y * .85)); P.setZ(i, y * y * .28); } bladeG.computeVertexNormals(); const Nn = bladeG.attributes.normal; for (let i = 0; i < Nn.count; i++) Nn.setXYZ(i, 0, 1, 0); }   // normals up: both faces lit alike, no dark backs
+    const GRASS = new THREE.MeshLambertMaterial({ color: '#FFFFFF', side: THREE.DoubleSide, emissive: '#4A4A34' }); GRASS.userData.t = { value: 0 };   // a little light of its own, so blades in shade don't go black
+    GRASS.onBeforeCompile = sh => { sh.uniforms.uT = GRASS.userData.t; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vec4 wp0 = instanceMatrix * vec4(0., 0., 0., 1.); transformed.z += sin(uT * 1.3 + wp0.x * .7 + wp0.z * .5) * position.y * position.y * .12;'); };
+    const gm = new THREE.InstancedMesh(bladeG, GRASS, CL.length * NB), gc = new THREE.Color(); gm.frustumCulled = false; gm.castShadow = true;
+    CL.forEach(([x, z, h], c) => { for (let j = 0; j < NB; j++) { const a = rn() * 6.3, r = rn() * .16; D0.position.set(x + Math.cos(a) * r, .02, z + Math.sin(a) * r); D0.rotation.set(0, a, 0); D0.rotateX(.08 + rn() * .3); D0.scale.set(1, h * (.7 + rn() * .5), 1); D0.updateMatrix(); const n = c * NB + j; gm.setMatrixAt(n, D0.matrix); gm.setColorAt(n, gc.set(rn() < .55 ? '#8F8F62' : '#B8A57A').offsetHSL(0, (rn() - .5) * .1, (rn() - .5) * .08)); } });
+    scene.add(gm);
     // the mark painter
     const cutM = (tex, col) => new THREE.ShaderMaterial({
       uniforms: { map: { value: tex }, col: { value: new THREE.Color(col) }, uShow: { value: 0 } }, side: THREE.DoubleSide,
@@ -979,7 +1009,7 @@ async function build() {
       const k = Math.floor(s / CYC), ph = s - k * CYC, tin = cl(ph / IN), tout = cl((ph - (CYC - OUT)) / OUT);
       if (k % 3 !== cur) { cur = k % 3; marks.forEach((G, i) => G.visible = i === cur); }
       marks[cur].userData.ms.forEach((m, j) => m.uniforms.uShow.value = sm(cl(tin * 1.25 - (j % 3 ? .25 : 0))) * (1 - sm(tout)));   // the gold line goes down first, the ink follows it
-      flowers.forEach(f => { f.G.rotation.z = Math.sin(s * f.k + f.p) * .06; f.G.rotation.x = Math.cos(s * f.k * .8 + f.p) * .05; f.F.rotation.z = Math.sin(s * .3 + f.p) * .25; });
+      GRASS.userData.t.value = s; flowers.forEach(f => { f.G.rotation.z = Math.sin(s * f.k + f.p) * .06; f.G.rotation.x = Math.cos(s * f.k * .8 + f.p) * .05; f.F.rotation.z = Math.sin(s * .3 + f.p) * .25; });
       for (let i = 0; i < NP; i++) {
         const r1 = (i * .618) % 1, r2 = (i * .377 + .2) % 1, t = (s * (.04 + r2 * .03) + r1) % 1;
         D0.position.set((r2 - .5) * 20 + Math.sin(s * .4 + i * 2) * .6, 4.6 * (1 - t) + .06, ZE + 1 + r1 * 15 + t * 3 + Math.sin(s * .7 + i) * .3);
