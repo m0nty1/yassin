@@ -58,7 +58,7 @@ J, ids = joints(n, 2, 4, .125, 1.2)
 tone = np.vectorize(lambda i: np.random.default_rng(int(i) + 11).normal())(ids)
 big, mid, fine = noise(n, 3.2, 11), noise(n, 2.2, 12), noise(n, 1.1, 13)
 shade = 1 + .02 * tone + .012 * big + .008 * mid + .012 * fine
-col = np.array((62, 58, 54))[None, None, :] / 255 * shade[..., None] * (.7 + .3 * J[..., None])
+col = np.array((64, 64, 64))[None, None, :] / 255 * shade[..., None] * (.7 + .3 * J[..., None])
 save(col, 'floor-c.webp')
 h = .5 * J + .5 + .03 * big + .01 * fine
 save(normal_map((h - h.min()) / (h.max() - h.min()), 4), 'floor-n.webp', 90)

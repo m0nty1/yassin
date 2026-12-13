@@ -17,10 +17,10 @@ root.classList.add(touch ? 'touch' : 'mouse');
 // ---------- looks ----------
 // the same building can be dressed five ways: its floor, its walls, its obelisks and its light. Ayman chose look 1, Limestone morning (Dec 2026); ?look=0 shows the old white-and-oak museum, ?look=2..5 the other options
 const SKINS = {
-  1: { name: 'Limestone morning', exp: 1.0, bg: '#CFDCE6', fog: [40, 420],
+  1: { name: 'Limestone morning', exp: 1.0, bg: '#CFDCE6', fog: [40, 600],
     sky: ['#7FA6CC', '#B9D0E2', '#EFE6D6'], cloud: ['255,255,255', '255,250,240', .5, 160],
-    hemi: ['#F8F7F4', '#E8DCC6', 3.25], sun: ['#FFEBD0', 2.0, .42, .34, 46], real: { hemi: 1.55, sky: '#FFF4E6', ground: '#7F766C', sun: 2.9, sunC: '#FFEBD3', env: .42, ao: 1, exp: 1.08 },
-    wall: ['#FFFBF3', 'ashlar'], floor: { kind: 'limestone', tile: [2.4, 2.4], rough: .62 },
+    hemi: ['#F8F7F4', '#E8DCC6', 3.25], sun: ['#FFEBD0', 2.0, .42, .34, 46], real: { hemi: .35, sky: '#FFFFFF', ground: '#B8B8B8', sun: 7, sunC: '#FFFFFF', sunEl: 70, sunAz: 180, env: .73, ao: 0, exp: 1.21, pool: 1.35, floorRough: 2.45, floorN: 0, rib: '#C4C4C4', garden: '#C4C4C4' },   // Ayman's numbers from the design editor (13 Dec, 7:15)
+    wall: ['#C4C4C4', 'ashlar'], floor: { kind: 'limestone', tile: [8, 8], rough: .62 },
     gravel: ['#E4D9C4', .35], obelisk: 'limestone', pool: .85, glow: .3 },
   2: { name: 'White marble', exp: 1, bg: '#DDE3E8', fog: [40, 420],
     sky: ['#AEBCC9', '#D3DAE0', '#F1F2F2'], cloud: ['255,255,255', '236,240,244', .45, 300],
@@ -213,6 +213,7 @@ function worldTex(mat, tex, scale) {
 // real stone (Limestone morning): colour, height and roughness drawn as surfaces by studio/make_pbr.py, laid on in world space like worldTex,
 // so the light catches every joint and pore. The height gives depth through a bump that follows the same world mapping.
 const REAL = LOOK_N === 1;
+const TU = window.STUDIO_TUNE || {}, TUNE_M = {};   // the design editor (an artifact for Ayman) passes layout numbers here; the live site leaves it empty
 if (REAL) { const R = LOOK.real; hemi.intensity = R.hemi; hemi.color.set(R.sky); hemi.groundColor.set(R.ground); sun.intensity = R.sun; sun.color.set(R.sunC); renderer.toneMappingExposure = R.exp; }   // stone that is lit for real needs less made-up fill light
 const pbrTex = (f, srgb) => { const t = new THREE.TextureLoader().load('img/museum/pbr/' + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
 const wallC = REAL ? pbrTex('wall-c.webp', true) : null, wallHR = REAL ? pbrTex('wall-hr.webp') : null;
@@ -346,13 +347,24 @@ function curvedWall(xin, xout, zA, zB, H, ops, dh) {
   ops.filter(o => !o.win).sort((p, q) => q.c - p.c).forEach(o => {
     const c = o.c, hw = o.w / 2, a = c + hw, b = c - hw, oh = o.h || dh;
     solidRect(xin, z, xout, a);
-    sh.lineTo(a, 0); sh.bezierCurveTo(a + .6, oh * .6, c + hw * .66, oh, c, oh); sh.bezierCurveTo(c - hw * .66, oh, b - .6, oh * .6, b, 0);
+    const DS = TU.doorShape || 'pod', sp = Math.max(0, oh - hw);
+    sh.lineTo(a, 0);
+    if (DS === 'arch') { sh.lineTo(a, sp); sh.absarc(c, sp, hw, 0, Math.PI, false); sh.lineTo(b, 0); }                     // round arch on straight sides
+    else if (DS === 'rect') { sh.lineTo(a, oh); sh.lineTo(b, oh); sh.lineTo(b, 0); }                                          // plain tall opening
+    else if (DS === 'pointed') { const sp2 = Math.max(0, oh - hw * 1.25); sh.lineTo(a, sp2); sh.quadraticCurveTo(a, sp2 + (oh - sp2) * .62, c, oh); sh.quadraticCurveTo(b, sp2 + (oh - sp2) * .62, b, sp2); sh.lineTo(b, 0); }   // pointed arch
+    else { sh.bezierCurveTo(a + .6, oh * .6, c + hw * .66, oh, c, oh); sh.bezierCurveTo(c - hw * .66, oh, b - .6, oh * .6, b, 0); }   // the pod (as built)
     z = b;
   });
   solidRect(xin, z, xout, zB);
   sh.lineTo(zB, 0); sh.lineTo(zB, H); sh.lineTo(zA, H); sh.closePath();
   ops.filter(o => o.win).forEach(o => {
-    const c = o.c, r = o.w / 2, [y0, y1] = o.win, path = () => { const q = new THREE.Path(); q.moveTo(c - r, y0 + r); q.lineTo(c - r, y1 - r); q.absarc(c, y1 - r, r, Math.PI, 0, true); q.lineTo(c + r, y0 + r); q.absarc(c, y0 + r, r, 0, Math.PI, true); return q; };
+    const c = o.c, r = o.w / 2, [y0, y1] = o.win, WS = TU.winShape || 'capsule', path = () => { const q = new THREE.Path();
+      if (WS === 'rect') { q.moveTo(c - r, y0); q.lineTo(c - r, y1); q.lineTo(c + r, y1); q.lineTo(c + r, y0); q.lineTo(c - r, y0); }
+      else if (WS === 'arch') { q.moveTo(c - r, y0); q.lineTo(c - r, y1 - r); q.absarc(c, y1 - r, r, Math.PI, 0, true); q.lineTo(c + r, y0); q.lineTo(c - r, y0); }
+      else if (WS === 'circle') { const R2 = Math.min(r * 1.25, (y1 - y0) / 2), yc = y1 - R2; q.absarc(c, yc, R2, 0, Math.PI * 2, false); }
+      else if (WS === 'pointed') { const s2 = y1 - r * 1.3; q.moveTo(c - r, y0); q.lineTo(c - r, s2); q.quadraticCurveTo(c - r, s2 + r * .8, c, y1); q.quadraticCurveTo(c + r, s2 + r * .8, c + r, s2); q.lineTo(c + r, y0); q.lineTo(c - r, y0); }
+      else { q.moveTo(c - r, y0 + r); q.lineTo(c - r, y1 - r); q.absarc(c, y1 - r, r, Math.PI, 0, true); q.lineTo(c + r, y0 + r); q.absarc(c, y0 + r, r, 0, Math.PI, true); }
+      return q; };
     sh.holes.push(path());
     const gs = new THREE.Shape(path().getPoints(20));
     place(new THREE.ShapeGeometry(gs, 20), (u, v) => [xm, v, u], GLASS, false);
@@ -380,7 +392,7 @@ function garden(S, X1, zc) {
   grassTex.repeat.set(160, 160); gravelTex.repeat.set(2, 24); waterTex.repeat.set(10, 60);
   flat(1100, 1100, 0, -.06, zc, new THREE.MeshLambertMaterial({ map: grassTex }));                 // lawn
   flat(190, 1100, 62 + 95, -.04, zc, new THREE.MeshStandardMaterial({ map: waterTex, roughness: .22, metalness: .15 }));  // the river
-  const gv = REAL ? stoneMat('#FFFFFF', 1 / 2.4, { map: pbrTex('floor-c.webp', true), bump: .3, roughness: .7 }) : new THREE.MeshLambertMaterial({ map: gravelTex }), gv2 = new THREE.MeshLambertMaterial({ map: gravelTex.clone() });   // outside, the same limestone as inside gv2.map.repeat.set(1.2, 360); gv2.map.needsUpdate = true;
+  const gv = REAL ? stoneMat('#FFFFFF', 1 / 2.4, { map: pbrTex('floor-c.webp', true), bump: .3, roughness: 1 }) : new THREE.MeshLambertMaterial({ map: gravelTex }), gv2 = new THREE.MeshLambertMaterial({ map: gravelTex.clone() }); gv2.map.repeat.set(1.2, 360); gv2.map.needsUpdate = true;   // outside, the same stone as inside TUNE_M.path = gv;
   flat(6, 70, 0, -.03, N.lobby + 36, gv);           // the path to the door
   flat(3.5, 1100, 58, -.03, zc, gv2);               // the walk along the water
   cityTex.repeat.set(3, 1);
@@ -421,6 +433,18 @@ function garden(S, X1, zc) {
 
 async function build() {
   const S = await (await fetch('studio/scene.json')).json();
+  if (TU.naveH) S.nave.h = TU.naveH;
+  if (TU.roomH) { S.room.h = TU.roomH; S.rooms.forEach(r => { if (r.kind !== 'wear' && r.h) r.h = TU.roomH; }); }
+  { // Ayman (13 Dec): 14 m deep galleries, the works keep their order and spread out; the design editor can also set each gallery's own depth and height, and the hall's width
+    const RDP = TU.roomD || 17, d0 = S.room.d, W0 = S.nave.w + S.nave.t, RO = TU.rooms || {};
+    const base = S.rooms.map(r => r.d || d0), tgt = S.rooms.map((r, i) => (RO[i] && RO[i].d) || r.d || RDP);
+    S.works.forEach(w => { const i = w.room, b = base[i], t = tgt[i]; if (b == null || b === t) return; const o = Math.abs(w.x) - W0; w.x = Math.sign(w.x) * (W0 + (o < b - .3 ? o * t / b : o + t - b)); });
+    S.rooms.forEach((r, i) => { r.d = tgt[i]; if (RO[i] && RO[i].h) r.h = RO[i].h; });
+    S.room.d = RDP;
+    const NW = TU.naveW || 9;   // Ayman (13 Dec): hall half-width 9, galleries 17 m deep
+    if (NW !== S.nave.w) { const dW = NW - S.nave.w; S.works.forEach(w => { w.x += Math.sign(w.x) * dW; }); S.nave.w = NW; }
+  }
+  TUNE_M.S = S;
   try { await Promise.all([document.fonts.load('500 46px "Playfair Display"'), document.fonts.load('500 26px Inter'), document.fonts.load('500 40px Alexandria')]); } catch (e) {}
   const N = S.nave, RM = S.room, W = N.w, T = N.t, L = N.len, X1 = W + T + RM.d, XM = W + T + Math.max(RM.d, ...S.rooms.map(r => r.d || 0));   // XM: as far out as the deepest gallery goes
   WHITE.side = THREE.FrontSide;
@@ -429,14 +453,16 @@ async function build() {
   const fw = (XM + 2) * 2, fl = L + N.lobby + 4, zc = (N.lobby - L) / 2;
   const fg = new THREE.PlaneGeometry(fw, fl), FT = LOOK ? LOOK.floor.tile : [2.2, 5.2]; wood.repeat.set(fw / FT[0], fl / FT[1]);
   floorMesh = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: wood, roughness: LOOK ? LOOK.floor.rough : .5, metalness: 0 }));
-  if (REAL) { const fm = floorMesh.material, rp = [fw / FT[0], fl / FT[1]]; fm.map = pbrTex('floor-c.webp', true); fm.normalMap = pbrTex('floor-n.webp'); fm.roughnessMap = pbrTex('floor-r.webp'); fm.roughness = 1; fm.normalScale.set(.7, .7); [fm.map, fm.normalMap, fm.roughnessMap].forEach(t => t.repeat.set(...rp)); }   // honed limestone with real joints and a soft sheen
+  if (REAL) { const fm = floorMesh.material, rp = [fw / FT[0], fl / FT[1]]; fm.map = pbrTex('floor-c.webp', true); fm.normalMap = pbrTex('floor-n.webp'); fm.roughnessMap = pbrTex('floor-r.webp'); fm.roughness = LOOK.real.floorRough; fm.normalScale.set(LOOK.real.floorN, LOOK.real.floorN); [fm.map, fm.normalMap, fm.roughnessMap].forEach(t => t.repeat.set(...rp)); }   // honed limestone with real joints and a soft sheen
   if (LOOK && LOOK.floor.env) { skyTex.mapping = THREE.EquirectangularReflectionMapping; floorMesh.material.envMap = skyTex; floorMesh.material.envMapIntensity = LOOK.floor.env; }   // a polished floor carries a faint sheen of the sky
+  TUNE_M.floor = floorMesh.material; TUNE_M.wall = WHITE; TUNE_M.wall2 = WALL2;
   floorMesh.rotation.x = -Math.PI / 2; floorMesh.position.set(0, 0, zc); floorMesh.receiveShadow = true; scene.add(floorMesh);
 
   // daylight comes down through the hall roof at a slant; one shadow map covers the whole building
-  if (LOOK) sun.position.set(LOOK.sun[2] * 34, LOOK.sun[4], zc + LOOK.sun[3] * 34); else sun.position.set(.52 * 34, 34, zc + .5 * 34); sun.target.position.set(0, 0, zc);
+  if (REAL) { const R = LOOK.real, d = Math.hypot(LOOK.sun[2] * 34, LOOK.sun[4], LOOK.sun[3] * 34), el = R.sunEl * Math.PI / 180, az = R.sunAz * Math.PI / 180; sun.position.set(d * Math.cos(el) * Math.sin(az), d * Math.sin(el), zc + d * Math.cos(el) * Math.cos(az)); }   // Ayman set the sun in the design editor (13 Dec)
+  else if (LOOK) sun.position.set(LOOK.sun[2] * 34, LOOK.sun[4], zc + LOOK.sun[3] * 34); else sun.position.set(.52 * 34, 34, zc + .5 * 34); sun.target.position.set(0, 0, zc);
   const sc = sun.shadow.camera; sc.up.set(0, 0, -1);
-  sc.left = -(XM + 10); sc.right = XM + 10; sc.top = fl / 2 + 6; sc.bottom = -(fl / 2 + 40); sc.near = 4; sc.far = 70; sc.updateProjectionMatrix();
+  sc.left = -(XM + 10); sc.right = XM + 10; sc.top = fl / 2 + 6; sc.bottom = -(fl / 2 + 40); sc.near = 4; sc.far = 70; if (REAL) { sc.far = 200; sc.left *= 1.3; sc.right *= 1.3; sc.top *= 1.15; sc.bottom *= 1.15; } sc.updateProjectionMatrix();
   sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 2048 : 4096); sun.shadow.bias = -.0006; sun.shadow.normalBias = REAL ? .06 : .035;
 
   garden(S, XM, zc);
@@ -444,16 +470,17 @@ async function build() {
   // the great hall: two long walls with leaning doorways into the galleries and tall windows between them, and the end wall
   [-1, 1].forEach(s => {
     const rs = S.rooms.filter(r => r.s === s).sort((p, q) => q.z0 - p.z0);
-    const ops = rs.map(r => r.kind === 'wear' ? { c: r.z0 - (r.l || RM.l) / 2, w: 10, h: 7.8 } : { c: r.z0 - (r.l || RM.l) / 2, w: 6 });   // the clothing gallery has a bigger door
+    const ops = rs.map(r => r.kind === 'wear' ? { c: r.z0 - (r.l || RM.l) / 2, w: TU.wearW || 8, h: TU.wearH || 7, wear: true } : { c: r.z0 - (r.l || RM.l) / 2, w: TU.doorW || 8, h: TU.doorH || 7 });   // the clothing gallery has a bigger door
+    (window.STUDIO_DOORS = window.STUDIO_DOORS || []).push(...ops.map(o => ({ s, c: o.c, w: o.w })));
     let z = -.5;                                                           // windows wherever the wall has the garden behind it
     rs.concat([{ z0: -L - T + .4 }]).forEach(r => {
       const a = z, b = r.z0 + T, len = a - b - 1.2, n = len > 7 ? 2 : 1, ww = Math.min(3.2, len / n - (n - 1) * .5);
-      if (ww > .9) for (let i = 0; i < n; i++) ops.push({ c: a - .6 - len * (i + .5) / n, w: ww, win: [.45, 5.4] });
+      if (ww > .9) for (let i = 0; i < n; i++) ops.push({ c: a - .6 - len * (i + .5) / n, w: ww, win: [.45, TU.winTop || 8] });
       z = r.z0 - (r.l || RM.l) - T;
     });
     curvedWall(s * W, s * (W + T), N.lobby, -L, N.h, ops, 5.35);
     // over the clothing door, in big letters on the hall wall: CLOTHING SHOPPING
-    ops.filter(o => o.h).forEach(o => {
+    ops.filter(o => o.wear).forEach(o => {
       const tx = window.T('Clothing shopping').toUpperCase(), sign = canvasTex(2048, 256, (g, w, h) => {
         g.clearRect(0, 0, w, h); g.fillStyle = '#1C1C1C'; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.font = /[\u0600-\u06FF]/.test(tx) ? '600 150px Alexandria, Arial, sans-serif' : '500 132px Inter, Arial, sans-serif';
@@ -479,7 +506,7 @@ async function build() {
     const stone = OB ? worldTex(new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: polished ? .3 : .85, metalness: 0, emissive: '#000000', emissiveIntensity: 0 }), obTex, OB === 'marble' ? .22 : .5) : worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', emissive: '#FFF3DC', emissiveIntensity: .2 }), plasterTex, .42), gold = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .38, metalness: .35 });
     const q = Math.PI / 4, r2 = Math.SQRT2 / 2, OH = 15, y0 = 1.3, HB = .8, HT = .5, hwAt = y => HB - (HB - HT) * (y - y0) / OH, lean = Math.atan((HB - HT) / OH);
     [-1, 1].forEach(sd => {
-      const x = sd * (W + T / 2), z = ez + T + 1.1, G = new THREE.Group(); G.position.set(x, 0, z);
+      const x = sd * (W - 1.7), z = ez + T + 2.4, G = new THREE.Group(); G.position.set(x, 0, z);   // just inside the hall line, clear of the white arms
       const part = (g, m, y) => { const o = new THREE.Mesh(g, m); o.rotation.y = q; o.position.y = y; o.castShadow = o.receiveShadow = true; G.add(o); };
       part(new THREE.CylinderGeometry(2.4 * r2, 2.5 * r2, .8, 4), stone, .4);                  // plinth
       part(new THREE.CylinderGeometry(1.8 * r2, 1.9 * r2, .5, 4), stone, 1.05);                // foot
@@ -489,14 +516,40 @@ async function build() {
     });
   }
   // hall roof: open to the sky between deep white ribs; each rib is an arch, and the arches rise and fall in a slow wave down the hall
-  const ribM = REAL ? stoneMat('#F4F1EA', .42) : worldTex(new THREE.MeshLambertMaterial({ color: '#F4F1EA' }), plasterTex, .42);
-  for (let i = 0, n = Math.floor(L / 1.6); i < n; i++) {
-    const z = -.8 - i * 1.6, sh = new THREE.Shape(), top = N.h + .25, K = 36;
+  const ribM = REAL ? stoneMat(LOOK.real.rib, .42) : worldTex(new THREE.MeshLambertMaterial({ color: '#F4F1EA' }), plasterTex, .42);
+  const RG = TU.ribGap || 2.5, RD = TU.ribDrop ?? .8, RWV = TU.ribWave ?? .95;
+  const ROOF = TU.roof || 'glass';   // Ayman (13 Dec): glass laid over the ribs
+  if (ROOF === 'ribs' || ROOF === 'glass') for (let i = 0, n = Math.floor(L / RG); i < n; i++) {
+    const z = -.8 - i * RG, sh = new THREE.Shape(), top = N.h + .25, K = 36;
     sh.moveTo(-W, top);
-    for (let k = 0; k <= K; k++) { const x = -W + 2 * W * k / K, u = x / W; sh.lineTo(x, N.h - (.95 + 1.75 * Math.pow(Math.abs(u), 2.2) + .6 * Math.sin(z * .19 + u * 1.7))); }
+    for (let k = 0; k <= K; k++) { const x = -W + 2 * W * k / K, u = x / W; sh.lineTo(x, N.h - RD * (.95 + 1.75 * Math.pow(Math.abs(u), 2.2) + RWV * Math.sin(z * .19 + u * 1.7))); }
     sh.lineTo(W, top); sh.closePath();
-    const g = new THREE.ExtrudeGeometry(sh, { depth: .14, bevelEnabled: false }); g.translate(0, 0, z - .07);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: TU.ribDepth || .3, bevelEnabled: false }); g.translate(0, 0, z - (TU.ribDepth || .3) / 2);
     const m = new THREE.Mesh(g, ribM); m.castShadow = m.receiveShadow = true; scene.add(m);
+  }
+  TUNE_M.rib = ribM;
+  if (ROOF === 'vault') {                                                  // one closed barrel vault, the ribs' curve run the whole length
+    const sh = new THREE.Shape(), top = N.h + .5, K = 40; sh.moveTo(-W - T, top);
+    for (let k = 0; k <= K; k++) { const x = -W + 2 * W * k / K, u = x / W; sh.lineTo(x, N.h - RD * (.95 + 1.75 * Math.pow(Math.abs(u), 2.2))); }
+    sh.lineTo(W + T, top); sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: L + T, bevelEnabled: false }); g.translate(0, 0, -L - T);
+    const m = new THREE.Mesh(g, ribM); m.castShadow = m.receiveShadow = true; scene.add(m);
+  }
+  (TU.walls || []).forEach(q => {                                          // walls Ayman draws on the plan in the design editor
+    const [x1, z1] = q.a, [x2, z2] = q.b, len = Math.hypot(x2 - x1, z2 - z1), h = q.h || 6, t = q.t || .4; if (len < .2) return;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(len, h, t), WHITE); m.position.set((x1 + x2) / 2, h / 2, (z1 + z2) / 2); m.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
+    m.castShadow = m.receiveShadow = true; scene.add(m); COLL.push([x1, z1, x2, z2]);
+  });
+  if (ROOF === 'glass') { const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * W + 2 * T, L), GLASS); m.rotation.x = -Math.PI / 2; m.position.set(0, N.h + .27, -L / 2); scene.add(m); }   // glass laid over the ribs
+  if (ROOF === 'flat') { const sw = Math.min(1.6, W * .35); [-1, 1].forEach(s => box(s * sw, s * (W + T), N.h, N.h + .45, -.3, -L, ribM, false)); }   // a flat roof with one long slot of sky down the middle
+  if (TU.columns && TU.columns !== 'none') {                               // a row of columns along each hall wall, between the openings
+    const gap = TU.colGap || 5, cr = .32, ch = N.h - (ROOF === 'ribs' || ROOF === 'glass' || ROOF === 'vault' ? RD * 2.6 : 0);
+    const cg = TU.columns === 'square' ? new THREE.BoxGeometry(cr * 2, ch, cr * 2) : new THREE.CylinderGeometry(cr, cr * 1.08, ch, 28);
+    [-1, 1].forEach(s => { for (let z = -2; z > -L + 1; z -= gap) {
+      if (window.STUDIO_DOORS && window.STUDIO_DOORS.some(o => o.s === s && Math.abs(z - o.c) < o.w / 2 + .6)) continue;
+      const m = new THREE.Mesh(cg, ribM); m.position.set(s * (W - cr - .25), ch / 2, z); m.castShadow = m.receiveShadow = true; scene.add(m);
+      solidRect(s * (W - .25 - 2 * cr), z - cr, s * (W - .25), z + cr);
+    } });
   }
 
   // the galleries: closed rooms, lit from a ceiling panel and by a lamp on every painting
@@ -504,7 +557,7 @@ async function build() {
     const s = r.s, rl = r.l || RM.l, rd = r.d || RM.d, rh = r.h || RM.h, xa = s * (W + T), xb = s * (W + T + rd), za = r.z0, zb = r.z0 - rl, xm = (xa + xb) / 2, zm = (za + zb) / 2;
     box(xb, xb + s * T, 0, rh, za + T, zb - T);                         // back wall
     box(xa, xb, 0, rh, za, za + T); box(xa, xb, 0, rh, zb - T, zb);   // side walls
-    foot(xb, za, xb, zb, -s, 0); foot(xa, za, xb, za, 0, -1); foot(xa, zb, xb, zb, 0, 1); { const c = za - rl / 2, hw = r.kind === 'wear' ? 5.1 : 3.1; foot(xa, za, xa, c + hw, s, 0, .8); foot(xa, c - hw, xa, zb, s, 0, .8); }
+    foot(xb, za, xb, zb, -s, 0); foot(xa, za, xb, za, 0, -1); foot(xa, zb, xb, zb, 0, 1); { const c = za - rl / 2, hw = r.kind === 'wear' ? (TU.wearW || 8) / 2 + .1 : (TU.doorW || 8) / 2 + .1; foot(xa, za, xa, c + hw, s, 0, .8); foot(xa, c - hw, xa, zb, s, 0, .8); }
     // the roof, with an oval skylight cut in it
     const rs = new THREE.Shape(); rs.moveTo(xa, zb - T); rs.lineTo(xb + s * T, zb - T); rs.lineTo(xb + s * T, za + T); rs.lineTo(xa, za + T); rs.closePath();
     const ov = new THREE.Path(); ov.absellipse(xm, zm, 1.75 * rd / RM.d, 3.7 * rl / RM.l, 0, Math.PI * 2, true); rs.holes.push(ov);
@@ -792,9 +845,9 @@ async function build() {
   // is painted in ink over gold, runs off like wet paint, and the next follows
   {
     const mk = MK.map(markTex), CZ = -18.5, R = 1.9, GX = 24, DEP = 17.6, FR = 4.6, FP = .96, FX = 24.3 - 4.6 * Math.cos(.96), FZ0 = -18.5 + 7.2 - 4.6 * Math.sin(.96), ZE = N.lobby + T;
-    const M = (x, z) => [z - CZ, ZE + DEP - (x - (X1 + T))];                          // the court is drawn lying along x, then turned to stand in front of the door
+    const XG = 15.2, M = (x, z) => [z - CZ, ZE + DEP - (x - XG)];   // XG: the garden is drawn in its own fixed frame, so it no longer moves when the galleries get deeper                          // the court is drawn lying along x, then turned to stand in front of the door
     const put = (g, m, x, y, z, par = scene) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); par.add(o); return o; };
-    const GW = REAL ? stoneMat('#FFFBF3', .42, { side: THREE.DoubleSide }) : worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', side: THREE.DoubleSide, emissive: '#FFF3DC', emissiveIntensity: .06 }), limeTex, .3);
+    const GW = REAL ? stoneMat(LOOK.real.garden, .42, { side: THREE.DoubleSide }) : worldTex(new THREE.MeshLambertMaterial({ color: '#FFFDF9', side: THREE.DoubleSide, emissive: '#FFF3DC', emissiveIntensity: .06 }), limeTex, .3); TUNE_M.garden = GW;
     const CLAY = GW;                                                                   // everything in the garden is white lime plaster, like the building
     const CAP = new THREE.MeshLambertMaterial({ color: '#F4ECDD', side: THREE.DoubleSide, emissive: '#FBF4E6', emissiveIntensity: .05 });
     let q = 11; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
@@ -819,7 +872,7 @@ async function build() {
     // the wall round the court: one closed sweep, open only where the walk comes in
     const arc = (a0, a1) => { const o = []; for (let i = 0; i <= 22; i++) { const a = a0 + (a1 - a0) * i / 22; o.push([GX - (8.8 + 1.2 * Math.sin(a * 3)) * Math.cos(a), CZ + (13.8 + 1.8 * Math.sin(a * 2 + 1)) * Math.sin(a)]); } return o; };
     const ringL = arc(.36, Math.PI - .5), ringR = arc(Math.PI + .5, Math.PI * 2 - .36);                 // two arms: from the gate round to the glass front
-    ringL[0] = [X1 + T, CZ + 4.3]; ringL[22] = [X1 + T + DEP, CZ + W + T / 2]; ringR[0] = [X1 + T + DEP, CZ - W - T / 2];          // the arms grow out of the hall walls themselves ringR[22] = [X1 + T, CZ - 4.3];
+    ringL[0] = [XG, CZ + 4.3]; ringL[22] = [XG + DEP, CZ + W + T / 2]; ringR[0] = [XG + DEP, CZ - W - T / 2];          // the arms grow out of the hall walls themselves ringR[22] = [X1 + T, CZ - 4.3];
     const ring = ringL.concat(ringR), wallH = k => t => 2.5 + .55 * Math.sin(t * 15 + k) + .3 * Math.sin(t * 6.5 + 2 + k);
     const armH = t => { const u = Math.max(0, (t - .74) / .26), e = u * u * (3 - 2 * u); return 2.4 + .6 * Math.sin(t * 13) * (1 - e) + (N.h - 2.4) * Math.pow(e, 1.7) + 1.6 * Math.sin(u * Math.PI * 2.5) * e * (1 - e) * 4; };     // the hall walls run on as two great white curves that hold the start of the garden, falling to a planted wall by the gate     // the two arms are white, like the building: calm near the gate, sweeping up as they reach the obelisks
     const ribs = [ribbon(ringL, armH, T, true, false, GW)], ribR = ribbon(ringR, t => armH(1 - t), T, true, false, GW);
@@ -846,7 +899,7 @@ async function build() {
     // pale gravel underfoot, and islands of grass
     const gv = gravelTex.clone(); gv.repeat.set(.35, .35); gv.needsUpdate = true;
     const fs = new THREE.Shape(); ring.map(([x, z]) => M(x, z)).forEach(([x, z], i) => i ? fs.lineTo(x, -z) : fs.moveTo(x, -z)); fs.closePath();
-    const paved = new THREE.Mesh(new THREE.ShapeGeometry(fs), (REAL ? stoneMat('#FFFFFF', 1 / 2.4, { map: pbrTex('floor-c.webp', true), bump: .3, roughness: .7 }) : new THREE.MeshLambertMaterial({ map: gv, emissive: '#CBC4B6', emissiveIntensity: .18 }))); paved.rotation.x = -Math.PI / 2; paved.position.y = .016; paved.receiveShadow = true; scene.add(paved);
+    const paved = new THREE.Mesh(new THREE.ShapeGeometry(fs), (REAL ? stoneMat('#FFFFFF', 1 / 2.4, { map: pbrTex('floor-c.webp', true), bump: .3, roughness: 1 }) : new THREE.MeshLambertMaterial({ map: gv, emissive: '#CBC4B6', emissiveIntensity: .18 }))); paved.rotation.x = -Math.PI / 2; paved.position.y = .016; paved.receiveShadow = true; scene.add(paved); TUNE_M.paved = paved.material;
     const gt = grassTex.clone(); gt.repeat.set(.6, .6); gt.needsUpdate = true; const LAWN = new THREE.MeshLambertMaterial({ map: gt, emissive: '#5E7A3A', emissiveIntensity: .4 });
     const isles = [[20.2, -7.6, 2.2, 1.3], [27.6, -6.8, 2.4, 1.5], [22, -29.2, 2.6, 1.2], [29.6, -10.2, 1.5, 1.1]];
     isles.forEach(v => { [v[0], v[1]] = M(v[0], v[1]); [v[2], v[3]] = [v[3], v[2]]; });
@@ -874,19 +927,49 @@ async function build() {
         const p = rb.pts[i], h = rb.hs[i];
         if (i % 2 === 0) bushes.push([p.x + (rn() - .5) * .12, h + .08, p.z + (rn() - .5) * .12, .16 + rn() * .16]);
         if (rn() < .5) hang.push([p.x, h + .02, p.z, rn() * 6.3, .7 + rn() * .9]);
-        if ((nf += .22) > fl * stepF * (.7 + rn() * .6)) { nf = 0; flower(p.x, h + .05, p.z, .45 + rn() * .6, Math.atan2(GCX - p.x, GCZ - p.z)); }
+        if ((nf += .22) > fl * .75 * stepF * (.7 + rn() * .6)) { nf = 0; flower(p.x, h + .05, p.z, .45 + rn() * .6, Math.atan2(GCX - p.x, GCZ - p.z)); }
       }
     };
     walkIn.forEach(w => plantTop(w, .08, .8, .6)); plantTop(ribs[0], .04, .44, .7); plantTop(ribR, .56, .96, .7);
     plantTop(ribs[1], .0, .24); plantTop(ribs[1], .76, 1);
     plantTop(ribs[2], 0, 1, 2); plantTop(ribs[3], .08, .4); plantTop(ribs[3], .58, .95); plantTop(ribs[4], .05, .95, .6); plantTop(ribs[5], .05, .95, .6);
-    isles.forEach(([x, z, a, b], k) => { for (let i = 0; i < (touch ? 6 : 13); i++) { const an = rn() * 6.3, r = Math.sqrt(rn()) * .85; flower(x + Math.cos(an) * a * r, .03, z + Math.sin(an) * b * r, .8 + rn() * 1.1, Math.atan2(GCX - x, GCZ - z)); } for (let i = 0; i < 5; i++) { const an = rn() * 6.3; bushes.push([x + Math.cos(an) * a * .7, .1, z + Math.sin(an) * b * .7, .2 + rn() * .2]); } });
-    const D0 = new THREE.Object3D(), bm = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leafM, bushes.length); bm.castShadow = true; bm.frustumCulled = false;
-    bushes.forEach(([x, y, z, s], i) => { D0.position.set(x, y, z); D0.rotation.set(0, i, 0); D0.scale.set(s, s * .8, s); D0.updateMatrix(); bm.setMatrixAt(i, D0.matrix); }); scene.add(bm);
+    isles.forEach(([x, z, a, b], k) => { for (let i = 0; i < (touch ? 8 : 18); i++) { const an = rn() * 6.3, r = Math.sqrt(rn()) * .85; flower(x + Math.cos(an) * a * r, .03, z + Math.sin(an) * b * r, .8 + rn() * 1.1, Math.atan2(GCX - x, GCZ - z)); } for (let i = 0; i < 9; i++) { const an = i / 9 * 6.28 + rn() * .3; bushes.push([x + Math.cos(an) * a * .78, .12, z + Math.sin(an) * b * .78, .2 + rn() * .16]); } });
+    const D0 = new THREE.Object3D(), BOX = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: .92, metalness: 0 }), bm = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 3), BOX, bushes.length), bc = new THREE.Color();   // clipped boxwood: smooth, deep green, each ball a shade apart bm.castShadow = true; bm.frustumCulled = false;
+    bushes.forEach(([x, y, z, s], i) => { D0.position.set(x, y, z); D0.rotation.set(0, i, 0); D0.scale.set(s, s * .8, s); D0.updateMatrix(); bm.setMatrixAt(i, D0.matrix); bm.setColorAt(i, bc.set('#2E4728').offsetHSL((rn() - .5) * .03, (rn() - .5) * .08, (rn() - .5) * .06)); }); scene.add(bm);
     const hm = new THREE.InstancedMesh(leafG, GRN, hang.length * 3); hm.frustumCulled = false;
     hang.forEach(([x, y, z, a, s], i) => { for (let k = 0; k < 3; k++) { D0.position.set(x + Math.sin(a + k * 2.1) * .14, y - k * .12 * s, z + Math.cos(a + k * 2.1) * .14); D0.rotation.set(Math.PI + (rn() - .5) * .8, a + k * 2.1, (rn() - .5) * .6); D0.scale.setScalar(s); D0.updateMatrix(); hm.setMatrixAt(i * 3 + k, D0.matrix); } }); scene.add(hm);
-    // two young trees
-    [[27.9, -6.6, 3.4], [22.4, -29.3, 2.9]].forEach(([x0, z0, h]) => { const [x, z] = M(x0, z0); const tk = put(new THREE.CylinderGeometry(.06, .1, h, 8), trunkM, x, h / 2, z); tk.castShadow = true; for (let i = 0; i < 6; i++) { const c = put(new THREE.IcosahedronGeometry(.7 + rn() * .5, 1), leafM, x + (rn() - .5) * 1.3, h + (rn() - .3) * 1.1, z + (rn() - .5) * 1.3); c.castShadow = true; } COLL.push([x - .15, z, x + .15, z], [x, z - .15, x, z + .15]); });
+    // four olive trees in low white planters: a few leaning stems, a soft silver crown (Ayman: more planting, chic and artistic)
+    const OLV = new THREE.MeshStandardMaterial({ color: '#5F6E50', roughness: .95, metalness: 0 }), BARK = new THREE.MeshStandardMaterial({ color: '#6E6358', roughness: 1 }), crownG = new THREE.IcosahedronGeometry(1, 3);
+    const olives = [[11.6, ZE + 8.2], [-10.8, ZE + 10.4], [-10.4, ZE + 6], [9.6, ZE + 3.2]];
+    olives.forEach(([x, z], k) => {
+      const pot = put(new THREE.CylinderGeometry(1.05, .9, .62, 40), GW, x, .31, z); pot.castShadow = pot.receiveShadow = true;
+      put(new THREE.CylinderGeometry(.96, .96, .04, 40), new THREE.MeshLambertMaterial({ color: '#5B4A3A' }), x, .625, z);
+      const h = 3 + rn() * .8;
+      for (let j = 0; j < 3; j++) {
+        const a = j * 2.1 + k, lx = Math.cos(a) * .55, lz = Math.sin(a) * .55, st = new THREE.Mesh(new THREE.CylinderGeometry(.05, .1, h, 7), BARK);
+        st.position.set(x + lx / 2, .6 + h / 2, z + lz / 2); st.rotation.set(lz * .35, 0, -lx * .35); st.castShadow = true; scene.add(st);
+      }
+      for (let j = 0; j < 16; j++) {
+        const a = rn() * 6.3, r = .2 + rn() * 1.25, c = put(crownG, OLV, x + Math.cos(a) * r, .6 + h + (rn() - .2) * .9, z + Math.sin(a) * r);
+        c.scale.set(.42 + rn() * .4, .3 + rn() * .2, .42 + rn() * .4); c.castShadow = true;
+      }
+      solidRect(x - 1.05, z - 1.05, x + 1.05, z + 1.05);
+    });
+    // ornamental grasses: soft clumps that sway, wheat tips over green, at the foot of the walls, in the grass islands and round the planters
+    const clumps = [];
+    const grassAt = (rb, t0, t1, side, every = 5) => { for (let i = Math.round(t0 * rb.n); i <= Math.round(t1 * rb.n); i += every) { const p = rb.pts[i], q = rb.pts[Math.min(rb.n, i + 1)], dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz) || 1; clumps.push([p.x - dz / l * side * .42, p.z + dx / l * side * .42, .7 + rn() * .5]); } };
+    [2, 3, 4, 5].forEach(k => { grassAt(ribs[k], .05, .95, 1); grassAt(ribs[k], .05, .95, -1); });
+    grassAt(ribs[0], .05, .7, 1, 6); grassAt(ribs[0], .05, .7, -1, 6); grassAt(ribR, .3, .95, 1, 6); grassAt(ribR, .3, .95, -1, 6);
+    isles.forEach(([x, z, a, b]) => { for (let i = 0; i < 6; i++) { const an = rn() * 6.3, r = .3 + rn() * .5; clumps.push([x + Math.cos(an) * a * r, z + Math.sin(an) * b * r, .9 + rn() * .5]); } });
+    olives.forEach(([x, z]) => { for (let i = 0; i < 7; i++) { const an = i / 7 * 6.28; clumps.push([x + Math.cos(an) * 1.35, z + Math.sin(an) * 1.35, .6 + rn() * .35]); } });
+    const inGarden = ([x, z]) => Math.abs(x) > 1.9 || z < ZE + .5;   // keep the walk to the door clear
+    const CL = clumps.filter(inGarden).filter((c, i) => !touch || i % 2 === 0), NB = touch ? 9 : 14;
+    const bladeG = new THREE.PlaneGeometry(.045, 1, 1, 5).translate(0, .5, 0); { const P = bladeG.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i); P.setX(i, P.getX(i) * (1 - y * .85)); P.setZ(i, y * y * .28); } bladeG.computeVertexNormals(); const Nn = bladeG.attributes.normal; for (let i = 0; i < Nn.count; i++) Nn.setXYZ(i, 0, 1, 0); }   // normals up: both faces lit alike, no dark backs
+    const GRASS = new THREE.MeshLambertMaterial({ color: '#FFFFFF', side: THREE.DoubleSide, emissive: '#4A4A34' }); GRASS.userData.t = { value: 0 };   // a little light of its own, so blades in shade don't go black
+    GRASS.onBeforeCompile = sh => { sh.uniforms.uT = GRASS.userData.t; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vec4 wp0 = instanceMatrix * vec4(0., 0., 0., 1.); transformed.z += sin(uT * 1.3 + wp0.x * .7 + wp0.z * .5) * position.y * position.y * .12;'); };
+    const gm = new THREE.InstancedMesh(bladeG, GRASS, CL.length * NB), gc = new THREE.Color(); gm.frustumCulled = false; gm.castShadow = true;
+    CL.forEach(([x, z, h], c) => { for (let j = 0; j < NB; j++) { const a = rn() * 6.3, r = rn() * .16; D0.position.set(x + Math.cos(a) * r, .02, z + Math.sin(a) * r); D0.rotation.set(0, a, 0); D0.rotateX(.08 + rn() * .3); D0.scale.set(1, h * (.7 + rn() * .5), 1); D0.updateMatrix(); const n = c * NB + j; gm.setMatrixAt(n, D0.matrix); gm.setColorAt(n, gc.set(rn() < .55 ? '#8F8F62' : '#B8A57A').offsetHSL(0, (rn() - .5) * .1, (rn() - .5) * .08)); } });
+    scene.add(gm);
     // the mark painter
     const cutM = (tex, col) => new THREE.ShaderMaterial({
       uniforms: { map: { value: tex }, col: { value: new THREE.Color(col) }, uShow: { value: 0 } }, side: THREE.DoubleSide,
@@ -926,7 +1009,7 @@ async function build() {
       const k = Math.floor(s / CYC), ph = s - k * CYC, tin = cl(ph / IN), tout = cl((ph - (CYC - OUT)) / OUT);
       if (k % 3 !== cur) { cur = k % 3; marks.forEach((G, i) => G.visible = i === cur); }
       marks[cur].userData.ms.forEach((m, j) => m.uniforms.uShow.value = sm(cl(tin * 1.25 - (j % 3 ? .25 : 0))) * (1 - sm(tout)));   // the gold line goes down first, the ink follows it
-      flowers.forEach(f => { f.G.rotation.z = Math.sin(s * f.k + f.p) * .06; f.G.rotation.x = Math.cos(s * f.k * .8 + f.p) * .05; f.F.rotation.z = Math.sin(s * .3 + f.p) * .25; });
+      GRASS.userData.t.value = s; flowers.forEach(f => { f.G.rotation.z = Math.sin(s * f.k + f.p) * .06; f.G.rotation.x = Math.cos(s * f.k * .8 + f.p) * .05; f.F.rotation.z = Math.sin(s * .3 + f.p) * .25; });
       for (let i = 0; i < NP; i++) {
         const r1 = (i * .618) % 1, r2 = (i * .377 + .2) % 1, t = (s * (.04 + r2 * .03) + r1) % 1;
         D0.position.set((r2 - .5) * 20 + Math.sin(s * .4 + i * 2) * .6, 4.6 * (1 - t) + .06, ZE + 1 + r1 * 15 + t * 3 + Math.sin(s * .7 + i) * .3);
@@ -1003,6 +1086,7 @@ async function build() {
   const frameMat = new THREE.MeshLambertMaterial({ color: '#FFFFFF' });
   const dropMat = new THREE.MeshBasicMaterial({ map: dropTex, transparent: true, depthWrite: false, opacity: .9 });
   const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, toneMapped: false, opacity: 1 });
+  TUNE_M.pool = poolMat; if (REAL) poolMat.color.setScalar(LOOK.real.pool);
   // the wash and the drop sit a few millimetres off the wall: pull them forward in depth so the wall never shows through them in specks (Safari)
   [dropMat, poolMat].forEach(m => { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; });
   if (LOOK) { poolMat.opacity = Math.min(1, LOOK.pool); if (LOOK.pool > 1) { poolMat.blending = THREE.AdditiveBlending; poolMat.opacity = LOOK.pool - 1; } }
@@ -1850,7 +1934,7 @@ ui.enter.addEventListener('click', start);
 let fx = null;
 if (REAL) import('./three/fx.module.min.js').then(X => {
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new X.RoomEnvironment(), .04).texture; scene.environmentIntensity = LOOK.real.env; pm.dispose();
-  if (touch || reduceMotion && false) return;
+  if (touch || (LOOK.real.ao <= 0 && !window.STUDIO_TUNER)) return;   // Ayman turned the corner shade off (13 Dec); the editor keeps it so he can bring it back
   const composer = new X.EffectComposer(renderer), ao = new X.GTAOPass(scene, camera, root.clientWidth, root.clientHeight);
   ao.updateGtaoMaterial({ radius: .9, distanceExponent: 1.6, thickness: 1.4, scale: 1, distanceFallOff: 1 }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 }); ao.blendIntensity = LOOK.real.ao;
   composer.addPass(new X.RenderPass(scene, camera)); composer.addPass(ao); composer.addPass(new X.OutputPass());
@@ -1874,7 +1958,7 @@ const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 let last = performance.now(), bob = 0, prevT = 0, sharpening = 0;
 // on a computer, the paintings near you are swapped for their sharper copies, two at a time
 function sharpen() {
-  if (touch || PACK || sharpening >= 2 || quality > 1) return;
+  if (touch || PACK || window.STUDIO_NOSHARP || sharpening >= 2 || quality > 1) return;
   let best = null, bd = 13;
   for (const w of works) { if (w.full || !w.mat.map) continue; const d = Math.hypot(w.x - pos.x, w.z - pos.z); if (d < bd) { bd = d; best = w; } }
   if (!best) return;
@@ -1963,6 +2047,9 @@ build().then(() => {
       unlock: () => { if (locked) document.exitPointerLock(); }
     });
   }).catch(e => console.warn(e));
+  if (window.STUDIO_TUNER) window.studioTune = { THREE, scene, renderer, sun, hemi, mats: TUNE_M, S: TUNE_M.S, get fx() { return fx; },
+    view: () => ({ x: +pos.x.toFixed(2), z: +pos.z.toFixed(2), deg: Math.round(yaw * 180 / Math.PI), pitch: Math.round(pitch * 180 / Math.PI) }),
+    go: (x, z, deg, p) => { pos.set(x, EYE, z); yaw = deg * Math.PI / 180; pitch = (p || 0) * Math.PI / 180; vel.set(0, 0); } };
   // a painting link (studio.html?w=the-whale) takes you straight to it
   const q = new URLSearchParams(location.search).get('w'), k = works.findIndex(w => w.id === q || w.id === 'w-' + q);
   if (k >= 0) { start(); open(works[k]); }

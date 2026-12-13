@@ -13,11 +13,11 @@ OUT = SITE / 'img' / 'museum'; OUT.mkdir(parents=True, exist_ok=True)
 
 # ---------- the building, in metres ----------
 NAVE_W = 5.0        # half width of the great hall
-NAVE_H = 14.0
+NAVE_H = 26.0       # Ayman, design editor (13 Dec)
 WALL_T = .6
-ROOM_D = 9.0        # gallery depth, away from the hall
+ROOM_D = 9.0        # gallery depth used for hanging; studio.js widens the rooms to 14 m (Ayman, design editor, 13 Dec) and spreads the works
 ROOM_L = 12.0       # gallery length, along the hall
-ROOM_H = 9.0     # Ayman (Dec 2026): high ceilings in every gallery, like the clothing room
+ROOM_H = 16.0    # Ayman, design editor (13 Dec): very high gallery ceilings
 ROOM_GAP = 5.0      # solid wall between two galleries
 FIRST = 4.0         # hall before the first gallery
 LOBBY = 8.0
