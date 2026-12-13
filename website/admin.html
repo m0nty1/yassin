@@ -241,6 +241,16 @@ section.blk{margin-top:42px}
       <section class="blk"><h2>Visits, day by day</h2><p class="note" id="chartNote"></p>
         <div class="chart" id="chart" role="img" aria-label="Visits per day, last 30 days"></div>
         <div class="axis"><span id="ax0"></span><span>Today</span></div></section>
+      <section class="blk"><h2>Where visitors are</h2><p class="note" id="placeNote"></p>
+        <div class="cols" style="margin-top:18px">
+          <div><h2>Countries</h2><p class="note">Visits</p><ul class="rows" id="countries"></ul></div>
+          <div><h2>Cities</h2><p class="note">Visits</p><ul class="rows" id="cities"></ul></div>
+          <div><h2>Came from</h2><p class="note">Visits</p><ul class="rows" id="sources"></ul>
+               <h2 style="margin-top:34px">On</h2><p class="note">Visits</p><ul class="rows" id="devices"></ul></div>
+        </div></section>
+      <section class="blk"><h2>Time of day</h2><p class="note" id="hoursNote">Page views by hour, Cairo time.</p>
+        <div class="chart hours" id="hours" role="img" aria-label="Page views by hour of the day"></div>
+        <div class="axis"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>11 pm</span></div></section>
       <section class="blk cols">
         <div><h2>Pages</h2><p class="note">Views, last 30 days</p><ul class="rows" id="pages"></ul></div>
         <div><h2>Language</h2><p class="note">Views, last 30 days</p><ul class="rows" id="langs"></ul>
@@ -519,6 +529,8 @@ section.blk{margin-top:42px}
   const CARDS = { piece: 'A piece', look: 'Clothing look', which_painting: 'Which painting is you', museum_photo: 'Museum souvenir photo', invite: 'Museum invite', game_score: 'Game score' };
   const TILES = [['visits', 'Visits', 1], ['views', 'Page views'], ['purchase', 'Orders placed'], ['generate_lead', 'Forms sent'], ['museum_enter', 'Museum entries'], ['game_win', 'Game wins'],
     ['share_open', 'Share cards opened'], ['share', 'Shared'], ['view_item', 'Pieces opened'], ['add_to_cart', 'Added to cart'], ['begin_checkout', 'Checkouts started'], ['social_click', 'Links out'], ['language_switch', 'Language switches']];
+  const LANDS = new Intl.DisplayNames(['en'], { type: 'region' });
+  const FROM = { direct: 'Typed the address or a saved link', instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', youtube: 'YouTube', x: 'X', whatsapp: 'WhatsApp', google: 'Google search', bing: 'Bing', duckduckgo: 'DuckDuckGo', linktree: 'Linktree', telegram: 'Telegram', linkedin: 'LinkedIn', pinterest: 'Pinterest', snapchat: 'Snapchat' };
   let stats = null, range = 'today';
   const day = (iso, o) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', o || { day: 'numeric', month: 'short' });
   function rows(el, list, empty) { const max = Math.max(1, ...list.map(r => r[1])); $(el).innerHTML = list.length ? list.map(r => `<li><span>${esc(r[0])}</span><b>${n(r[1])}</b><u style="width:${Math.max(2, r[1] / max * 100)}%"></u></li>`).join('') : `<li class="none">${empty}</li>`; }
@@ -527,6 +539,14 @@ section.blk{margin-top:42px}
     if (ib) $('inboxTiles').innerHTML = [[ib.orders, 'Clothing orders', 1], [n(ib.value) + ' <small style="font-size:.4em">EGP</small>', 'Value of those orders'], [ib.paintings, 'Painting requests'], [ib.messages, 'Messages']].map(([v, l, big]) => `<div class="tile${big ? ' big' : ''}"><b>${typeof v === 'number' ? n(v) : v}</b><span>${l}</span></div>`).join('');
     $('tiles').innerHTML = TILES.map(([k, l, big]) => `<div class="tile${big ? ' big' : ''}"><b>${n(k === 'visits' || k === 'views' ? r[k] : r.events[k])}</b><span>${l}</span></div>`).join('');
     document.querySelectorAll('#rangeBar .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === range));
+    const land = c => { try { return LANDS.of(c) || c; } catch (e) { return c; } }, cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+    rows('countries', (r.countries || []).map(x => [land(x.k), x.n]), 'No visits counted yet.');
+    rows('cities', (r.cities || []).map(x => [x.k + (x.c ? ', ' + land(x.c) : ''), x.n]), 'No visits counted yet.');
+    rows('sources', (r.sources || []).map(x => [FROM[x.k] || x.k, x.n]), 'No visits counted yet.');
+    rows('devices', (r.devices || []).map(x => [cap(x.k), x.n]), 'No visits counted yet.');
+    const h = r.hours && r.hours.length === 24 ? r.hours : Array(24).fill(0), hm = Math.max(1, ...h), hr = i => (i % 12 || 12) + (i < 12 ? ' am' : ' pm');
+    $('hours').innerHTML = h.map((v, i) => `<i tabindex="0" class="${v ? '' : 'zero'}" style="height:${v ? Math.max(3, v / hm * 100) : 0}%" data-t="${hr(i)} · ${n(v)} views"></i>`).join('');
+    $('placeNote').textContent = ({ today: 'Today.', d7: 'Last 7 days.', d30: 'Last 30 days.' })[range] + ' Places, sources and devices are counted from the day this was added, one per visit. A city is the nearest one the network reports, so it can be a neighbour of the real one.';
   }
   async function loadNumbers() {
     $('tiles').innerHTML = '<p class="empty">Loading…</p>';
