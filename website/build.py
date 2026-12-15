@@ -136,7 +136,7 @@ def footer():
 '''
 
 BEHANCE = 'https://www.behance.net/m0nty1'
-def credit(label='Identity &amp; website'):
+def credit(label='Created by'):
     """Ayman's signature: a quiet line, his name in italic with a sunflower brush stroke that draws itself in."""
     return (f'<p class="credit"><span class="cr-k">{label}</span>'
             f'<a href="{BEHANCE}" target="_blank" rel="noopener" aria-label="Ayman Magdy on Behance (opens in a new tab)"><span class="cr-n">Ayman Magdy</span>'
@@ -1060,7 +1060,7 @@ def painting_pages():
     <div class="btns"><a class="btn fill" href="../works.html#w-{sl}">{L['ask']}</a>{wab}<a class="btn" href="../works.html">{L['all']}</a></div>
   </div>
 </main>
-<footer><span>{L['foot']}</span><a href="../studio.html">{L['museum']}</a>{credit('الهوية والموقع' if ar else 'Identity &amp; website')}</footer>
+<footer><span>{L['foot']}</span><a href="../studio.html">{L['museum']}</a>{credit('من إبداع' if ar else 'Created by')}</footer>
 <script defer src="{up}assets/track.js"></script>
 {VID_JS if w.get('video') else ''}
 </body>
