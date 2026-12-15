@@ -292,7 +292,7 @@ AR = {
     'My painting is "{name}" by YASSIN. Which one is yours?': 'لوحتي هي "{name}" لياسين. لوحتك انت أنهي؟',
     'See the painting': 'شوف اللوحة',
     'Your card': 'الكارت بتاعك', 'Your name on it (optional)': 'اسمك عليه (مش لازم)', 'Save the picture': 'احفظ الصورة',
-    'Saved. Post it to your story with {tag}.': 'اتحفظت. انشرها في الستوري مع {tag}.', 'Link copied.': 'اللينك اتنسخ.',
+    'Saved. Post it to your story or reels and mention {at} ({tt} on TikTok).': 'اتحفظت. انشرها ستوري أو ريلز واعمل منشن لـ {at} (على تيك توك {tt}).', 'Mention {at} when you post it ({tt} on TikTok).': 'وإنت بتنشرها اعمل منشن لـ {at} (على تيك توك {tt}).', 'Link copied.': 'اللينك اتنسخ.',
     'Yours to': 'بتاعتك', 'keep.': 'خليها معاك.',
 
     # ---------- story ----------
