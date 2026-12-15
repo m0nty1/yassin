@@ -11,7 +11,7 @@ TR.update({c['en']: c['ar'] for c in json.load(open(HERE / 'clothing.json', enco
 MISSING = set()
 
 LATIN = re.compile(r'[A-Za-z]{2,}')
-KEEP = {'YASSIN', 'YASSINDRAW', 'W A S D', 'Esc', 'S', 'M', 'L', 'XL', '×', '·'}
+KEEP = {'Ayman Magdy', 'YASSIN', 'YASSINDRAW', 'W A S D', 'Esc', 'S', 'M', 'L', 'XL', '×', '·'}
 
 
 DIMS = r'([\d.]+ × [\d.]+) cm'

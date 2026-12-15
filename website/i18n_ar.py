@@ -9,7 +9,7 @@ AR = {
     'All the paintings': 'كل اللوحات', 'Walk through the hall': 'اتمشى في الصالة', 'Painted by hand': 'مرسومة بالإيد',
     'Where it all began': 'منين بدأت الحكاية', 'On screen and in print': 'في التلفزيون والجرايد',
     'Come to the studio': 'تعالى المرسم',
-    'YASSIN home': 'الصفحة الرئيسية لياسين', '© YASSIN · Cairo': '© ياسين · القاهرة', 'Cookies': 'الكوكيز', 'Sections': 'الأقسام',
+    'YASSIN home': 'الصفحة الرئيسية لياسين', '© YASSIN · Cairo': '© ياسين · القاهرة', 'Created by': 'من إبداع', 'Ayman Magdy on Behance (opens in a new tab)': 'أيمن مجدي على Behance (يفتح في صفحة جديدة)', 'Cookies': 'الكوكيز', 'Sections': 'الأقسام',
     'Ask about a painting, or': 'اسأل عن لوحة، أو', 'a commission.': 'اطلب لوحة مخصوص.',
     'Instagram · @yassindraws': 'إنستجرام · ‎@yassindraws', 'Write to me': 'ابعتلي', 'Open': 'افتح',
     'All': 'الكل', 'Share': 'شارك', 'Back': 'ورا', 'Front': 'قدام', 'Escape': 'Escape',
