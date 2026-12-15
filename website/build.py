@@ -132,8 +132,15 @@ def nav(active):
 
 def footer():
     links = ''.join(f'<a href="{f}">{n}</a>' for f, n in PAGES[1:])
-    return f'''<footer><div class="wrap"><nav>{links}<a href="commission.html">Order a painting</a><a href="#" data-cookies>Cookies</a></nav><span>© YASSIN · Cairo</span></div></footer>
+    return f'''<footer><div class="wrap"><nav>{links}<a href="commission.html">Order a painting</a><a href="#" data-cookies>Cookies</a></nav><div class="ft-end"><span>© YASSIN · Cairo</span>{credit()}</div></div></footer>
 '''
+
+BEHANCE = 'https://www.behance.net/m0nty1'
+def credit(label='Identity &amp; website'):
+    """Ayman's signature: a quiet line, his name in italic with a sunflower brush stroke that draws itself in."""
+    return (f'<p class="credit"><span class="cr-k">{label}</span>'
+            f'<a href="{BEHANCE}" target="_blank" rel="noopener" aria-label="Ayman Magdy on Behance (opens in a new tab)"><span class="cr-n">Ayman Magdy</span>'
+            '<svg class="cr-s" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 13c22-6 46-7 70-4s40 5 62 1 38-7 62-3"/></svg></a></p>')
 
 
 # ---------- images: light WebP copies in a few widths (made once, kept in img/r/) ----------
@@ -964,6 +971,7 @@ PCSS = (':root{--canvas:#FAF7F0;--linen:#F2ECDF;--ink:#1C1C1C;--grey:#6B645A;--r
         '[dir=rtl] .vid button{padding:12px 12px 12px 20px}.vid button i{width:36px;height:36px;border-radius:50%;background:var(--ink);display:grid;place-items:center}.vid button i:after{content:"";border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent #FFFDF8;margin-left:3px}'
         '.vid button small{display:block;color:var(--grey);font-size:12px}.vid .fr{width:min(100%,340px);aspect-ratio:9/16;max-height:78vh;border:0;border-radius:14px;background:#000;display:block}.vid .tl{display:inline-block;margin-top:8px;font-size:13px;color:var(--grey)}'
         '.voice{margin:0 0 26px}.voice b{display:block;font-weight:500;font-size:15px;margin-bottom:6px}.voice audio{width:min(100%,360px)}'
+        '.ft-end{display:flex;flex-direction:column;align-items:flex-end;gap:14px}.credit{margin:0;display:flex;align-items:baseline;gap:10px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--grey)}.credit a{position:relative;display:inline-block;text-decoration:none;color:var(--ink);padding-bottom:6px}.credit .cr-n{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:19px;letter-spacing:.01em;text-transform:none;transition:color .35s}.credit .cr-s{position:absolute;left:-4%;bottom:-2px;width:108%;height:12px;overflow:visible}.credit .cr-s path{fill:none;stroke:#F2B705;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;opacity:.85}.credit.go .cr-s path{animation:crdraw 1.4s cubic-bezier(.6,0,.2,1) .2s both}.credit a:hover .cr-n,.credit a:focus-visible .cr-n{color:#946B00}.credit a:hover .cr-s path{animation:crdraw .9s cubic-bezier(.6,0,.2,1) both}@keyframes crdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}[dir=rtl] .ft-end{align-items:flex-start}[dir=rtl] .credit .cr-k{letter-spacing:0;font-size:13px}@media(max-width:760px){.ft-end{align-items:flex-start;width:100%}}@media(prefers-reduced-motion:reduce){.credit .cr-s path{animation:none!important}}footer .credit{flex-basis:100%;justify-content:flex-end}[dir=rtl] footer .credit{justify-content:flex-start}'
         '@media(max-width:800px){main{grid-template-columns:1fr;gap:22px}figure img{max-height:62vh}.top img{height:52px}.btn{flex:1 1 100%;justify-content:center}}')
 
 VID_JS = ('<script>document.querySelectorAll(".vid button").forEach(function(b){b.onclick=function(){var d=b.parentNode,f=document.createElement("iframe");'
@@ -1052,7 +1060,7 @@ def painting_pages():
     <div class="btns"><a class="btn fill" href="../works.html#w-{sl}">{L['ask']}</a>{wab}<a class="btn" href="../works.html">{L['all']}</a></div>
   </div>
 </main>
-<footer><span>{L['foot']}</span><a href="../studio.html">{L['museum']}</a></footer>
+<footer><span>{L['foot']}</span><a href="../studio.html">{L['museum']}</a>{credit('الهوية والموقع' if ar else 'Identity &amp; website')}</footer>
 <script defer src="{up}assets/track.js"></script>
 {VID_JS if w.get('video') else ''}
 </body>
