@@ -2,7 +2,7 @@
 (function () {
   const W = 1080, H = 1920, PAD = 84;
   const INK = '#1C1C1C', GREY = '#6B645A', RULE = '#DCD4C4', SUN = '#F2B705', SUND = '#946B00', BG = '#FAF7F0';
-  const SITE = 'yassindraw.com', TAG = '#YassinMuseum';   // one hashtag on every card and in every share text, so the posts gather in one place
+  const SITE = 'yassindraw.com', TAG = '#YassinMuseum', AT = '@yassindraws', AT_TT = '@yassindraw';   // one hashtag on every card and in every share text, so the posts gather in one place
   const cleanName = s => (s || '').replace(/[^\p{L} ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
   // names go on a public board and on cards: a short list of insults (Arabic, English, Franco) is refused here and again in the database (public.name_ok)
   const BAD_W = ["ars", "as", "cock", "cum", "dick", "fag", "fuk", "fuku", "hoe", "kos", "nazi", "nik", "rape", "sex", "tez", "tit", "tits", "tiz", "zeb", "zob", "zobr", "احا", "انيك", "حمار", "خول", "زب", "زبي", "شاذ", "طيز", "طيزك", "عرص", "كس", "كسك", "كلب", "لبوه", "متناك", "منيك", "نيك", "وسخ"], BAD_S = ["ashole", "bastard", "biatch", "bitch", "bolock", "cunt", "ebnelmetnak", "fagot", "fck", "fuck", "hitler", "kahba", "khawal", "kosom", "kosomak", "kosomk", "ksomak", "labwa", "manyok", "metnak", "mitnak", "motherf", "mtnak", "niga", "niger", "penis", "porn", "pusy", "retard", "sharmot", "sharmout", "sharmut", "shit", "slut", "twat", "vagina", "wanker", "whore", "ابنالكلب", "خولات", "زانيه", "شرموط", "طيزك", "عرصه", "قحبه", "كسامك", "كسختك", "كسم", "متناك", "معرص", "منيوك", "نياك", "يلعن"];
@@ -87,7 +87,7 @@
     g.fillStyle = SUN; g.fillRect(RTL ? W - PAD - 54 : PAD, H - 118, 54, 6);
     g.textBaseline = 'alphabetic'; g.fillStyle = INK; g.font = `500 30px ${SANS}`; g.textAlign = RTL ? 'right' : 'left'; g.fillText(o.foot || '', RTL ? W - PAD : PAD, H - 62);
     g.direction = 'ltr'; g.font = '600 30px Inter, Arial, sans-serif'; g.textAlign = RTL ? 'left' : 'right'; g.fillText(SITE, RTL ? PAD : W - PAD, H - 62);
-    g.fillStyle = SUND; g.font = '600 26px Inter, Arial, sans-serif'; g.fillText(TAG, RTL ? PAD : W - PAD, H - 108);
+    g.fillStyle = SUND; g.font = '600 26px Inter, Arial, sans-serif'; g.fillText(AT + '   ' + TAG, RTL ? PAD : W - PAD, H - 108);
     return c;
   }
   const toBlob = c => new Promise(res => c.toBlob(res, 'image/png'));
@@ -113,7 +113,7 @@
     addEventListener('keydown', e => { if (e.key === 'Escape' && el && !el.hidden) close(); });
     q('input').addEventListener('input', e => { const v = cleanName(e.target.value); if (v !== e.target.value.trim() && /[^\p{L} ]/u.test(e.target.value)) e.target.value = e.target.value.replace(/[^\p{L} ]/gu, ''); setName(v); clearTimeout(timer); timer = setTimeout(render, 250); });
     q('.shr-go').onclick = async () => {
-      const u = url(), text = ((typeof cur.text === 'function' ? cur.text(getName()) : cur.text) || '') + ' ' + TAG;
+      const u = url(), text = ((typeof cur.text === 'function' ? cur.text(getName()) : cur.text) || '') + ' ' + TAG + ' ' + AT;
       try {
         if (blob && navigator.canShare) {
           const f = new File([blob], cur.file || 'yassin.png', { type: 'image/png' });
@@ -123,7 +123,7 @@
       } catch (e) { if (e && e.name === 'AbortError') return; }
       copy();
     };
-    q('.shr-save').onclick = () => { if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = cur.file || 'yassin.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); note(T('Saved. Post it to your story with {tag}.', { tag: TAG })); done(); };
+    q('.shr-save').onclick = () => { if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = cur.file || 'yassin.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); note(T('Saved. Post it to your story or reels and mention {at} ({tt} on TikTok).', { at: AT, tt: AT_TT })); done(); };
     q('.shr-copy').onclick = copy;
   }
   const url = () => (typeof cur.url === 'function' ? cur.url(getName()) : cur.url) || location.href;
@@ -137,7 +137,7 @@
   }
   async function render() {
     if (!cur) return;
-    const q = s => el.querySelector(s), name = getName(), u = url(), text = ((typeof cur.text === 'function' ? cur.text(name) : cur.text) || '') + ' ' + TAG;
+    const q = s => el.querySelector(s), name = getName(), u = url(), text = ((typeof cur.text === 'function' ? cur.text(name) : cur.text) || '') + ' ' + TAG + ' ' + AT;
     q('.shr-wa').href = 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + u);
     q('.shr-x2').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(u);
     q('.shr-fb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u);
@@ -152,7 +152,7 @@
     cur = o; blob = null;
     const q = s => el.querySelector(s);
     q('h3').innerHTML = o.title || T('Yours to <em>keep.</em>'); q('.shr-p').textContent = o.lede || '';
-    q('input').value = getName(); note('');
+    q('input').value = getName(); note(T('Mention {at} when you post it ({tt} on TikTok).', { at: AT, tt: AT_TT }));
     el.classList.toggle('link', !o.art); q('.shr-save').hidden = !o.art;
     q('.shr-go').textContent = o.go || T('Share');
     el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));

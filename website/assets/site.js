@@ -182,6 +182,8 @@ function lightbox(items) {
     };
     sync(); setInterval(sync, 300);
   }
+  const cr = document.querySelector('.credit');
+  if (cr) { const co = new IntersectionObserver(es => { if (es[0].isIntersecting) { cr.classList.add('go'); co.disconnect(); } }, { threshold: 1 }); co.observe(cr); }
   const duos = document.querySelectorAll('.duo.big');
   if (duos.length) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .3 });

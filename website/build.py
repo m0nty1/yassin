@@ -3,6 +3,7 @@ import hashlib
 #!/usr/bin/env python3
 """Builds the YASSIN website pages from one shared layout."""
 import json, pathlib, re
+import fonts_local
 
 HERE = pathlib.Path(__file__).parent
 MARKS = json.load(open(HERE / 'marks.json'))  # traced from Yassin's own three sketches
@@ -10,10 +11,12 @@ _rn = lambda d: re.sub(r'-?\d+\.\d+', lambda m: str(round(float(m.group()))), d)
 for _m in MARKS.values(): _m['paths'] = [_rn(p) for p in _m['paths']]
 MARK = MARKS['IMG_1002']  # the Pharaonic profile = the logo
 MW, MH, MD = MARK['w'], MARK['h'], ' '.join(MARK['paths'])
-SYMBOL = (f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mk" viewBox="0 0 {MW} {MH}"><path d="{MD}" fill-rule="evenodd"/></symbol>'
+# only the two paper filters are used (by the linocut/charcoal headings in site.css); the logo shapes are drawn from img/marks,
+# so they are no longer inlined in every page (that was ~140 KB of unused path data per page)
+SYMBOL = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true">'
           + '<filter id="fRough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>'
           + '<filter id="fPrint" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="8"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>'
-          + '<defs>' + ''.join(f'<path id="mf-{k}" d="{" ".join(m["paths"])}" fill-rule="evenodd"/>' for k, m in MARKS.items()) + '</defs></svg>\n')
+          + '</svg>\n')
 def mark(cls='mk'):
     return f'<svg class="{cls}" viewBox="0 0 {MW} {MH}" aria-hidden="true"><use href="#mk"/></svg>'
 UID = [0]
@@ -129,8 +132,15 @@ def nav(active):
 
 def footer():
     links = ''.join(f'<a href="{f}">{n}</a>' for f, n in PAGES[1:])
-    return f'''<footer><div class="wrap"><nav>{links}<a href="commission.html">Order a painting</a><a href="#" data-cookies>Cookies</a></nav><span>© YASSIN · Cairo</span></div></footer>
+    return f'''<footer><div class="wrap"><nav>{links}<a href="commission.html">Order a painting</a><a href="#" data-cookies>Cookies</a></nav><div class="ft-end"><span>© YASSIN · Cairo</span>{credit()}</div></div></footer>
 '''
+
+BEHANCE = 'https://www.behance.net/m0nty1'
+def credit(label='Created by'):
+    """Ayman's signature: a quiet line, his name in italic with a sunflower brush stroke that draws itself in."""
+    return (f'<p class="credit"><span class="cr-k">{label}</span>'
+            f'<a href="{BEHANCE}" target="_blank" rel="noopener" aria-label="Ayman Magdy on Behance (opens in a new tab)"><span class="cr-n">Ayman Magdy</span>'
+            '<svg class="cr-s" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 13c22-6 46-7 70-4s40 5 62 1 38-7 62-3"/></svg></a></p>')
 
 
 # ---------- images: light WebP copies in a few widths (made once, kept in img/r/) ----------
@@ -215,7 +225,9 @@ def fresh(html):
     def v(m):
         f = HERE / m.group(2)
         return m.group(0) if not f.exists() else f'{m.group(1)}"{m.group(2)}?v={hashlib.md5(f.read_bytes()).hexdigest()[:8]}"'
-    return re.sub(r'((?:src|href)=)"(assets/[\w./-]+\.(?:js|css))"', v, html)
+    html = re.sub(r'((?:src|href)=)"(assets/[\w./-]+\.(?:js|css))"', v, html)
+    # the 3D library is imported by the museum script without a stamp; a stamped preload made phones download it twice
+    return re.sub(r'(rel="modulepreload" href="assets/three/[\w.-]+\.js)\?v=\w+', r'\1', html)
 
 def page_index():
     thumbs = lambda pics: '<div class="th">' + ''.join(f'<img src="{H(p)}" alt="" loading="lazy" decoding="async">' for p in pics) + '</div>'
@@ -923,9 +935,9 @@ KEYS = i18n_build.js_keys()
 for name, fn in [('index.html', page_index), ('works.html', page_works), ('studio.html', page_studio), ('clothing.html', page_clothing),
                  ('story.html', page_story), ('press.html', page_press), ('contact.html', page_contact), ('commission.html', page_commission), ('checkout.html', page_checkout), ('game.html', page_game)]:
     page = fresh(fn().replace('</body>', '<script defer src="assets/track.js"></script>\n</body>'))  # visitor numbers and the cookie notice, last and after the page
-    (HERE / name).write_text(seo.apply(name, page.replace('@@LANG@@', lang_link(name, 'ar'))), encoding='utf-8')
+    (HERE / name).write_text(fonts_local.apply(seo.apply(name, page.replace('@@LANG@@', lang_link(name, 'ar')))), encoding='utf-8')
     ar = i18n_build.ar_page(name, page.replace('@@LANG@@', '@@LANGEN@@'), KEYS).replace('@@LANGEN@@', lang_link(name, 'en')).replace('yassin-press-kit-en.pdf', 'yassin-press-kit-ar.pdf')
-    (HERE / 'ar' / name).write_text(seo.apply(name, ar, 'ar'), encoding='utf-8')
+    (HERE / 'ar' / name).write_text(fonts_local.apply(seo.apply(name, ar, 'ar'), '../'), encoding='utf-8')
     print('wrote', name, '+ ar/' + name)
 
 # ---------- every painting has its own light page: its own link, its own picture when the link is sent ----------
@@ -959,6 +971,7 @@ PCSS = (':root{--canvas:#FAF7F0;--linen:#F2ECDF;--ink:#1C1C1C;--grey:#6B645A;--r
         '[dir=rtl] .vid button{padding:12px 12px 12px 20px}.vid button i{width:36px;height:36px;border-radius:50%;background:var(--ink);display:grid;place-items:center}.vid button i:after{content:"";border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent #FFFDF8;margin-left:3px}'
         '.vid button small{display:block;color:var(--grey);font-size:12px}.vid .fr{width:min(100%,340px);aspect-ratio:9/16;max-height:78vh;border:0;border-radius:14px;background:#000;display:block}.vid .tl{display:inline-block;margin-top:8px;font-size:13px;color:var(--grey)}'
         '.voice{margin:0 0 26px}.voice b{display:block;font-weight:500;font-size:15px;margin-bottom:6px}.voice audio{width:min(100%,360px)}'
+        '.ft-end{display:flex;flex-direction:column;align-items:flex-end;gap:14px}.credit{margin:0;display:flex;align-items:baseline;gap:10px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--grey)}.credit a{position:relative;display:inline-block;text-decoration:none;color:var(--ink);padding-bottom:6px}.credit .cr-n{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:19px;letter-spacing:.01em;text-transform:none;transition:color .35s}.credit .cr-s{position:absolute;left:-4%;bottom:-2px;width:108%;height:12px;overflow:visible}.credit .cr-s path{fill:none;stroke:#F2B705;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;opacity:.85}.credit.go .cr-s path{animation:crdraw 1.4s cubic-bezier(.6,0,.2,1) .2s both}.credit a:hover .cr-n,.credit a:focus-visible .cr-n{color:#946B00}.credit a:hover .cr-s path{animation:crdraw .9s cubic-bezier(.6,0,.2,1) both}@keyframes crdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}[dir=rtl] .ft-end{align-items:flex-start}[dir=rtl] .credit .cr-k{letter-spacing:0;font-size:13px}@media(max-width:760px){.ft-end{align-items:flex-start;width:100%}}@media(prefers-reduced-motion:reduce){.credit .cr-s path{animation:none!important}}footer .credit{flex-basis:100%;justify-content:flex-end}[dir=rtl] footer .credit{justify-content:flex-start}'
         '@media(max-width:800px){main{grid-template-columns:1fr;gap:22px}figure img{max-height:62vh}.top img{height:52px}.btn{flex:1 1 100%;justify-content:center}}')
 
 VID_JS = ('<script>document.querySelectorAll(".vid button").forEach(function(b){b.onclick=function(){var d=b.parentNode,f=document.createElement("iframe");'
@@ -1047,13 +1060,13 @@ def painting_pages():
     <div class="btns"><a class="btn fill" href="../works.html#w-{sl}">{L['ask']}</a>{wab}<a class="btn" href="../works.html">{L['all']}</a></div>
   </div>
 </main>
-<footer><span>{L['foot']}</span><a href="../studio.html">{L['museum']}</a></footer>
+<footer><span>{L['foot']}</span><a href="../studio.html">{L['museum']}</a>{credit('من إبداع' if ar else 'Created by')}</footer>
 <script defer src="{up}assets/track.js"></script>
 {VID_JS if w.get('video') else ''}
 </body>
 </html>
 '''
-            (HERE / ('ar/p' if ar else 'p') / (sl + '.html')).write_text(page, encoding='utf-8')
+            (HERE / ('ar/p' if ar else 'p') / (sl + '.html')).write_text(fonts_local.apply(page, '../../' if ar else '../'), encoding='utf-8')
         made.append(sl)
     for d in (HERE / 'p', HERE / 'ar' / 'p'):  # a painting that was hidden or renamed loses its old page
         for f in d.glob('*.html'):
