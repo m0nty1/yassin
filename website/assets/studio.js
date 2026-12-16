@@ -436,7 +436,7 @@ async function build() {
   if (TU.naveH) S.nave.h = TU.naveH;
   if (TU.roomH) { S.room.h = TU.roomH; S.rooms.forEach(r => { if (r.kind !== 'wear' && r.h) r.h = TU.roomH; }); }
   { // Ayman (13 Dec): 14 m deep galleries, the works keep their order and spread out; the design editor can also set each gallery's own depth and height, and the hall's width
-    const RDP = TU.roomD || 17, d0 = S.room.d, W0 = S.nave.w + S.nave.t, RO = TU.rooms || {};
+    const d0 = S.room.d, RDP = TU.roomD || d0, W0 = S.nave.w + S.nave.t, RO = TU.rooms || {};
     const base = S.rooms.map(r => r.d || d0), tgt = S.rooms.map((r, i) => (RO[i] && RO[i].d) || r.d || RDP);
     S.works.forEach(w => { const i = w.room, b = base[i], t = tgt[i]; if (b == null || b === t) return; const o = Math.abs(w.x) - W0; w.x = Math.sign(w.x) * (W0 + (o < b - .3 ? o * t / b : o + t - b)); });
     S.rooms.forEach((r, i) => { r.d = tgt[i]; if (RO[i] && RO[i].h) r.h = RO[i].h; });

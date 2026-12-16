@@ -15,7 +15,7 @@ OUT = SITE / 'img' / 'museum'; OUT.mkdir(parents=True, exist_ok=True)
 NAVE_W = 9.0        # half width of the great hall (Ayman, design editor, 13 Dec)
 NAVE_H = 26.0       # Ayman, design editor (13 Dec)
 WALL_T = .6
-ROOM_D = 17.0       # gallery depth (Ayman, design editor, 13 Dec)
+ROOM_D = 13.0       # gallery depth (Ayman, 14 Dec: a little smaller; it was 17)
 ROOM_L = 12.0       # gallery length, along the hall
 ROOM_H = 16.0    # Ayman, design editor (13 Dec): very high gallery ceilings
 ROOM_GAP = 5.0      # solid wall between two galleries
