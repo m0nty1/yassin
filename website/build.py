@@ -135,11 +135,11 @@ def footer():
     return f'''<footer><div class="wrap"><nav>{links}<a href="commission.html">Order a painting</a><a href="#" data-cookies>Cookies</a></nav><div class="ft-end"><span>© YASSIN · Cairo</span>{credit()}</div></div></footer>
 '''
 
-BEHANCE = 'https://www.behance.net/m0nty1'
+AYMAN_WA = 'https://wa.me/201016090663'
 def credit(label='Created by'):
     """Ayman's signature: a quiet line, his name in italic with a sunflower brush stroke that draws itself in."""
     return (f'<p class="credit"><span class="cr-k">{label}</span>'
-            f'<a href="{BEHANCE}" target="_blank" rel="noopener" aria-label="Ayman Magdy on Behance (opens in a new tab)"><span class="cr-n">Ayman Magdy</span>'
+            f'<a href="{AYMAN_WA}" target="_blank" rel="noopener" aria-label="Message Ayman Magdy on WhatsApp (opens in a new tab)"><span class="cr-n">Ayman Magdy</span>'
             '<svg class="cr-s" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 13c22-6 46-7 70-4s40 5 62 1 38-7 62-3"/></svg></a></p>')
 
 
