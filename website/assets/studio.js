@@ -646,7 +646,7 @@ async function build() {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => boards.forEach(f => f()));
   }
 
-  // a few plain things that make it a place: a desk by the door, plants, a rope before the far wall
+  // a few plain things that make it a place: a desk by the door and plants
   const dk = new THREE.Mesh(new THREE.CylinderGeometry(1, .86, 1.02, 40), PEBBLE); dk.scale.set(.5, 1, 1.35); dk.position.set(-W + 1, .51, N.lobby - 4.9); dk.castShadow = dk.receiveShadow = true; scene.add(dk);
   const dt = new THREE.Mesh(new THREE.CylinderGeometry(1.04, 1.04, .05, 40), OAK); dt.scale.set(.5, 1, 1.35); dt.position.set(-W + 1, 1.045, N.lobby - 4.9); dt.castShadow = true; scene.add(dt);
   solidRect(-W + .5, N.lobby - 6.2, -W + 1.5, N.lobby - 3.6);
@@ -664,14 +664,7 @@ async function build() {
     G.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
     scene.add(G); solidRect(x - .25, z - .25, x + .25, z + .25); blob(x, z, 1.3, 1.3);
   };
-  plant(W - .85, N.lobby - .9, 1.15); plant(-W + .85, N.lobby - .9, 1.0); plant(W - .9, -L + .9, 1.3); plant(-W + .9, -L + .9, 1.2);
-  const postG = new THREE.CylinderGeometry(.022, .022, .92, 12), baseG = new THREE.CylinderGeometry(.15, .16, .03, 24), zr = -L + 1.7;
-  [-3.3, -1.1, 1.1, 3.3].forEach((x, i, a) => {
-    const po = new THREE.Mesh(postG, DARK); po.position.set(x, .46, zr); po.castShadow = true; scene.add(po);
-    const ba = new THREE.Mesh(baseG, DARK); ba.position.set(x, .015, zr); scene.add(ba);
-    if (i) box(a[i - 1], x, .84, .862, zr - .011, zr + .011, DARK, false);
-  });
-  COLL.push([-3.3, zr, 3.3, zr]);
+  plant(W - .85, N.lobby - .9, 1.15); plant(-W + .85, N.lobby - .9, 1.0);
 
   const ticks = []; logoTick = t => { if (reduceMotion) return; const s = t / 1000; for (const f of ticks) f(s); };
   // the music: a gramophone on a pebble stand, on the right as you come in. Its horn opens like a sunflower, the record turns
@@ -758,16 +751,42 @@ async function build() {
     juke = { show, view: () => { const k = innerWidth < innerHeight ? 3.3 : 2.9, p = new THREE.Vector3(3.42 + f.x * k, EYE, 1.36 + f.z * k); return { p, yaw: Math.atan2(p.x - 3.42, p.z - 1.36), pitch: innerWidth < innerHeight ? -.42 : -.36 }; }, far: () => Math.hypot(pos.x - 3.3, pos.z - 1.3) > 4.6 };
     music.label();
   }
-  // the far wall: the totem mark, built as a standing sculpture. A sunflower sits in the eye and looks at whoever walks up;
+  // the far wall: the totem mark, built as a standing sculpture that fills the end of the hall. A sunflower sits in the eye and looks at whoever walks up;
   // its petals open and close, the eye blinks, the sun turns its rays, and now and then a petal lets go and falls.
+  // It stands on a round stone plinth inside the curve of the wall, and the wall behind it is washed with warm light so the dark lines read from the gate.
   {
-    const Z0 = -L - .4, EY = 3.75, EW = 2.55, EH = 1.08;
-    const INK = new THREE.MeshStandardMaterial({ color: '#1E1D1C', roughness: .5 }), SUN = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .55 });
-    const SUN2 = new THREE.MeshStandardMaterial({ color: '#E29C00', roughness: .6 }), SEED = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: .7 });
-    const T3 = new THREE.Group(); T3.position.set(0, 0, Z0); scene.add(T3);
+    const SC = 2.7, PY = .56, Z0 = -L - 3.3, EY = 3.75, EW = 2.55, EH = 1.08;
+    const INK = new THREE.MeshStandardMaterial({ color: '#171615', roughness: .36 }), SUN = new THREE.MeshStandardMaterial({ color: '#F2B705', roughness: .5, emissive: '#F2A500', emissiveIntensity: .42 });
+    const SUN2 = new THREE.MeshStandardMaterial({ color: '#E29C00', roughness: .55, emissive: '#D98A00', emissiveIntensity: .3 }), SEED = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: .7 });
+    const T3 = new THREE.Group(); T3.position.set(0, PY, Z0); T3.scale.setScalar(SC); scene.add(T3);
+    // the plinth: two low drums of the wall's own stone
+    const PR = 3.5, drum = (r, y0, y1) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, y1 - y0, 72), WHITE); o.position.set(0, (y0 + y1) / 2, Z0); o.castShadow = o.receiveShadow = true; scene.add(o); };
+    drum(PR, 0, .2); drum(PR - .75, .2, PY);
+    // the hall floor carries on into the curve, so the plinth stands on stone
+    { const g = new THREE.CircleGeometry(AR - .02, 64).rotateX(-Math.PI / 2).translate(0, -.006, -L + ad), q = g.attributes.position, uv = g.attributes.uv;
+      for (let i = 0; i < q.count; i++) uv.setXY(i, q.getX(i) / fw + .5, (zc - q.getZ(i)) / fl + .5);
+      const o = new THREE.Mesh(g, floorMesh.material); o.receiveShadow = true; scene.add(o); }
+    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, b = (i + 1) / 14 * Math.PI * 2; COLL.push([Math.cos(a) * PR, Z0 + Math.sin(a) * PR, Math.cos(b) * PR, Z0 + Math.sin(b) * PR]); }
+    // the light: a warm halo on the curved wall behind the eye and the sun, a wash rising from the floor, and a pool of light on the floor before the plinth.
+    // They are painted light (no extra lamps for the graphics card), so phones pay nothing for them.
+    const AW = Math.PI * AR, eyeV = 1 - (PY + (EY + EH * .7) * SC) / N.h;
+    const washTex = canvasTex(512, 512, (g, w, h) => {
+      g.clearRect(0, 0, w, h); g.globalCompositeOperation = 'lighter';
+      const halo = (cy, rx, ry, stops) => { g.save(); g.translate(w / 2, cy * h); g.scale(rx * w, ry * h); const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); stops.forEach(([o, c]) => r.addColorStop(o, c)); g.fillStyle = r; g.fillRect(-1, -1, 2, 2); g.restore(); };
+      halo(eyeV, 11.5 / AW, 11.5 / N.h, [[0, 'rgba(255,232,186,.95)'], [.35, 'rgba(255,214,150,.62)'], [.7, 'rgba(255,196,120,.2)'], [1, 'rgba(255,190,110,0)']]);
+      halo(1, 12 / AW, 9 / N.h, [[0, 'rgba(255,226,176,.5)'], [1, 'rgba(255,210,150,0)']]);
+    });
+    const wash = new THREE.Mesh(new THREE.CylinderGeometry(AR - .05, AR - .05, N.h, 64, 1, true, Math.PI / 2, Math.PI), new THREE.MeshBasicMaterial({ map: washTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide, fog: false }));
+    wash.position.set(0, N.h / 2, -L + ad); scene.add(wash);
+    const poolTex = canvasTex(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); r.addColorStop(0, 'rgba(255,226,176,.55)'); r.addColorStop(.5, 'rgba(255,214,150,.2)'); r.addColorStop(1, 'rgba(255,200,130,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(22, 15), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+    pool.rotation.x = -Math.PI / 2; pool.position.set(0, .02, Z0 + 3.2); pool.renderOrder = 2; scene.add(pool);
+    // four small lamps set on the lower drum, turned up at it
+    const lampG = new THREE.CylinderGeometry(.13, .15, .13, 20), lensG = new THREE.CircleGeometry(.1, 20), lensM = new THREE.MeshBasicMaterial({ color: '#FFE9BC', fog: false });
+    [-1.15, -.42, .42, 1.15].forEach(a => { const x = Math.sin(a) * (PR - .38), z = Z0 + Math.cos(a) * (PR - .38), c = new THREE.Mesh(lampG, DARK), l = new THREE.Mesh(lensG, lensM); c.position.set(x, .265, z); l.rotation.x = -Math.PI / 2; l.position.set(x, .333, z); scene.add(c, l); });
     const add = (g, m, p = T3) => { const o = new THREE.Mesh(g, m); o.castShadow = true; p.add(o); return o; };
     // the stem: a column that flares at the foot and under the eye
-    const st = new THREE.Shape(), sw = y => .3 + .34 * Math.pow(Math.abs(y - 1.3) / 1.3, 2.6);
+    const st = new THREE.Shape(), sw = y => .2 + .27 * Math.pow(Math.abs(y - 1.3) / 1.3, 2.6);
     for (let i = 0; i <= 30; i++) { const y = 2.6 * i / 30; i ? st.lineTo(sw(y), y) : st.moveTo(sw(y), y); }
     for (let i = 30; i >= 0; i--) { const y = 2.6 * i / 30; st.lineTo(-sw(y), y); }
     const sg = new THREE.ExtrudeGeometry(st, { depth: .3, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 4, curveSegments: 30 }); sg.translate(0, 0, -.15);
@@ -809,7 +828,7 @@ async function build() {
     // petals that let go
     const NF = 9, fall = new THREE.InstancedMesh(pg, SUN, NF), fs = []; fall.castShadow = true; scene.add(fall);
     for (let i = 0; i < NF; i++) fs.push({ o: i / NF, x: (Math.sin(i * 7.3) * .5) * 4.2, sp: .055 + (i % 3) * .012, ph: i * 2.1 });
-    solidRect(-.75, Z0 - .3, .75, Z0 + .3); blob(0, Z0 + .1, 2.6, 1.6);
+    blob(0, Z0 + .1, PR * 2 + 3, PR * 2 + 3);
     let look = 0, lx = 0;
     const pose = s => {
       // a blink every few seconds; the flower closes with it
@@ -823,9 +842,9 @@ async function build() {
       sun.rotation.z = .05 * Math.sin(s * .5);
       for (const m of rays) { const d = 1.5 + .13 * Math.sin(s * 2.2 - m.a * 3); m.r.position.set(Math.cos(m.a) * d, Math.sin(m.a) * d, 0); m.r.scale.y = 1 + .22 * Math.sin(s * 2.2 - m.a * 3 + .8); }
       fs.forEach((f, i) => {
-        const u = (s * f.sp + f.o) % 1, y = 6.6 - u * 6.7;
-        D.position.set(f.x + Math.sin(s * .9 + f.ph) * .5, y, Z0 + .9 + Math.cos(s * .7 + f.ph) * .5); D.rotation.set(s * 1.3 + f.ph, s * .8 + f.ph, Math.sin(s + f.ph) * 1.2);
-        D.scale.setScalar(u < .06 ? u / .06 * .55 : u > .96 ? 0 : .55); D.scale.y *= .8; D.updateMatrix(); fall.setMatrixAt(i, D.matrix);
+        const u = (s * f.sp + f.o) % 1, y = PY + (6.6 - u * 6.7) * SC;
+        D.position.set(f.x * SC * .8 + Math.sin(s * .9 + f.ph) * 1.1, Math.max(.06, y), Z0 + 2 + Math.cos(s * .7 + f.ph) * 1.2); D.rotation.set(s * 1.3 + f.ph, s * .8 + f.ph, Math.sin(s + f.ph) * 1.2);
+        D.scale.setScalar((u < .06 ? u / .06 * .55 : u > .96 ? 0 : .55) * SC * .62); D.scale.y *= .8; D.updateMatrix(); fall.setMatrixAt(i, D.matrix);
       });
       fall.instanceMatrix.needsUpdate = true;
     };
