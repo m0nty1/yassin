@@ -244,7 +244,7 @@ def page_index():
         '<h1>Every painting holds a <em>true story.</em></h1>'
         '<div class="cue">Scroll to step inside<i></i></div></article>\n'
         + panel(1, 'l', 'Who I am', 'The Egyptian artist who turned pain into <em>colour.</em>', '',
-                extra='<p class="ar">ياسين هو الفنان المصري اللي حوّل الوجع لألوان، وكل لوحة عنده حكاية حقيقية.</p>' + (f'<p class="aka">YASSIN, aka {REAL_EN}</p>' if REAL_EN else ''))
+                extra='<p class="ar">ياسين هو الفنان المصري اللي حوّل الوجع لألوان، وكل لوحة عنده حكاية حقيقية.</p>' + (f'<p class="aka">YASSIN, the artist name of {REAL_EN}</p>' if REAL_EN else ''))
         + panel(2, 'r', '01 · Works', 'Every painting on <em>its own wall.</em>', 'Flowers, stone heads, streets and faces. Open any painting and look closer.', 'works.html', ['img/works/ART-0007.jpg', 'img/works/ART-0060.jpg', 'img/works/ART-0005.jpg'])
         + panel(3, 'l', '02 · Clothing', 'Paintings you can <em>wear.</em>', 'Jackets, hoodies, tees and denim, painted with the same hand.', 'clothing.html', [C+'6287.jpg', C+'6316.jpg', C+'6577.jpg'])
         + panel(4, 'r', '03 · Story &amp; Studio', 'I paint what <em>I lived.</em>', 'Where the paintings come from, and the room where they start.', 'story.html', [P+'st4.jpg', P+'st3.jpg', P+'st7.jpg'], extra='<a class="more" href="studio.html">Walk through the museum</a>')
@@ -613,7 +613,7 @@ def page_story():
     <div class="kicker">The story</div>
     <h1 class="s-title"><span class="pain">From pain,</span> <span class="col" style="background-image:url({big(P+'p0118.jpg')})">colour.</span></h1>
     <p class="ar s-tag">حوّل الوجع لألوان</p>
-    <p class="s-lede">My story, in my own words.</p>{f'<p class="s-real">My real name is {REAL_EN}. I sign my paintings YASSIN.</p>' if REAL_EN else ''}
+    <p class="s-lede">My story, in my own words.</p>{f'<p class="s-real">My name is {REAL_EN}. YASSIN is the name I paint under.</p>' if REAL_EN else ''}
   </div>
   <div class="s-cue"><i></i>Scroll</div>
 </section>
@@ -745,7 +745,7 @@ def page_press():
                                                  field('type', 'Kind of collaboration', 'select', True, ['Festival', 'Gallery or exhibition', 'Press or interview', 'Brand', 'Other']),
                                                  field('message', 'Tell me about it', 'area')], 'Send request')
     return head('Press · YASSIN', 'Festivals, exhibitions, TV, radio and press about YASSIN, and collaboration requests.') + nav('Press') + phead(
-        'Press kit', 'Already <em>on air.</em>', f'Festivals, exhibitions, TV, radio and the papers. {len(PRESS_ALL)} so far.', 'press', f'\n  <p class="real rv">YASSIN is the name he signs. His real name is {REAL_EN}.</p>' if REAL_EN else '') + f'''
+        'Press kit', 'Already <em>on air.</em>', f'Festivals, exhibitions, TV, radio and the papers. {len(PRESS_ALL)} so far.', 'press', f'\n  <p class="real rv">YASSIN is his name as an artist. His own name is {REAL_EN}.</p>' if REAL_EN else '') + f'''
 {strip}
 {press_kit()}
 <main class="wrap"><section class="wall-h"><div class="kicker rv">On screen and on air</div><h2 class="split">Watch, listen, <em>read.</em></h2></section>
@@ -932,9 +932,9 @@ def lang_link(name, to):
     href = '../' + ('' if name == 'index.html' else name)
     return f'<a class="lang" href="{href}" hreflang="en" lang="en" title="Read the site in English">{RING}<b>En</b><span>English</span></a>'
 if REAL_EN:  # the Arabic pages say the same three lines
-    i18n_build.TR.update({f'YASSIN, aka {REAL_EN}': f'ياسين، واسمه الحقيقي {REAL_AR}',
-                          f'My real name is {REAL_EN}. I sign my paintings YASSIN.': f'اسمي الحقيقي {REAL_AR}. وبوقّع لوحاتي باسم YASSIN.',
-                          f'YASSIN is the name he signs. His real name is {REAL_EN}.': f'YASSIN هو الاسم اللي بيوقّع بيه. اسمه الحقيقي {REAL_AR}.'})
+    i18n_build.TR.update({f'YASSIN, the artist name of {REAL_EN}': f'ياسين، الاسم الفني ل{REAL_AR}',
+                          f'My name is {REAL_EN}. YASSIN is the name I paint under.': f'اسمي {REAL_AR}. وياسين هو الاسم اللي برسم بيه.',
+                          f'YASSIN is his name as an artist. His own name is {REAL_EN}.': f'ياسين هو اسمه الفني. واسمه هو {REAL_AR}.'})
 KEYS = i18n_build.js_keys()
 (HERE / 'ar').mkdir(exist_ok=True)
 for name, fn in [('index.html', page_index), ('works.html', page_works), ('studio.html', page_studio), ('clothing.html', page_clothing),
