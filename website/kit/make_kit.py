@@ -6,6 +6,7 @@ import json, pathlib, subprocess, sys, zipfile, base64, tempfile
 HERE = pathlib.Path(__file__).parent; SITE = HERE.parent
 sys.path.insert(0, str(SITE))
 from i18n_ar import AR
+from names import REAL_EN, REAL_AR  # the real name: one more row under Name when it is set
 
 PHOTOS = SITE.parent / 'identity' / 'img'          # st1..st7: the studio portraits already on the site
 LOGOS = HERE / 'src' / 'logos'                      # the three marks, transparent PNG
@@ -34,7 +35,7 @@ WORDS = {
     about_p=['Yassin Mohamed is an Egyptian painter. He lives and works in Cairo, and signs his paintings YASSIN.',
              'He paints what he has lived: his father’s field, the streets and faces around him, flowers, and the faces of ancient Egypt.',
              'He works in oil, acrylic, pastel and ink. He paints on canvas, on walls and on clothes, and often paints live, in front of people.'],
-    facts=[('Name', 'Yassin Mohamed'), ('Signs as', 'YASSIN'), ('Based in', 'Cairo, Egypt')],
+    facts=[('Name', 'Yassin Mohamed')] + ([('Real name', REAL_EN)] if REAL_EN else []) + [('Signs as', 'YASSIN'), ('Based in', 'Cairo, Egypt')],
     know='Good to know', know_l=['Shown in New York in 2019, at The Drawing Center and at apexart.', 'A museum bought one of his paintings in 2023.', 'One painting was seen three million times in a single day.', '«141», a film about him by Saif Eldouh, travelled to festivals in Spain, France and Lebanon.', 'Over a million people follow him, with more than 900 million views in 2026.'],
     works='Paintings', works_h='A few <em>paintings</em>', works_n='All the paintings: yassindraw.com/website/works.html',
     cv='Exhibitions, festivals, live painting', cv_h='Where his work <em>has been</em>',
@@ -48,7 +49,7 @@ WORDS = {
     about_p=['ياسين محمد رسام مصري. عايش وبيشتغل في القاهرة، وبيوقّع لوحاته باسم YASSIN.',
              'بيرسم اللي عاشه: غيط والده، والشوارع والوشوش اللي حواليه، والورد، ووشوش مصر القديمة.',
              'بيرسم بالزيت والأكريليك والباستيل والحبر. على كانفاس وعلى حيطان وعلى هدوم، وكتير بيرسم لايف قدام الناس.'],
-    facts=[('الاسم', 'ياسين محمد'), ('التوقيع', 'YASSIN'), ('المكان', 'القاهرة، مصر')],
+    facts=[('الاسم', 'ياسين محمد')] + ([('الاسم الحقيقي', REAL_AR)] if REAL_AR else []) + [('التوقيع', 'YASSIN'), ('المكان', 'القاهرة، مصر')],
     know='معلومات سريعة', know_l=['رسوماته اتعرضت في نيويورك سنة 2019، في The Drawing Center وفي apexart.', 'متحف اقتنى لوحة من لوحاته سنة 2023.', 'لوحة من لوحاته اتشافت 3 مليون مرة في يوم واحد.', 'فيلم «141» عنه، لسيف الضوح، اتعرض في مهرجانات في إسبانيا وفرنسا ولبنان.', 'أكتر من مليون متابع، وأكتر من 900 مليون مشاهدة في 2026.'],
     works='اللوحات', works_h='شوية من اللوحات', works_n='كل اللوحات: yassindraw.com/website/ar/works.html',
     cv='معارض ومهرجانات ورسم لايف', cv_h='شغله اتعرض فين',
