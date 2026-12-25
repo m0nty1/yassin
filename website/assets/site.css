@@ -1279,3 +1279,7 @@ footer .wrap{border-top:0;padding-top:34px}
 [dir=rtl] .ft-end{align-items:flex-start}[dir=rtl] .credit .cr-k{letter-spacing:0;font-size:13px}
 @media(max-width:760px){.ft-end{align-items:flex-start;width:100%}}
 @media(prefers-reduced-motion:reduce){.credit .cr-s path{animation:none!important}}
+/* the real name, always the second name: small, under the main words */
+.pn .aka{margin-top:14px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.82);opacity:clamp(0, calc(var(--r,0) * 2.2 - .9), 1)}
+[dir=rtl] .pn .aka{letter-spacing:0;font-size:16px;font-family:var(--arabic)}
+.phead .real{margin-top:14px;font-size:15px;color:var(--ink-soft);max-width:54ch}

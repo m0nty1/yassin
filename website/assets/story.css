@@ -276,3 +276,4 @@
 .s-rail span,.s-rail a.here span{display:none}
 .s-rail a:hover span{display:inline;opacity:1;transform:none;background:var(--canvas);padding:3px 8px;border-radius:3px}
 .s-rail.dark{color:#FAF7F0}
+.s-real{max-width:44ch;margin:10px auto 0;color:#978f82;font-size:14px;letter-spacing:.02em}
