@@ -21,7 +21,7 @@ ROOM_H = 16.0    # Ayman, design editor (13 Dec): very high gallery ceilings
 ROOM_GAP = 5.0      # solid wall between two galleries
 FIRST = 4.0         # hall before the first gallery
 LOBBY = 8.0
-ROOMS = 7           # painting galleries, three hanging walls each
+ROOMS = 13          # painting galleries, three hanging walls each (Ayman, 27 Dec: a bigger museum, all 135 works hung)
 MIN_END = 1.2       # never less air than this between a work and the corner of its wall
 ORDER = ['egypt', 'people', 'stories', 'places', 'flowers', 'animals', 'dreams']  # the visit, theme by theme
 
@@ -122,7 +122,10 @@ order = rest  # no single work is singled out: the end wall of the hall carries 
 # ---------- textures ----------
 for i in order:
     p = SITE / i['src']
-    im = Image.open(p).convert('RGB'); w, h = im.size
+    im = Image.open(p)
+    if im.mode != 'RGB':  # a round canvas: its cut-out corners take the colour of the wall
+        flat = Image.new('RGBA', im.size, (236, 231, 221, 255)); flat.alpha_composite(im.convert('RGBA')); im = flat.convert('RGB')
+    w, h = im.size
     for size, suf in ((1024, ''), (512, '-s')):
         f = OUT / f"{slug(i['id'])}{suf}.webp"
         if f.exists() and f.stat().st_mtime >= p.stat().st_mtime: continue

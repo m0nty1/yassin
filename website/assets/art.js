@@ -210,9 +210,31 @@ function products(items) {
       im.src = it.src;
     });
   }
+  // zoom into a painting: the mouse wheel or a click brings it closer and the pointer moves around it; the sharp picture is fetched only then
+  const tilt = document.getElementById('pvTilt'), zh = document.getElementById('pvZh');
+  let zk = 1, zsrc = '';
+  const zoomTo = (k, e) => {
+    if (!zsrc) return;
+    zk = Math.max(1, Math.min(5, k));
+    if (zk > 1 && img.dataset.z !== zsrc) { img.dataset.z = zsrc; const hi = new Image(); const want = zsrc; hi.onload = () => { if (img.dataset.z === want && zk > 1) img.src = want; }; hi.src = want; }
+    tilt.classList.toggle('zoomed', zk > 1); img.style.setProperty('--zk', zk);
+    if (e) zoomAt(e);
+    if (zk === 1) { tilt.style.setProperty('--tx', 0); tilt.style.setProperty('--ty', 0); }
+  };
+  const zoomAt = e => { const r = tilt.getBoundingClientRect(); img.style.transformOrigin = `${Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)).toFixed(2)}% ${Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100)).toFixed(2)}%`; };
+  if (tilt && zh) {
+    tilt.addEventListener('wheel', e => { if (!zsrc) return; e.preventDefault(); zoomTo(zk * (e.deltaY < 0 ? 1.25 : .8), e); }, { passive: false });
+    tilt.addEventListener('click', e => { if (zsrc) zoomTo(zk > 1 ? 1 : 2.5, e); });
+    tilt.addEventListener('pointermove', e => { if (zk > 1) zoomAt(e); });
+  }
+  function zoomSet(it) {
+    zsrc = it.zoom || ''; zk = 1; delete img.dataset.z;
+    if (tilt) { tilt.classList.remove('zoomed'); tilt.classList.toggle('can-zoom', !!zsrc); tilt.classList.toggle('cut', !!it.cut); img.style.removeProperty('--zk'); img.style.transformOrigin = ''; }
+    if (zh) { zh.hidden = !zsrc; zh.textContent = T(matchMedia('(pointer:fine)').matches ? 'Scroll or click to zoom' : 'Tap to zoom'); }
+  }
   function show(i, push) {
     const it = items[i]; open = i;
-    img.src = it.src; img.alt = it.title;
+    img.src = it.src; img.alt = it.title; zoomSet(it);
     document.getElementById('pvTitle').textContent = it.title;
     document.getElementById('pvCat').textContent = it.cat;
     document.getElementById('pvRows').innerHTML = it.rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');

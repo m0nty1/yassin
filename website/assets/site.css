@@ -1283,3 +1283,19 @@ footer .wrap{border-top:0;padding-top:34px}
 .pn .aka{margin-top:14px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.82);opacity:clamp(0, calc(var(--r,0) * 2.2 - .9), 1)}
 [dir=rtl] .pn .aka{letter-spacing:0;font-size:16px;font-family:var(--arabic)}
 .phead .real{margin-top:14px;font-size:15px;color:var(--ink-soft);max-width:54ch}
+
+/* Works: every painting sits straight on the page with its own shadow, no plate behind it */
+.card.wk .pic{background:none;box-shadow:0 22px 30px -18px rgba(40,30,20,.55),0 3px 8px -2px rgba(40,30,20,.22)}
+.card.wk.cut .pic{box-shadow:none;overflow:visible}
+.card.wk.cut .pic img{filter:drop-shadow(0 14px 14px rgba(40,30,20,.38))}
+.card.wk.cut:hover img{transform:scale(1.02)}
+/* zoom inside the painting view */
+.pv-img .tilt.can-zoom{cursor:zoom-in}
+.pv-img .tilt.zoomed{cursor:zoom-out;overflow:hidden;transform:none;box-shadow:0 40px 70px -30px rgba(40,30,20,.55);touch-action:none}
+.pv-img .tilt.zoomed img{transform:scale(var(--zk,1));box-shadow:none;transition:transform .25s ease-out;will-change:transform}
+.pv-img .tilt.cut img{box-shadow:none;filter:drop-shadow(0 30px 30px rgba(40,30,20,.4))}
+.pv-img .tilt.cut.zoomed{box-shadow:none}
+.pv-img .tilt.cut.zoomed img{filter:none}
+.pv-zh{position:absolute;bottom:2.4vh;left:0;right:0;margin:0;text-align:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);pointer-events:none}
+[dir=rtl] .pv-zh{letter-spacing:0;font-size:13px}
+@media(max-width:860px){.pv-zh{bottom:1.2vh}}

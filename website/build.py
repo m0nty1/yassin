@@ -149,6 +149,14 @@ RW = (480, 720, 1080, 1800)
 GRID3 = '(max-width:700px) 92vw, (max-width:1100px) 46vw, 30vw'
 GRID4 = '(max-width:700px) 46vw, (max-width:1100px) 31vw, 23vw'
 _VC = {}
+def _rgb(im):
+    """A cut-out picture (a round canvas) keeps its transparency; every other picture is plain RGB."""
+    return im.convert('RGBA') if im.mode in ('RGBA', 'LA', 'P') and 'A' in im.convert('RGBA').getbands() and im.convert('RGBA').getextrema()[3][0] < 255 else im.convert('RGB')
+def is_cut(src):
+    """True when the picture is cut out of its background, so its shadow has to follow its own shape."""
+    if src not in _CUT: _CUT[src] = _rgb(_Im.open((HERE / src).resolve())).mode == 'RGBA'
+    return _CUT[src]
+_CUT = {}
 def variants(src):
     """[(url, width)] for a source image, smallest first; the last one is the sharpest."""
     if src in _VC: return _VC[src]
@@ -157,7 +165,7 @@ def variants(src):
         dst = HERE / 'img' / 'r' / f'{p.stem}-{w}.webp'
         if not dst.exists():
             dst.parent.mkdir(exist_ok=True)
-            im = _Im.open(p).convert('RGB')
+            im = _rgb(_Im.open(p))
             if w < W: im = im.resize((w, round(Hh * w / W)), _Im.LANCZOS)
             im.save(dst, 'WEBP', quality=82 if w >= 1800 or w == W else 80, method=6)
         out.append((f'img/r/{dst.name}', w))
@@ -173,7 +181,7 @@ def thumb(src, sizes, alt=''):
     for w in sorted({min(w, W) for w in TW}):
         dst = HERE / 'img' / 'r' / f'{p.stem}-t{w}.webp'
         if not dst.exists():
-            im = _Im.open(p).convert('RGB')
+            im = _rgb(_Im.open(p))
             if w < W: im = im.resize((w, round(Hh * w / W)), _Im.LANCZOS)
             im.save(dst, 'WEBP', quality=66, method=6)
         v.append((f'img/r/{dst.name}', w))
@@ -360,7 +368,7 @@ def product_view(kind):
     </div>'''
     return f'''<div class="pv" id="pv" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="pvTitle">
   <button class="close" aria-label="Close">Close</button>
-  <div class="pv-img"><div class="tilt" id="pvTilt"><img id="pvImg" alt=""></div><div class="thumbs" id="pvThumbs"></div></div>
+  <div class="pv-img"><div class="tilt" id="pvTilt"><img id="pvImg" alt=""></div><p class="pv-zh" id="pvZh" hidden>Scroll or click to zoom</p><div class="thumbs" id="pvThumbs"></div></div>
   <div class="pv-info">
     <small id="pvCat"></small>
     <h2 id="pvTitle"></h2>
@@ -373,7 +381,7 @@ def product_view(kind):
 def slug(t):
     return re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
 
-STATUS = {'available': 'Available', 'sold': 'Sold', 'collection': 'In a collection'}
+STATUS = {'available': 'Available', 'sold': 'Sold Out', 'collection': 'In a collection'}
 def status(w):
     return w.get('status') if w.get('status') in STATUS else ('sold' if w.get('sold') else '')
 
@@ -385,12 +393,12 @@ def page_works():
         r.append(['Edition', 'One of one'])
         if status(w): r.insert(0, ['Status', STATUS[status(w)]])
         return r
-    items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w), 'sold': bool(w.get('sold')), 'st': status(w), 'page': slug(w['en']), 'cap': w.get('cap_en') or '', 'cap_ar': w.get('cap_ar') or '', 'voice': w.get('voice') or '', 'video': w.get('video') or ''} for w in WORKS_DATA]
+    items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w), 'zoom': big(w['src']), 'cut': is_cut(w['src']), 'sold': bool(w.get('sold')), 'st': status(w), 'page': slug(w['en']), 'cap': w.get('cap_en') or '', 'cap_ar': w.get('cap_ar') or '', 'voice': w.get('voice') or '', 'video': w.get('video') or ''} for w in WORKS_DATA]
     def card(i, w):
         st = status(w); tag = f'<i class="stag st-{st}">{STATUS[st]}</i>' if st else ''
         yr = (re.findall(r'(?:19|20)\d\d', str(w.get('year') or '')) or ['0'])[-1]
         find = _hh.escape((w['en'] + ' ' + (w.get('ar') or '') + ' ' + i18n_build.TR.get(w['en'], '') + ' ' + WCAT[w['cat']] + ' ' + i18n_build.TR.get(WCAT[w['cat']], '') + ' ' + str(w.get('year') or '') + ' ' + (w.get('med') or '')).lower(), quote=True)
-        return (f'<figure class="card paint" data-c="{w["cat"]}" data-i="{i}" data-y="{yr}" data-st="{st}" data-find="{find}">'
+        return (f'<figure class="card paint wk{" cut" if is_cut(w["src"]) else ""}" data-c="{w["cat"]}" data-i="{i}" data-y="{yr}" data-st="{st}" data-find="{find}">'
                 f'<div class="pic">{thumb(w["src"], GRIDW, w["en"])}{tag}</div><figcaption><b>{w["en"]}</b><span>{WCAT[w["cat"]]}</span></figcaption></figure>')
     cards = ''.join(card(i, w) for i, w in enumerate(WORKS_DATA))
     sorts = ''.join(f'<option value="{k}">{v}</option>' for k, v in (('hung', 'As Yassin hung them'), ('az', 'Name, A to Z'), ('new', 'Newest first'), ('avail', 'Available first')))
@@ -949,7 +957,8 @@ for name, fn in [('index.html', page_index), ('works.html', page_works), ('studi
 from PIL import ImageFilter as _IF, ImageEnhance as _IE
 def og_card(w, dest):
     """1200 x 630 picture for the link preview: the whole painting, never cropped, on a soft blur of its own colours."""
-    im = _Im.open(HERE / w['src']).convert('RGB')
+    im = _Im.open(HERE / w['src'])
+    if im.mode != 'RGB': flat = _Im.new('RGBA', im.size, (250, 247, 240, 255)); flat.alpha_composite(im.convert('RGBA')); im = flat.convert('RGB')
     bg = im.resize((1200, round(1200 * im.height / im.width))) if im.width / im.height < 1200 / 630 else im.resize((round(630 * im.width / im.height), 630))
     x, y = (bg.width - 1200) // 2, (bg.height - 630) // 2
     bg = _IE.Brightness(bg.crop((x, y, x + 1200, y + 630)).filter(_IF.GaussianBlur(38))).enhance(.62)
@@ -979,6 +988,19 @@ PCSS = (':root{--canvas:#FAF7F0;--linen:#F2ECDF;--ink:#1C1C1C;--grey:#6B645A;--r
         '.ft-end{display:flex;flex-direction:column;align-items:flex-end;gap:14px}.credit{margin:0;display:flex;align-items:baseline;gap:10px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--grey)}.credit a{position:relative;display:inline-block;text-decoration:none;color:var(--ink);padding-bottom:6px}.credit .cr-n{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:19px;letter-spacing:.01em;text-transform:none;transition:color .35s}.credit .cr-s{position:absolute;left:-4%;bottom:-2px;width:108%;height:12px;overflow:visible}.credit .cr-s path{fill:none;stroke:#F2B705;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;opacity:.85}.credit.go .cr-s path{animation:crdraw 1.4s cubic-bezier(.6,0,.2,1) .2s both}.credit a:hover .cr-n,.credit a:focus-visible .cr-n{color:#946B00}.credit a:hover .cr-s path{animation:crdraw .9s cubic-bezier(.6,0,.2,1) both}@keyframes crdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}[dir=rtl] .ft-end{align-items:flex-start}[dir=rtl] .credit .cr-k{letter-spacing:0;font-size:13px}@media(max-width:760px){.ft-end{align-items:flex-start;width:100%}}@media(prefers-reduced-motion:reduce){.credit .cr-s path{animation:none!important}}footer .credit{flex-basis:100%;justify-content:flex-end}[dir=rtl] footer .credit{justify-content:flex-start}'
         '@media(max-width:800px){main{grid-template-columns:1fr;gap:22px}figure img{max-height:62vh}.top img{height:52px}.btn{flex:1 1 100%;justify-content:center}}')
 
+# a painting's own page: the wheel or a click zooms into the picture; the large copy is fetched only then (Ayman, 27 Dec)
+ZOOM_CSS = ('.zm{position:relative}.zm .zf{cursor:zoom-in;line-height:0}.zm .zf.on{cursor:zoom-out;overflow:hidden;touch-action:none}.zm .zf img{transition:transform .25s ease-out}'
+            '.zm .zf.on img{transform:scale(var(--zk,1));box-shadow:none;filter:none}'
+            '.zm.cut img{box-shadow:none;filter:drop-shadow(0 26px 22px rgba(40,30,20,.34))}'
+            '.zh{margin:14px 0 0;text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey)}[dir=rtl] .zh{letter-spacing:0;font-size:13px}')
+ZOOM_JS = ('<script>(function(){var f=document.querySelector(".zm");if(!f)return;var b=f.querySelector(".zf"),i=b.querySelector("img"),h=f.querySelector(".zh"),z=f.dataset.zoom,k=1,got=0;'
+           'if(h&&!matchMedia("(pointer:fine)").matches)h.textContent=h.dataset.m;'
+           'function at(e){var r=b.getBoundingClientRect();i.style.transformOrigin=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)).toFixed(2)+"% "+Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100)).toFixed(2)+"%"}'
+           'function to(n,e){k=Math.max(1,Math.min(5,n));if(k>1&&!got){got=1;var hi=new Image();hi.onload=function(){i.removeAttribute("srcset");i.removeAttribute("sizes");i.src=z};hi.src=z}'
+           'if(k>1&&!b.classList.contains("on")){b.style.height=b.offsetHeight+"px"}b.classList.toggle("on",k>1);if(k===1)b.style.height="";i.style.setProperty("--zk",k);if(e)at(e)}'
+           'b.addEventListener("wheel",function(e){if(k===1&&(e.deltaY>0||window.scrollY>0))return;e.preventDefault();to(k*(e.deltaY<0?1.25:.8),e)},{passive:false});'
+           'b.addEventListener("click",function(e){to(k>1?1:2.5,e)});b.addEventListener("pointermove",function(e){if(k>1)at(e)});'
+           '})();</script>')
 VID_JS = ('<script>document.querySelectorAll(".vid button").forEach(function(b){b.onclick=function(){var d=b.parentNode,f=document.createElement("iframe");'
           'f.className="fr";f.src="https://www.tiktok.com/player/v1/"+d.dataset.id+"?music_info=0&description=0&rel=0&autoplay=1";f.allow="autoplay; fullscreen; encrypted-media; picture-in-picture";'
           'f.allowFullscreen=true;f.title="TikTok";d.replaceChild(f,b);if(window.YTrack)YTrack.ev("video_play",{item_id:d.dataset.id});};});</script>')
@@ -1047,13 +1069,13 @@ def painting_pages():
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Inter:wght@400;500&family=Alexandria:wght@400;500&display=swap" rel="stylesheet">
-<style>{PCSS}</style>
+<style>{PCSS}{ZOOM_CSS}</style>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')}</script>
 </head>
 <body>
 <header class="top"><a href="{up}{'ar/' if ar else ''}index.html" aria-label="YASSIN"><img src="{up}assets/mark.svg" alt="YASSIN" width="45" height="64"></a><a class="l" href="{alt_url}" hreflang="{'en' if ar else 'ar'}">{L['lang']}</a></header>
 <main>
-  <figure><img src="{up}{mid}" srcset="{', '.join(f'{up}{u} {x}w' for u, x in v)}" sizes="(max-width:800px) 88vw, 50vw" width="{W}" height="{Hh}" alt="{e(name + (' · ' + other if other else '') + ('، لوحة لياسين محمد' if ar else ', painting by Yassin Mohamed'))}" fetchpriority="high"></figure>
+  <figure class="zm{' cut' if is_cut(w['src']) else ''}" data-zoom="{up}{big(w['src'])}"><div class="zf"><img src="{up}{mid}" srcset="{', '.join(f'{up}{u} {x}w' for u, x in v)}" sizes="(max-width:800px) 88vw, 50vw" width="{W}" height="{Hh}" alt="{e(name + (' · ' + other if other else '') + ('، لوحة لياسين محمد' if ar else ', painting by Yassin Mohamed'))}" fetchpriority="high"></div><figcaption class="zh" data-m="{'دوس عشان تقرّب' if ar else 'Tap to zoom'}">{'لف عجلة الماوس أو دوس عشان تقرّب' if ar else 'Scroll or click to zoom'}</figcaption></figure>
   <div>
     <small class="k">{e(tr(WCAT[w['cat']]) if ar else WCAT[w['cat']])}</small>
     <h1>{e(name)}</h1>
@@ -1067,6 +1089,7 @@ def painting_pages():
 </main>
 <footer><span>{L['foot']}</span><a href="../studio.html">{L['museum']}</a>{credit('من إبداع' if ar else 'Created by')}</footer>
 <script defer src="{up}assets/track.js"></script>
+{ZOOM_JS}
 {VID_JS if w.get('video') else ''}
 </body>
 </html>

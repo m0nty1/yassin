@@ -40,7 +40,7 @@ AR = {
     'Hello, I am asking about the piece “{title}”.': 'أهلاً، بسأل عن قطعة «{title}».',
     'Hello, I want to order:': 'أهلاً، عايز أطلب:', 'Total: {total}': 'الإجمالي: {total}', 'size {size}': 'مقاس {size}',
     'Easier on WhatsApp?': 'أسهل على واتساب؟', 'Send this order on WhatsApp': 'ابعت الطلب على واتساب',
-    'Status': 'الحالة', 'Available': 'متاحة', 'Sold': 'اتباعت', 'In a collection': 'في مجموعة خاصة',
+    'Status': 'الحالة', 'Available': 'متاحة', 'Sold': 'اتباعت', 'Sold Out': 'اتباعت', 'Scroll or click to zoom': 'لف عجلة الماوس أو دوس عشان تقرّب', 'Tap to zoom': 'دوس عشان تقرّب', 'In a collection': 'في مجموعة خاصة',
     'This painting has found its home.': 'اللوحة دي لقت بيتها.', 'Ask me to paint one for you': 'اطلب مني أرسملك واحدة',
     'Ask for one like it': 'اطلب واحدة زيها',
     'Share this painting': 'شارك اللوحة دي', 'Link copied.': 'اللينك اتنسخ.',
