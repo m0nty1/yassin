@@ -9,8 +9,6 @@ HERE = pathlib.Path(__file__).parent
 SITE = HERE.parent
 SRC = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else SITE / 'works.json'
 WORKS = json.load(open(SRC))
-# The museum hangs the paintings that are still with Yassin; a sold one stays on the Works page with its Sold Out mark (Ayman, 27 Dec).
-WORKS = [w for w in WORKS if not w.get('sold') and (w.get('status') or '') != 'sold'] or WORKS
 OUT = SITE / 'img' / 'museum'; OUT.mkdir(parents=True, exist_ok=True)
 
 # ---------- the building, in metres ----------
@@ -23,7 +21,7 @@ ROOM_H = 16.0    # Ayman, design editor (13 Dec): very high gallery ceilings
 ROOM_GAP = 5.0      # solid wall between two galleries
 FIRST = 4.0         # hall before the first gallery
 LOBBY = 8.0
-ROOMS = 7           # painting galleries, three hanging walls each
+ROOMS = 13          # painting galleries, three hanging walls each (Ayman, 27 Dec: a bigger museum, all 135 works hung)
 MIN_END = 1.2       # never less air than this between a work and the corner of its wall
 ORDER = ['egypt', 'people', 'stories', 'places', 'flowers', 'animals', 'dreams']  # the visit, theme by theme
 
