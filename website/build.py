@@ -149,6 +149,14 @@ RW = (480, 720, 1080, 1800)
 GRID3 = '(max-width:700px) 92vw, (max-width:1100px) 46vw, 30vw'
 GRID4 = '(max-width:700px) 46vw, (max-width:1100px) 31vw, 23vw'
 _VC = {}
+def _rgb(im):
+    """A cut-out picture (a round canvas) keeps its transparency; every other picture is plain RGB."""
+    return im.convert('RGBA') if im.mode in ('RGBA', 'LA', 'P') and 'A' in im.convert('RGBA').getbands() and im.convert('RGBA').getextrema()[3][0] < 255 else im.convert('RGB')
+def is_cut(src):
+    """True when the picture is cut out of its background, so its shadow has to follow its own shape."""
+    if src not in _CUT: _CUT[src] = _rgb(_Im.open((HERE / src).resolve())).mode == 'RGBA'
+    return _CUT[src]
+_CUT = {}
 def variants(src):
     """[(url, width)] for a source image, smallest first; the last one is the sharpest."""
     if src in _VC: return _VC[src]
@@ -157,7 +165,7 @@ def variants(src):
         dst = HERE / 'img' / 'r' / f'{p.stem}-{w}.webp'
         if not dst.exists():
             dst.parent.mkdir(exist_ok=True)
-            im = _Im.open(p).convert('RGB')
+            im = _rgb(_Im.open(p))
             if w < W: im = im.resize((w, round(Hh * w / W)), _Im.LANCZOS)
             im.save(dst, 'WEBP', quality=82 if w >= 1800 or w == W else 80, method=6)
         out.append((f'img/r/{dst.name}', w))
@@ -173,7 +181,7 @@ def thumb(src, sizes, alt=''):
     for w in sorted({min(w, W) for w in TW}):
         dst = HERE / 'img' / 'r' / f'{p.stem}-t{w}.webp'
         if not dst.exists():
-            im = _Im.open(p).convert('RGB')
+            im = _rgb(_Im.open(p))
             if w < W: im = im.resize((w, round(Hh * w / W)), _Im.LANCZOS)
             im.save(dst, 'WEBP', quality=66, method=6)
         v.append((f'img/r/{dst.name}', w))
@@ -360,7 +368,7 @@ def product_view(kind):
     </div>'''
     return f'''<div class="pv" id="pv" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="pvTitle">
   <button class="close" aria-label="Close">Close</button>
-  <div class="pv-img"><div class="tilt" id="pvTilt"><img id="pvImg" alt=""></div><div class="thumbs" id="pvThumbs"></div></div>
+  <div class="pv-img"><div class="tilt" id="pvTilt"><img id="pvImg" alt=""></div><p class="pv-zh" id="pvZh" hidden>Scroll or click to zoom</p><div class="thumbs" id="pvThumbs"></div></div>
   <div class="pv-info">
     <small id="pvCat"></small>
     <h2 id="pvTitle"></h2>
@@ -373,7 +381,7 @@ def product_view(kind):
 def slug(t):
     return re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
 
-STATUS = {'available': 'Available', 'sold': 'Sold', 'collection': 'In a collection'}
+STATUS = {'available': 'Available', 'sold': 'Sold Out', 'collection': 'In a collection'}
 def status(w):
     return w.get('status') if w.get('status') in STATUS else ('sold' if w.get('sold') else '')
 
@@ -385,12 +393,12 @@ def page_works():
         r.append(['Edition', 'One of one'])
         if status(w): r.insert(0, ['Status', STATUS[status(w)]])
         return r
-    items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w), 'sold': bool(w.get('sold')), 'st': status(w), 'page': slug(w['en']), 'cap': w.get('cap_en') or '', 'cap_ar': w.get('cap_ar') or '', 'voice': w.get('voice') or '', 'video': w.get('video') or ''} for w in WORKS_DATA]
+    items = [{'id': 'w-' + slug(w['en']), 'src': next((u for u, x in variants(w['src'])[0] if x >= 1080), big(w['src'])), 'title': w['en'], 'cat': WCAT[w['cat']], 'rows': rows(w), 'zoom': big(w['src']), 'cut': is_cut(w['src']), 'sold': bool(w.get('sold')), 'st': status(w), 'page': slug(w['en']), 'cap': w.get('cap_en') or '', 'cap_ar': w.get('cap_ar') or '', 'voice': w.get('voice') or '', 'video': w.get('video') or ''} for w in WORKS_DATA]
     def card(i, w):
         st = status(w); tag = f'<i class="stag st-{st}">{STATUS[st]}</i>' if st else ''
         yr = (re.findall(r'(?:19|20)\d\d', str(w.get('year') or '')) or ['0'])[-1]
         find = _hh.escape((w['en'] + ' ' + (w.get('ar') or '') + ' ' + i18n_build.TR.get(w['en'], '') + ' ' + WCAT[w['cat']] + ' ' + i18n_build.TR.get(WCAT[w['cat']], '') + ' ' + str(w.get('year') or '') + ' ' + (w.get('med') or '')).lower(), quote=True)
-        return (f'<figure class="card paint" data-c="{w["cat"]}" data-i="{i}" data-y="{yr}" data-st="{st}" data-find="{find}">'
+        return (f'<figure class="card paint wk{" cut" if is_cut(w["src"]) else ""}" data-c="{w["cat"]}" data-i="{i}" data-y="{yr}" data-st="{st}" data-find="{find}">'
                 f'<div class="pic">{thumb(w["src"], GRIDW, w["en"])}{tag}</div><figcaption><b>{w["en"]}</b><span>{WCAT[w["cat"]]}</span></figcaption></figure>')
     cards = ''.join(card(i, w) for i, w in enumerate(WORKS_DATA))
     sorts = ''.join(f'<option value="{k}">{v}</option>' for k, v in (('hung', 'As Yassin hung them'), ('az', 'Name, A to Z'), ('new', 'Newest first'), ('avail', 'Available first')))
@@ -949,7 +957,8 @@ for name, fn in [('index.html', page_index), ('works.html', page_works), ('studi
 from PIL import ImageFilter as _IF, ImageEnhance as _IE
 def og_card(w, dest):
     """1200 x 630 picture for the link preview: the whole painting, never cropped, on a soft blur of its own colours."""
-    im = _Im.open(HERE / w['src']).convert('RGB')
+    im = _Im.open(HERE / w['src'])
+    if im.mode != 'RGB': flat = _Im.new('RGBA', im.size, (250, 247, 240, 255)); flat.alpha_composite(im.convert('RGBA')); im = flat.convert('RGB')
     bg = im.resize((1200, round(1200 * im.height / im.width))) if im.width / im.height < 1200 / 630 else im.resize((round(630 * im.width / im.height), 630))
     x, y = (bg.width - 1200) // 2, (bg.height - 630) // 2
     bg = _IE.Brightness(bg.crop((x, y, x + 1200, y + 630)).filter(_IF.GaussianBlur(38))).enhance(.62)
