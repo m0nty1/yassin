@@ -405,7 +405,7 @@ function garden(S, X1, zc) {
   let guard = 0;
   while (spots.length < 230 && guard++ < 4000) {
     const x = -190 + rnd() * 240, z = zc - 200 + rnd() * 400;
-    if (Math.abs(x) < X1 + 3.5 && z < N.lobby + 4 && z > -L - 4) continue;
+    if (Math.abs(x) < X1 + 6 && z < N.lobby + 4 && z > -L - 16) continue;   // nothing grows inside the building, nor in the round end wall behind the eye, however long the hall gets
     if (Math.abs(x) < 5 && z > 0) continue;
     if (Math.abs(x) < 18 && z > 6 && z < 42) continue;              // the walled garden of the marks
     spots.push([x, z, rnd() < .45 ? 0 : 1]);
