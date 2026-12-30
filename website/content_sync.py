@@ -5,8 +5,8 @@ Prints CHANGED when a file changed, so the GitHub workflow knows to rebuild. Run
 import json, pathlib, sys, urllib.request, urllib.parse, re, io, shutil, subprocess
 
 HERE = pathlib.Path(__file__).parent
-DB = 'https://ghrdgnwveywfqmthozso.supabase.co'
-KEY = 'sb_publishable_zpkP-JrkZpOqAVbIe_W-Tg_ssC1iQHe'  # public key, read only
+DB = 'https://xaubkdzqplafbclmldvu.supabase.co'
+KEY = 'sb_publishable_ToERYDHltBtVzlGG8OdPeQ_cVFHu1HG'  # public key, read only
 UP = HERE / 'img' / 'up'
 VOICE = HERE / 'audio' / 'voice'
 
