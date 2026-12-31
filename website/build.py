@@ -282,7 +282,7 @@ def page_index():
 '''
 
 # the small shared database behind the live museum visitors, the visitor numbers and the game board (public key, safe in the page)
-NET = '<script>window.YNET = { url: "https://ghrdgnwveywfqmthozso.supabase.co", key: "sb_publishable_zpkP-JrkZpOqAVbIe_W-Tg_ssC1iQHe" };</script>\n'
+NET = '<script>window.YNET = { url: "https://xaubkdzqplafbclmldvu.supabase.co", key: "sb_publishable_ToERYDHltBtVzlGG8OdPeQ_cVFHu1HG" };</script>\n'
 SCRIPTS = '''<script src="assets/i18n.js"></script>
 <script src="../identity/js/gsap.min.js"></script>
 <script src="../identity/js/ScrollTrigger.min.js"></script>

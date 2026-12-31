@@ -69,7 +69,7 @@
   /* ---------- our own count, for the private numbers page ----------
      One small row per event in the site's own database: what happened, on which page, in which language. No name, no address, no cookie.
      The visit id is a random word that lives only until the tab closes, and it is left out after a "No thanks". */
-  const DB = 'https://ghrdgnwveywfqmthozso.supabase.co', DB_KEY = 'sb_publishable_zpkP-JrkZpOqAVbIe_W-Tg_ssC1iQHe';
+  const DB = 'https://xaubkdzqplafbclmldvu.supabase.co', DB_KEY = 'sb_publishable_ToERYDHltBtVzlGG8OdPeQ_cVFHu1HG';
   const here = NOT_FOUND ? '404' : (page.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32) || 'index');
   let sent = 0;
   function visit() {

@@ -1,6 +1,6 @@
 /* the art layer, shared by every page: words that settle, paint that reveals, marks that draw themselves, a brush for the mouse, forms */
 const FORM_TO = ''; // optional: an email inbox (FormSubmit) that also gets a copy of every form
-const INBOX = 'https://ghrdgnwveywfqmthozso.supabase.co', INBOX_KEY = 'sb_publishable_zpkP-JrkZpOqAVbIe_W-Tg_ssC1iQHe';  // the site's database: orders and messages land here
+const INBOX = 'https://xaubkdzqplafbclmldvu.supabase.co', INBOX_KEY = 'sb_publishable_ToERYDHltBtVzlGG8OdPeQ_cVFHu1HG';  // the site's database: orders and messages land here
 const cart = {
   get() { try { return JSON.parse(localStorage.getItem('yassin-cart')) || []; } catch (e) { return []; } },
   set(c) { localStorage.setItem('yassin-cart', JSON.stringify(c)); cartBadge(); }
